@@ -26,8 +26,12 @@
         </gui>
     '';
 
-    # Writes only the keys below, other settings in dolphinrc and Dolphin's Configure dialog keep working.
-    # All keys are in the [General] group of ~/.config/dolphinrc.
+    # Most keys go in the [General] group of `~/.config/dolphinrc`.
+    # One is in [DetailsMode]).
+    # The common display style and hidden-file setting go in
+    # `~/.local/share/dolphin/view_properties/global/.directory`.
+    # The listed keys are reapplied on every activation, so changes made to them
+    # in Dolphin's Configure dialog are reset at the next switch.
     home.activation.dolphinSettings =
         let
             kw = "${pkgs.kdePackages.kconfig}/bin/kwriteconfig6";
