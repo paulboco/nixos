@@ -5,11 +5,11 @@ let
     pinnedApps = [
         "applications:systemsettings.desktop"
         "applications:org.kde.dolphin.desktop"
-        "applications:sublime_text.desktop"
-        "applications:sublime_merge.desktop"
         "applications:chromium-browser.desktop"
         "applications:firefox.desktop"
         "applications:org.kde.konsole.desktop"
+        # "applications:sublime_text.desktop"
+        # "applications:sublime_merge.desktop"
     ];
 
     # Plasma script: write launchers to every task manager widget

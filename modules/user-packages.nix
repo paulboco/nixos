@@ -38,26 +38,31 @@ in
         # --- IT ---
         git
         meld
-        sublime-text-offline   # was: sublime4
+        /*
+        # was: sublime4
+        sublime-text-offline
         sublime-merge
+        */
 
         # --- Browsers ---
         firefox
-        chromium
+        # chromium
 
         # --- Media ---
         ffmpeg
         yt-dlp
-        haruna
-        gimp
+        # haruna
+        # gimp
 
-        # --- Offive ---
-        libreoffice
+        # --- Office ---
+        # libreoffice
     ];
 
     # Sublime Text (sublime4) depends on the end-of-life OpenSSL 1.1
     # See `nixos-new-beginnings\_doc\sublime-text-network-reduction.md`
+    /*
     nixpkgs.config.permittedInsecurePackages = [
         "openssl-1.1.1w"
     ];
+    */
 }

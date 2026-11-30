@@ -10,13 +10,13 @@
             ./hardware-configuration.nix
 
             # --- modules ---
-            ./modules/shared-drive.nix
             ./modules/user-packages.nix
             ./modules/numlock.nix
             ./modules/boot.nix
             ./modules/no-sleep.nix
             ./modules/swap-pgup-end.nix
             ./modules/qt-portal.nix
+            # ./modules/shared-drive.nix
 
             # --- home-manager ---
             ./home-manager.nix
