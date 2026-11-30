@@ -16,7 +16,10 @@
         backupFileExtension = "backup";
 
         # paulboco imports
-        users.paulboco = {
+        users.paulboco = { lib, pkgs, ... }: {
+            # Shared kwriteconfig6 / Plasma scripting helpers, passed to every module below as `kde`.
+            _module.args.kde = import ./home-manager/kde-helpers.nix { inherit lib pkgs; };
+
             imports = [
                 ./home-manager/dolphin.nix
                 ./home-manager/kate.nix

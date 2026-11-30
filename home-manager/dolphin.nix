@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ lib, kde, ... }:
 
 {
     # Dolphin keeps its toolbar layout in a kxmlgui file, not in dolphinrc.
@@ -34,65 +34,66 @@
     # in Dolphin's Configure dialog are reset at the next switch.
     home.activation.dolphinSettings =
         let
-            kw = "${pkgs.kdePackages.kconfig}/bin/kwriteconfig6";
-
-            # Write a key to ~/.config/dolphinrc
-            dolphinrc = group: key: value:
-                "run \"${kw}\" --file dolphinrc --group ${group} --key ${key} ${value}";
-
-            # Write a key to the global view properties file (needs $viewdir, set below)
-            viewProps = group: key: value:
-                "run \"${kw}\" --file \"$viewdir/.directory\" --group ${group} --key ${key} ${value}";
+            viewdir = "$HOME/.local/share/dolphin/view_properties/global";
         in
-        lib.hm.dag.entryAfter [ "writeBoundary" ] (
-            lib.concatStringsSep "\n" [
-                # Folders & Tabs: keep a single window, open new folders in tabs
-                (dolphinrc "General" "OpenExternallyCalledFolderInNewTab" "true")
+        lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+            ${kde.writeConfig "dolphinrc" {
+                General = {
+                    # Folders & Tabs: keep a single window, open new folders in tabs
+                    OpenExternallyCalledFolderInNewTab = true;
 
-                # Folders & Tabs: show full path in title bar
-                (dolphinrc "General" "ShowFullPathInTitlebar" "true")
+                    # Folders & Tabs: show full path in title bar
+                    ShowFullPathInTitlebar = true;
 
-                # Folders & Tabs: always show tab bar
-                (dolphinrc "General" "AlwaysShowTabBar" "true")
+                    # Folders & Tabs: always show tab bar
+                    AlwaysShowTabBar = true;
 
-                # Status & Location bars: status bar full width (enum, the other choice is "Small")
-                (dolphinrc "General" "ShowStatusBar" "FullWidth")
+                    # Status & Location bars: status bar full width (enum, the other choice is "Small")
+                    ShowStatusBar = "FullWidth";
 
-                # Status & Location bars: editable location bar
-                (dolphinrc "General" "EditableUrl" "true")
+                    # Status & Location bars: editable location bar
+                    EditableUrl = true;
 
-                # Status & Location bars: full path inside location bar
-                (dolphinrc "General" "ShowFullPath" "true")
+                    # Status & Location bars: full path inside location bar
+                    ShowFullPath = true;
 
-                # General > Behavior: one common display style for all folders
-                # (stops Dolphin remembering a view mode per folder)
-                (dolphinrc "General" "GlobalViewProps" "true")
+                    # General > Behavior: one common display style for all folders
+                    # (stops Dolphin remembering a view mode per folder)
+                    GlobalViewProps = true;
 
-                # Folders & Tabs: show the close button on tabs
-                (dolphinrc "General" "ShowCloseButtonOnTabs" "true")
+                    # Folders & Tabs: show the close button on tabs
+                    ShowCloseButtonOnTabs = true;
 
-                # Startup: open the home folder instead of restoring the last session's folders and tabs
-                (dolphinrc "General" "RememberOpenedTabs" "false")
-                (dolphinrc "General" "HomeUrl" "\"file://$HOME\"")
+                    # Startup: open the home folder instead of restoring the last session's folders and tabs
+                    RememberOpenedTabs = false;
+                    HomeUrl = kde.raw ''"file://$HOME"'';
 
-                # Show filter bar: off (the key is FilterBar, not ShowFilterBar)
-                (dolphinrc "General" "FilterBar" "false")
+                    # Show filter bar: off (the key is FilterBar, not ShowFilterBar)
+                    FilterBar = false;
+                };
 
-                # View Modes > Details: preview icon size 32 px (the "Preview" slider).
-                # IconSize is left at Dolphin's default.
-                (dolphinrc "DetailsMode" "PreviewSize" "32")
+                DetailsMode = {
+                    # View Modes > Details: preview icon size 32 px (the "Preview" slider).
+                    # IconSize is left at Dolphin's default.
+                    PreviewSize = 32;
+                };
+            }}
 
-                # The common display style is stored in a .directory file, not in dolphinrc.
-                # [Dolphin] ViewMode: DolphinView::Mode, 0 = Icons, 1 = Details, 2 = Compact, 3 = Columns.
-                # Version must match Dolphin's CurrentViewPropertiesVersion (4) or the file is discarded.
-                # Written with kwriteconfig6 rather than home.file so Dolphin can still update the file.
-                "viewdir=\"$HOME/.local/share/dolphin/view_properties/global\""
-                "run mkdir -p \"$viewdir\""
-                (viewProps "Dolphin" "ViewMode" "1")
-                (viewProps "Dolphin" "Version" "4")
+            # The common display style is stored in a .directory file, not in dolphinrc.
+            # [Dolphin] ViewMode: DolphinView::Mode, 0 = Icons, 1 = Details, 2 = Compact, 3 = Columns.
+            # Version must match Dolphin's CurrentViewPropertiesVersion (4) or the file is discarded.
+            # Written with kwriteconfig6 rather than home.file so Dolphin can still update the file.
+            run mkdir -p "${viewdir}"
+            ${kde.writePathConfig "${viewdir}/.directory" {
+                Dolphin = {
+                    ViewMode = 1;
+                    Version = 4;
+                };
 
-                # Always show hidden files (key is in the [Settings] group of the same file)
-                (viewProps "Settings" "HiddenFilesShown" "true")
-            ]
-        );
+                Settings = {
+                    # Always show hidden files
+                    HiddenFilesShown = true;
+                };
+            }}
+        '';
 }
