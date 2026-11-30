@@ -19,5 +19,11 @@
                 "Shoe Line Ending Type in Statusbar" = true;
             };
         }}
-    '';
+
+        ${kde.writeConfigAt "katerc" [ "MainWindow" ] {
+            "Toolbar mainToolBar" = {
+                # Main toolbar: icons only, no text labels
+                ToolButtonStyle = "IconOnly";
+            };
+        }}    '';
 }
