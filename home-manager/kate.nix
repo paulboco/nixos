@@ -21,9 +21,15 @@
         }}
 
         ${kde.writeConfigAt "katerc" [ "MainWindow" ] {
-            "Toolbar hamburgerBar" = {
-                # Hamburder toolbar: icons only, no text labels
+            "Toolbar mainToolBar" = {
+                # Main toolbar: icons only, no text labels
                 ToolButtonStyle = "IconOnly";
             };
-        }}    '';
+
+            "Toolbar hamburgerBar" = {
+                # Hamburger menu toolbar: icons only
+                ToolButtonStyle = "IconOnly";
+            };
+        }}
+    '';
 }
