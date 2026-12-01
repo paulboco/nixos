@@ -14,7 +14,7 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/1e331e6c-c1a3-4dd0-a439-1de0467de15e";
+    { device = "/dev/disk/by-uuid/5cd0ff2f-8968-4a20-a92d-ef3f86ae6d95";
       fsType = "ext4";
     };
 
