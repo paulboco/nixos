@@ -36,18 +36,22 @@ for f in "$HOME"/.config/kate*; do
     delete_kate_config_path "$f"
 done
 
-# Window state, feedback settings, toolbar customizations, cache
+# Delete:
+#   - window state
+#   - feedback settings
+#   - toolbar customizations
+#   - cache
 delete_kate_config_path "$HOME/.local/state/katestaterc"
 delete_kate_config_path "$HOME/.local/state/UserFeedback.org.kde.kate"
 delete_kate_config_path "$HOME/.local/share/kxmlgui6/kate"
 delete_kate_config_path "$HOME/.cache/kate"
 
-# Trashed Kate files and their matching .trashinfo entries
+# Delete: Trashed Kate files and their matching `.trashinfo` entries
 for f in "$HOME"/.local/share/Trash/files/kate* "$HOME"/.local/share/Trash/info/kate*; do
     delete_kate_config_path "$f"
 done
 
-# Sessions and metadata, but keep this script
+# Delete: sessions and metadata, but keep this script
 if [ -d "$HOME/.local/share/kate" ]; then
     while IFS= read -r -d '' f; do
         delete_kate_config_path "$f"
