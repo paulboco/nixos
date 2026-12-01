@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+# Usage:
+#   ~/nixos/scripts/kate/kate-reset-config.sh
+#
+# Quit Kate first. Takes no arguments.
+# This permanently deletes Kate data, so there is nothing to undo afterwards.
+
 # Reset Kate to defaults
 # Permanently deletes config, state, cache, sessions, metadata and trashed copies.
 # Nothing is backed up.
@@ -41,21 +47,16 @@ done
 #   - feedback settings
 #   - toolbar customizations
 #   - cache
+#   - sessions and metadata
 delete_kate_config_path "$HOME/.local/state/katestaterc"
 delete_kate_config_path "$HOME/.local/state/UserFeedback.org.kde.kate"
 delete_kate_config_path "$HOME/.local/share/kxmlgui6/kate"
 delete_kate_config_path "$HOME/.cache/kate"
+delete_kate_config_path "$HOME/.local/share/kate"
 
 # Delete: Trashed Kate files and their matching `.trashinfo` entries
 for f in "$HOME"/.local/share/Trash/files/kate* "$HOME"/.local/share/Trash/info/kate*; do
     delete_kate_config_path "$f"
 done
-
-# Delete: sessions and metadata, but keep this script
-if [ -d "$HOME/.local/share/kate" ]; then
-    while IFS= read -r -d '' f; do
-        delete_kate_config_path "$f"
-    done < <(find "$HOME/.local/share/kate" -mindepth 1 -maxdepth 1 ! -name reset-config.sh -print0)
-fi
 
 echo "Kate reset complete."
