@@ -16,8 +16,9 @@
 #   - failed pipe
 set -euo pipefail
 
-# Kate rewrites its config on exit, so refuse to run while it is open
-if pgrep -x kate > /dev/null; then
+# Kate rewrites its config on exit, so refuse to run while it is open.
+# On NixOS the process is named .kate-wrapped, so match both names.
+if pgrep -x '\.?kate(-wrapped)?' > /dev/null 2>&1; then
     echo "Kate is running. Quit it first." >&2
     exit 1
 fi
