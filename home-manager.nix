@@ -27,12 +27,13 @@
                 # ./home-manager/kwin.nix "screen edge"
                 ./home-manager/mimeapps.nix
                 ./home-manager/mouse.nix
+                ./home-manager/plasma-scale.nix
+                ./home-manager/plasma-pinned-apps.nix
                 ./home-manager/power.nix
                 ./home-manager/session.nix
                 ./home-manager/theme.nix
+                ./home-manager/toolbar-style.nix
                 ./home-manager/wallpaper.nix
-                ./home-manager/plasma-scale.nix
-                ./home-manager/plasma-pinned-apps.nix
 
             ];
         };
