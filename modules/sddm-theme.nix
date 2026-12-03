@@ -6,9 +6,10 @@
 #   - no user list or avatar, and no "Other..." button (a username box is shown, pre-filled)
 #   - only Restart, Shut Down and the Virtual Keyboard button
 #   - the Desktop Session button hidden (Plasma Wayland is the last-used session)
+#   - lime text on dark gray in the username and password boxes (Login.qml)
 # The clock and date come from Breeze's own Clock component.
 #
-# modules/sddm-theme/Main.qml is a patched copy of Breeze's Main.qml. After a Plasma
+# modules/sddm-theme/Main.qml and Login.qml are patched copies of Breeze's files. After a Plasma
 # update, diff it against the new Breeze Main.qml if the login screen looks wrong.
 # Import from configuration.nix: imports = [ ./modules/sddm-theme.nix ];
 
@@ -21,6 +22,7 @@ let
         cp -rL ${breeze}/. "$dir/"
         chmod -R u+w "$dir"
         cp ${./sddm-theme/Main.qml} "$dir/Main.qml"
+        cp ${./sddm-theme/Login.qml} "$dir/Login.qml"
         cp ${./sddm-theme/theme.conf} "$dir/theme.conf"
         sed -i 's/^Theme-Id=.*/Theme-Id=lime/' "$dir/metadata.desktop"
     '';
