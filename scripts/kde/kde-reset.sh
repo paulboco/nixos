@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 
 # Usage:
-#   ~/nixos/scripts/kde-reset.sh
+#   ~/nixos/scripts/kde/kde-reset.sh
 #
 # Run it from a TTY (Ctrl+Alt+F3), not from the graphical session.
 # Quit Kate, Dolphin and Konsole first, but stay logged in to the graphical session.
 # Takes no arguments.
+# See kde-reset/README.md for more details.
 
 # Reset Kate, Dolphin and Konsole to defaults, then rebuild so Nix re-applies its settings.
 # Permanently deletes app data. Nothing is backed up.
@@ -16,7 +17,7 @@
 #   - failed pipe
 set -euo pipefail
 
-# The reset scripts live in folders next to this script
+# The reset scripts live in the kde-reset folder next to this script
 script_dir=$(dirname "$(readlink -f "$0")")
 
 # Refuse to run outside a TTY, where /dev/tty3 and the like are the terminal names.
@@ -33,9 +34,9 @@ esac
 
 # Run the three reset scripts.
 # Stop at the first failure, so a failed reset never leads to a rebuild.
-"$script_dir/kate/kate-reset-config.sh"
-"$script_dir/dolphin/dolphin-reset-config.sh"
-"$script_dir/konsole/konsole-reset-config.sh"
+"$script_dir/kde-reset/kate-reset-config.sh"
+"$script_dir/kde-reset/dolphin-reset-config.sh"
+"$script_dir/kde-reset/konsole-reset-config.sh"
 
 # Rebuild, which re-applies the settings declared in Nix
 sudo nixos-rebuild switch

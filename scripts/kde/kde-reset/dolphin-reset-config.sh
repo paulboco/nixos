@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Usage:
-#   ~/nixos/scripts/dolphin/dolphin-reset-config.sh
+#   ~/nixos/scripts/kde/kde-reset/dolphin-reset-config.sh
 #
 # Quit Dolphin first. Takes no arguments.
 # This permanently deletes Dolphin data, so there is nothing to undo afterwards.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Usage:
-#   ~/nixos/scripts/konsole/konsole-reset-config.sh
+#   ~/nixos/scripts/kde/kde-reset/konsole-reset-config.sh
 #
 # Run it from a TTY (Ctrl+Alt+F3) or another terminal app, not from Konsole.
 # Quit Konsole first. Takes no arguments.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Usage:
-#   ~/nixos/scripts/kate/kate-reset-config.sh
+#   ~/nixos/scripts/kde/kde-reset/kate-reset-config.sh
 #
 # Quit Kate first. Takes no arguments.
 # This permanently deletes Kate data, so there is nothing to undo afterwards.
