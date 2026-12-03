@@ -18,5 +18,11 @@
             style-scheme = "cobalt";
             wrap-mode = "none";
         };
+
+        # Meld rewrites this on every close, so a rebuild resets the window to this size.
+        "org/gnome/meld/window-state" = {
+            height = 300;
+            width = 600;
+        };
     };
 }
