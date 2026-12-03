@@ -9,7 +9,7 @@ let
         # "applications:chromium-browser.desktop"
         "applications:firefox.desktop"
         "applications:org.kde.konsole.desktop"
-        "applications:org.gnome.meld.desktop"
+        "applications:org.gnome.Meld.desktop"
         # "applications:sublime_text.desktop"
         # "applications:sublime_merge.desktop"
     ];
