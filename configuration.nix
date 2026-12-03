@@ -12,6 +12,7 @@
             # --- modules ---
             ./modules/user-packages.nix
             ./modules/numlock.nix
+            ./modules/sddm-keyboard.nix
             ./modules/boot.nix
             ./modules/no-sleep.nix
             ./modules/swap-pgup-end.nix
