@@ -8,6 +8,8 @@
             Daemon = {
                 # Screen Locking > Lock screen automatically: Never
                 Autolock = false;
+                Timeout = 0;
+
                 # Screen Locking > Lock screen automatically: After waking from sleep (off)
                 LockOnResume = false;
             };
