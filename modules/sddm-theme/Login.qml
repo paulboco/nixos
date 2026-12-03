@@ -84,6 +84,10 @@ SessionManagementScreen {
         placeholderTextColor: "#4f9f4f"
         selectionColor: "#00ff00"
         selectedTextColor: "#000000"
+        leftPadding: Kirigami.Units.largeSpacing
+        rightPadding: Kirigami.Units.largeSpacing
+        topPadding: Kirigami.Units.smallSpacing
+        bottomPadding: Kirigami.Units.smallSpacing
         background: Rectangle {
             color: "#333333"
             radius: 3
@@ -116,6 +120,10 @@ SessionManagementScreen {
             placeholderTextColor: "#4f9f4f"
             selectionColor: "#00ff00"
             selectedTextColor: "#000000"
+            leftPadding: Kirigami.Units.largeSpacing
+            rightPadding: Kirigami.Units.largeSpacing
+            topPadding: Kirigami.Units.smallSpacing
+            bottomPadding: Kirigami.Units.smallSpacing
             background: Rectangle {
                 color: "#333333"
                 radius: 3
@@ -171,6 +179,16 @@ SessionManagementScreen {
             Layout.preferredWidth: text.length === 0 ? loginButton.Layout.preferredHeight : -1
 
             icon.name: text.length === 0 ? (root.LayoutMirroring.enabled ? "go-previous" : "go-next") : ""
+
+            // Lime icon on a dark gray button, with a lime outline on hover and focus
+            icon.color: "#00ff00"
+            palette.buttonText: "#00ff00"
+            background: Rectangle {
+                color: "#333333"
+                radius: 3
+                border.width: 1
+                border.color: loginButton.hovered || loginButton.activeFocus ? "#00ff00" : "#555555"
+            }
 
             text: root.showUsernamePrompt || userList.currentItem.needsPassword ? "" : i18nc("@action:button", "Log In")
             onClicked: startLogin()

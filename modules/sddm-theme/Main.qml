@@ -25,6 +25,9 @@ Item {
     Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
     Kirigami.Theme.inherit: false
     Kirigami.Theme.textColor: "#00ff00"
+    Kirigami.Theme.highlightColor: "#00ff00"
+    Kirigami.Theme.hoverColor: "#00ff00"
+    Kirigami.Theme.focusColor: "#00ff00"
 
     width: 1600
     height: 900
@@ -416,6 +419,13 @@ Item {
 
                 text: i18ndc("plasma-desktop-sddm-theme", "Button to show/hide virtual keyboard", "Virtual Keyboard")
                 icon.name: inputPanel.keyboardActive ? "input-keyboard-virtual-on" : "input-keyboard-virtual-off"
+                icon.color: "#00ff00"
+                background: Rectangle {
+                    color: "transparent"
+                    radius: 3
+                    border.width: 1
+                    border.color: virtualKeyboardButton.hovered || virtualKeyboardButton.activeFocus ? "#00ff00" : "transparent"
+                }
                 onClicked: {
                     // Otherwise the password field loses focus and virtual keyboard
                     // keystrokes get eaten
