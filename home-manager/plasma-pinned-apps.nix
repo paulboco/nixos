@@ -5,9 +5,11 @@ let
     pinnedApps = [
         "applications:systemsettings.desktop"
         "applications:org.kde.dolphin.desktop"
-        "applications:chromium-browser.desktop"
+        "applications:org.kde.kate.desktop"
+        # "applications:chromium-browser.desktop"
         "applications:firefox.desktop"
         "applications:org.kde.konsole.desktop"
+        "applications:org.gnome.meld.desktop"
         # "applications:sublime_text.desktop"
         # "applications:sublime_merge.desktop"
     ];
