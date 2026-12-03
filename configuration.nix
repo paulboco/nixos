@@ -100,6 +100,9 @@
     # Install firefox
     programs.firefox.enable = true;
 
+    # Needed by meld's dconf settings in home-manager/meld.nix
+    programs.dconf.enable = true;
+
     # Allow unfree packages
     nixpkgs.config.allowUnfree = true;
 

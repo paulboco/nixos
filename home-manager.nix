@@ -25,6 +25,7 @@
                 ./home-manager/kate.nix
                 ./home-manager/konsole.nix
                 # ./home-manager/kwin.nix "screen edge"
+                ./home-manager/meld.nix
                 ./home-manager/mimeapps.nix
                 ./home-manager/mouse.nix
                 ./home-manager/plasma-scale.nix
