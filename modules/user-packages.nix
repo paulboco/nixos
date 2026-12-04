@@ -46,7 +46,7 @@ in
 
         # --- Browsers ---
         firefox
-        # chromium
+        chromium
 
         # --- Media ---
         ffmpeg
