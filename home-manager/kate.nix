@@ -3,9 +3,15 @@
 {
     # Writes only the keys below, other settings in katerc and Kate's Configure dialog keep working.
     # Kate's editor settings come from KTextEditor, which uses the [KTextEditor Renderer]
-    # and [KTextEditor View] groups of ~/.config/katerc.
+    # and [KTextEditor View] groups of ~/.config/katerc. Kate's own window settings
+    # live in the [General] group.
     home.activation.kateSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${kde.writeConfig "katerc" {
+            "General" = {
+                # Behavior > General: show the full path of the file in the title bar
+                "Show Full Path in Title" = true;
+            };
+
             "KTextEditor Renderer" = {
                 # Appearance > General: line height multiplier
                 "Line Height Multiplier" = "1.7";
