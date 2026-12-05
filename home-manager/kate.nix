@@ -20,9 +20,9 @@
                 # Change the family here if Kate was not using Noto Sans Mono before.
                 "Text Font" = "Noto Sans Mono,13,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
 
-                # Appearance > Color Themes: Molokai, and stop Kate from switching theme
+                # Appearance > Color Themes: Monokai, and stop Kate from switching theme
                 # to follow the system light or dark mode.
-                "Color Theme" = "Molokai";
+                "Color Theme" = "Monokai";
                 "Auto Color Theme Selection" = false;
             };
 
