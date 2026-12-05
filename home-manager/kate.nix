@@ -16,9 +16,25 @@
                 # Appearance > General: line height multiplier
                 "Line Height Multiplier" = "1.7";
 
-                # Appearance > Fonts: editor font, as a Qt font string (family,size,...).
-                # Change the family here if Kate was not using Noto Sans Mono before.
-                "Text Font" = "Noto Sans Mono,13,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+                # Qt font description (QFont::toString(), Qt 6), comma-separated and positional:
+                #  1 family            Noto Sans Mono
+                #  2 pointSize         13
+                #  3 pixelSize         -1 (unset, so pointSize is used)
+                #  4 styleHint         5 (AnyStyle, the fallback if the family is missing)
+                #  5 weight            400 (Normal; 1-1000 scale, 700 is Bold)
+                #  6 style             0 (0 Normal, 1 Italic, 2 Oblique)
+                #  7 underline         0 (off)
+                #  8 strikeOut         0 (off)
+                #  9 fixedPitch        0 (not forced)
+                # 10 rawMode           0 (legacy, always 0)
+                # 11 capitalization    0 (MixedCase)
+                # 12 letterSpacingType 0 (PercentageSpacing)
+                # 13 letterSpacing     0
+                # 14 wordSpacing       0
+                # 15 stretch           0 (default)
+                # 16 styleStrategy     1 (PreferDefault)
+                # An optional 17th field can hold a style name (e.g. Bold). It is omitted here.
+                "Text Font" = "Noto Sans Mono,12.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
 
                 # Appearance > Color Themes: Monokai, and stop Kate from switching theme
                 # to follow the system light or dark mode.
