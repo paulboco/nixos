@@ -34,7 +34,7 @@
                 # 15 stretch           0 (default)
                 # 16 styleStrategy     1 (PreferDefault)
                 # An optional 17th field can hold a style name (e.g. Bold). It is omitted here.
-                "Text Font" = "Noto Sans Mono,12.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
+                "Text Font" = "Noto Sans Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1";
 
                 # Appearance > Color Themes: Monokai, and stop Kate from switching theme
                 # to follow the system light or dark mode.
