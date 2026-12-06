@@ -22,6 +22,7 @@
 
             imports = [
                 ./home-manager/claude-web-app.nix
+                ./home-manager/desktop-icons.nix
                 ./home-manager/dolphin.nix
                 ./home-manager/kate.nix
                 ./home-manager/konsole.nix
