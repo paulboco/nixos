@@ -37,6 +37,7 @@
                 ./home-manager/session.nix
                 ./home-manager/theme.nix
                 ./home-manager/toolbar-style.nix
+                ./home-manager/trash.nix
                 ./home-manager/wallpaper.nix
 
             ];
