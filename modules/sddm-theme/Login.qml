@@ -77,17 +77,17 @@ SessionManagementScreen {
 
     PlasmaComponents3.TextField {
         id: userNameInput
-        font.pointSize: fontSize + 1
+        font.pointSize: fontSize + 4
 
         // Lime text on a dark gray background, with a lime outline while focused
         color: "#00ff00"
         placeholderTextColor: "#4f9f4f"
         selectionColor: "#00ff00"
         selectedTextColor: "#000000"
-        leftPadding: Kirigami.Units.largeSpacing
-        rightPadding: Kirigami.Units.largeSpacing
-        topPadding: Kirigami.Units.smallSpacing
-        bottomPadding: Kirigami.Units.smallSpacing
+        leftPadding: Kirigami.Units.gridUnit
+        rightPadding: Kirigami.Units.gridUnit
+        topPadding: Kirigami.Units.largeSpacing
+        bottomPadding: Kirigami.Units.largeSpacing
         background: Rectangle {
             color: "#333333"
             radius: 3
@@ -95,6 +95,7 @@ SessionManagementScreen {
             border.color: userNameInput.activeFocus ? "#00ff00" : "#555555"
         }
         Layout.fillWidth: true
+        Layout.bottomMargin: Kirigami.Units.largeSpacing
 
         text: lastUserName
         visible: showUsernamePrompt
@@ -113,17 +114,17 @@ SessionManagementScreen {
 
         PlasmaExtras.PasswordField {
             id: passwordBox
-            font.pointSize: fontSize + 1
+            font.pointSize: fontSize + 4
 
             // Lime text on a dark gray background, with a lime outline while focused
             color: "#00ff00"
             placeholderTextColor: "#4f9f4f"
             selectionColor: "#00ff00"
             selectedTextColor: "#000000"
-            leftPadding: Kirigami.Units.largeSpacing
-            rightPadding: Kirigami.Units.largeSpacing
-            topPadding: Kirigami.Units.smallSpacing
-            bottomPadding: Kirigami.Units.smallSpacing
+            leftPadding: Kirigami.Units.gridUnit
+            rightPadding: Kirigami.Units.gridUnit
+            topPadding: Kirigami.Units.largeSpacing
+            bottomPadding: Kirigami.Units.largeSpacing
             background: Rectangle {
                 color: "#333333"
                 radius: 3
