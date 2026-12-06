@@ -1,7 +1,8 @@
 { pkgs, lib, ... }:
 
 let
-    # Task manager pins, in order
+    # Core apps, in order. These always sit left-most.
+    # Anything pinned manually is kept and appended to the right of these.
     pinnedApps = [
         "applications:systemsettings.desktop"
         "applications:org.kde.dolphin.desktop"
@@ -14,15 +15,33 @@ let
         # "applications:sublime_merge.desktop"
     ];
 
-    # Plasma script: write launchers to every task manager widget
+    # Plasma script: declared apps first, then any manual pins after them
     pinScript = pkgs.writeText "pin-launchers.js" ''
-        const launchers = ${builtins.toJSON pinnedApps};
+        const declared = ${builtins.toJSON pinnedApps};
         for (const panel of panels()) {
             for (const widget of panel.widgets()) {
                 if (widget.type === "org.kde.plasma.icontasks"
                     || widget.type === "org.kde.plasma.taskmanager") {
                     widget.currentConfigGroup = ["General"];
-                    widget.writeConfig("launchers", launchers);
+
+                    // readConfig may return an array or a comma-separated string
+                    let current = widget.readConfig("launchers", []);
+                    if (typeof current === "string") {
+                        current = current === "" ? [] : current.split(",");
+                    }
+
+                    // Collect manual pins: current launchers that aren't core apps.
+                    // The second check drops duplicates within the current list.
+                    const manual = [];
+                    for (let i = 0; i < current.length; i++) {
+                        const entry = String(current[i]);
+                        if (declared.indexOf(entry) === -1 && manual.indexOf(entry) === -1) {
+                            manual.push(entry);
+                        }
+                    }
+
+                    // Core apps first, in declared order, then manual pins in their existing order
+                    widget.writeConfig("launchers", declared.concat(manual));
                 }
             }
         }
