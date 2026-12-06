@@ -21,6 +21,7 @@
             _module.args.kde = import ./home-manager/kde-helpers.nix { inherit lib pkgs; };
 
             imports = [
+                ./home-manager/claude-web-app.nix
                 ./home-manager/dolphin.nix
                 ./home-manager/kate.nix
                 ./home-manager/konsole.nix
