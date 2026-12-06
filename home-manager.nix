@@ -32,6 +32,7 @@
                 ./home-manager/mouse.nix
                 ./home-manager/plasma-scale.nix
                 ./home-manager/plasma-pinned-apps.nix
+                ./home-manager/plasma-systray-input-method.nix
                 ./home-manager/power.nix
                 ./home-manager/screen-lock.nix
                 ./home-manager/session.nix
