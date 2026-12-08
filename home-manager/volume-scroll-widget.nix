@@ -50,6 +50,9 @@ let
             property real wheelAcc: 0
             property int seq: 0
             property bool muted: false
+            // The poller ignores results until this time (ms since epoch). A poll that was
+            // already running when an action started can finish after it with the old state.
+            property double quietUntil: 0
 
             Plasmoid.icon: root.muted ? "audio-volume-muted" : "audio-volume-high"
             Plasmoid.status: PlasmaCore.Types.ActiveStatus
@@ -68,6 +71,7 @@ let
                     if (out.indexOf("Volume:") !== -1) {
                         root.muted = out.indexOf("[MUTED]") !== -1
                     }
+                    root.quietUntil = Date.now() + 1000
                     disconnectSource(source)
                 }
             }
@@ -80,12 +84,16 @@ let
                 interval: 1000
                 connectedSources: [root.wpctl + " get-volume @DEFAULT_AUDIO_SINK@"]
                 onNewData: (source, data) => {
+                    if (Date.now() < root.quietUntil) {
+                        return
+                    }
                     root.muted = (data["stdout"] || "").indexOf("[MUTED]") !== -1
                 }
             }
 
             function wp(args) {
                 root.seq += 1
+                root.quietUntil = Date.now() + 1500
                 runner.connectSource(root.wpctl + " " + args + "; " + root.wpctl + " get-volume @DEFAULT_AUDIO_SINK@ #" + root.seq)
             }
 
