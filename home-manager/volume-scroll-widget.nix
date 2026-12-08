@@ -6,15 +6,19 @@
 # Volume is changed with wpctl (PipeWire), 2% per wheel click, capped at 100%.
 #
 # Right click menu: Mute / unmute, and set the volume to 25%, 50% or 75%.
+# The icon shows the mute state. It is checked once a second, and again right after
+# each action, so a click shows at once.
 #
 # The widget is COPIED into ~/.local/share/plasma/plasmoids/ on every activation instead
 # of being linked with home.file. Plasma refuses a widget whose files are symlinks into
 # the Nix store ("Path traversal attempt detected"), and home.file always makes symlinks.
 #
-# Plasma loads it from there at login. After the first login, enable it in the system tray:
-# right click the tray > Configure System Tray > Entries > "Volume Scroll" > Always shown.
-# Set the built-in "Audio Volume" entry to Disabled. Then modules/volume-scroll.nix
-# (the plasma-pa patch) can be removed.
+# The widget has no full representation on purpose. Plasma then draws the direct children
+# of the widget (the icon and the scroll area), and the tray forwards wheel events to the
+# MouseArea that covers the whole widget.
+#
+# Plasma loads it from there at login. plasma-systray-volume.nix turns the tray entry on,
+# sets it to Always shown and disables the built-in Audio Volume entry.
 # Import from home-manager.nix: ./home-manager/volume-scroll-widget.nix
 
 let
