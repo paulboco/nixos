@@ -40,6 +40,7 @@
                 ./home-manager/toolbar-style.nix
                 ./home-manager/trash.nix
                 ./home-manager/virtual-keyboard.nix
+                ./home-manager/volume-scroll-widget.nix
                 ./home-manager/wallpaper.nix
 
             ];
