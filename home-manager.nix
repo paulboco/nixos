@@ -39,6 +39,7 @@
                 ./home-manager/theme.nix
                 ./home-manager/toolbar-style.nix
                 ./home-manager/trash.nix
+                ./home-manager/virtual-keyboard.nix
                 ./home-manager/wallpaper.nix
 
             ];
