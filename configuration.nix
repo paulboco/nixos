@@ -20,7 +20,6 @@
             ./modules/qt-portal.nix
             ./modules/pipewire-no-x11-bell.nix
             ./modules/virtual-keyboard.nix
-#             ./modules/volume-scroll.nix
             # ./modules/shared-drive.nix
 
             # --- home-manager ---
