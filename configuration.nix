@@ -18,6 +18,7 @@
             ./modules/no-sleep.nix
             ./modules/swap-pgup-end.nix
             ./modules/qt-portal.nix
+            ./modules/gtk-portal.nix
             ./modules/pipewire-no-x11-bell.nix
             ./modules/virtual-keyboard.nix
             # ./modules/shared-drive.nix
