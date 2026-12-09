@@ -31,6 +31,7 @@
                 ./home-manager/meld.nix
                 ./home-manager/mimeapps.nix
                 ./home-manager/mouse.nix
+                ./home-manager/plasma-clock.nix
                 ./home-manager/plasma-scale.nix
                 ./home-manager/plasma-pinned-apps.nix
                 ./home-manager/plasma-systray-input-method.nix
