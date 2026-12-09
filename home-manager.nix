@@ -24,16 +24,20 @@
                 ./home-manager/claude-web-app.nix
                 ./home-manager/desktop-icons.nix
                 ./home-manager/dolphin.nix
+                ./home-manager/dolphin-position.nix
                 ./home-manager/dolphin-places.nix
                 ./home-manager/kate.nix
+                ./home-manager/kate-position.nix
                 ./home-manager/konsole.nix
+                ./home-manager/konsole-position.nix
                 # ./home-manager/kwin.nix "screen edge"
                 ./home-manager/meld.nix
                 ./home-manager/mimeapps.nix
                 ./home-manager/mouse.nix
                 ./home-manager/plasma-clock.nix
-                ./home-manager/plasma-scale.nix
+                ./home-manager/plasma-panel.nix
                 ./home-manager/plasma-pinned-apps.nix
+                ./home-manager/plasma-scale.nix
                 ./home-manager/plasma-systray-input-method.nix
                 ./home-manager/plasma-systray-volume.nix
                 ./home-manager/power.nix
