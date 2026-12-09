@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Hide entries in the Places panel of Dolphin (and of every other KDE file dialog).
+"""Hide entries and whole sections in the Places panel of Dolphin (and of every other KDE file dialog).
 
-Usage: dolphin-places.py PLACE [PLACE ...]
+Usage: dolphin-places.py ITEM [ITEM ...]
 
-Each PLACE is one of:
+Each ITEM is one of:
     ~/Documents    a folder under the home directory
     /srv/data      an absolute folder
     trash:/        any other URL, matched as written
+    group:Remote   a whole section, by its internal name (see GROUPS below)
 
 The Places entries live in ~/.local/share/user-places.xbel. KDE has no way to delete
-a default entry, only to hide it, which is an <IsHidden>true</IsHidden> element in the
-entry's KDE metadata. This script sets that flag and leaves everything else in the
-file alone, so Dolphin can keep adding devices, bookmarks and so on.
+a default entry or section, only to hide it:
+    - an entry is hidden by an <IsHidden>true</IsHidden> element in its own KDE metadata
+    - a section is hidden by a <GroupState-NAME-IsHidden>true</GroupState-NAME-IsHidden>
+      element in the KDE metadata of the file's top-level <info>
+This script sets those flags and leaves everything else in the file alone, so Dolphin can
+keep adding devices, bookmarks and so on.
 
 Safe to run again and again: the file is only rewritten when something changes.
 Run it with `python3 -I` so nothing in the current directory is imported.
@@ -25,6 +29,11 @@ import xml.etree.ElementTree as ET
 
 XBEL = os.path.expanduser("~/.local/share/user-places.xbel")
 KDE_OWNER = "http://www.kde.org"
+GROUP_PREFIX = "group:"
+
+# Section names as KDE stores them (see stateNameForGroupType in KFilePlacesModel).
+# On screen: Places, Remote, Recent, Search For, Devices, Removable Devices, Tags.
+GROUPS = {"Places", "Remote", "RecentlySaved", "SearchFor", "Devices", "RemovableDevices", "Tags"}
 
 # Keep the prefixes KDE writes, otherwise ElementTree renames them to ns0, ns1, ...
 for prefix, uri in {
@@ -57,9 +66,15 @@ def child(parent, tag, attrs=None):
     return ET.SubElement(parent, tag, attrs or {})
 
 
-def main(places):
-    if not places:
-        sys.exit("usage: dolphin-places.py PLACE [PLACE ...]")
+def main(items):
+    if not items:
+        sys.exit("usage: dolphin-places.py ITEM [ITEM ...]")
+
+    groups = [i[len(GROUP_PREFIX):] for i in items if i.startswith(GROUP_PREFIX)]
+    places = [i for i in items if not i.startswith(GROUP_PREFIX)]
+    for name in groups:
+        if name not in GROUPS:
+            sys.exit(f"dolphin-places: unknown section '{name}', use one of: {', '.join(sorted(GROUPS))}")
 
     if not os.path.exists(XBEL):
         # Dolphin creates the file the first time it runs.
@@ -88,6 +103,15 @@ def main(places):
 
     for place in wanted.values():
         print(f"dolphin-places: {place} is not in the Places panel, skipped")
+
+    # The section flags sit in the top-level <info>, next to kde_places_version.
+    root_meta = child(child(root, "info"), "metadata", {"owner": KDE_OWNER})
+    for name in groups:
+        flag = child(root_meta, f"GroupState-{name}-IsHidden")
+        if (flag.text or "").strip() != "true":
+            flag.text = "true"
+            changed = True
+            print(f"dolphin-places: hid the {name} section")
 
     if not changed:
         return
