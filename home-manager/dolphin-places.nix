@@ -13,6 +13,7 @@ let
         "~/Pictures"
         "~/Videos"
         "trash:/"
+        "recentlyused:/locations"
         "group:Remote"
     ];
 in
