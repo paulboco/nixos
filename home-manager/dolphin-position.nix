@@ -1,13 +1,13 @@
 { lib, pkgs, kde, ... }:
 
 let
-    # Screen: 3840x2160 at 250% -> 1536x864 logical pixels (KWin rules use logical pixels).
-    # Panel: bottom, 46 px, so usable height is 864 - 46 = 818 and half of it is 409.
+    # Screen: 3840x2160 at 260% -> 1477x831 logical pixels (KWin rules use logical pixels; 1476.9x830.8 rounded).
+    # Panel: bottom, 42 px (plasma-panel.nix), so usable height is 831 - 42 = 789 and half of it is 394.
     # If the scale or panel height changes, update these four values.
-    x = 768;
-    y = 409;
-    width = 768;
-    height = 409;
+    x = 738;
+    y = 394;
+    width = 738;
+    height = 394;
 
     ruleId = "dolphin-lower-right";
 in

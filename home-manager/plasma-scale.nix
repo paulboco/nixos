@@ -2,9 +2,9 @@
 
 let
     # Display scale in percent. Change only this value.
-    scale = 250;
+    scale = 260;
 
-    # kscreen-doctor wants a factor, not a percent: 250 -> "2.50"
+    # kscreen-doctor wants a factor, not a percent: 260 -> "2.60"
     factor = "${toString (scale / 100)}.${lib.fixedWidthString 2 "0" (toString (lib.mod scale 100))}";
 
     # Set the scale on first enabled output; retry until kscreen is ready
