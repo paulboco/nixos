@@ -59,7 +59,7 @@
 
         [Colors:Header]
         BackgroundAlternate=32,35,38
-        BackgroundNormal=75,35,0
+        BackgroundNormal=45,65,0
         DecorationFocus=61,174,233
         DecorationHover=61,174,233
         ForegroundActive=61,174,233

@@ -10,7 +10,7 @@
         ${kde.writeConfig "breezerc" {
             Common = {
                 OutlineCloseButton = true;
-                ShadowColor = "100,47,0";
+                ShadowColor = "50,70,0";
                 ShadowSize = "ShadowSmall";
             };
         }}
