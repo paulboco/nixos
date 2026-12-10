@@ -59,7 +59,7 @@
 
         [Colors:Header]
         BackgroundAlternate=32,35,38
-        BackgroundNormal=75,38,0
+        BackgroundNormal=75,35,0
         DecorationFocus=61,174,233
         DecorationHover=61,174,233
         ForegroundActive=61,174,233
@@ -144,8 +144,6 @@
         [General]
         ColorScheme=BreezeDark
         Name=PBC Dark
-        TintFactor=0.15
-        TitlebarIsAccentColored=false
         shadeSortColumn=true
 
         [KDE]
