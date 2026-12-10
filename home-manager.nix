@@ -21,6 +21,7 @@
             _module.args.kde = import ./home-manager/kde-helpers.nix { inherit lib pkgs; };
 
             imports = [
+                ./home-manager/breeze-decoration.nix
                 ./home-manager/claude-web-app.nix
                 ./home-manager/color-scheme.nix
                 ./home-manager/desktop-icons.nix
