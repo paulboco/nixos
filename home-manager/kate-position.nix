@@ -1,13 +1,14 @@
 { lib, pkgs, kde, ... }:
 
 let
-    # Screen: 3840x2160 at 260% -> 1477x831 logical pixels (KWin rules use logical pixels; 1476.9x830.8 rounded).
-    # Panel: bottom, 42 px (plasma-panel.nix), so usable height is 831 - 42 = 789 and half of it is 394.
-    # If the scale or panel height changes, update these four values.
+    # Scale, panel height and screen size live in screen.nix. Nothing to edit here.
+    # KWin rules use logical pixels. Each quadrant is half the logical width and half the
+    # height above the panel, see screen.nix.
+    screen = import ./screen.nix;
     x = 0;
-    y = 394;
-    width = 738;
-    height = 394;
+    y = screen.quadrant.height;
+    width = screen.quadrant.width;
+    height = screen.quadrant.height;
 
     ruleId = "kate-lower-left";
 in

@@ -1,8 +1,8 @@
 { pkgs, lib, ... }:
 
 let
-    # Display scale in percent. Change only this value.
-    scale = 260;
+    # Display scale in percent. Set in screen.nix, which also drives the window positions.
+    scale = (import ./screen.nix).scale;
 
     # kscreen-doctor wants a factor, not a percent: 260 -> "2.60"
     factor = "${toString (scale / 100)}.${lib.fixedWidthString 2 "0" (toString (lib.mod scale 100))}";

@@ -2,17 +2,17 @@
 #
 #   opacity   translucent
 #   floating  disabled
-#   height    42
+#   height    from screen.nix
 #
 # Each value is written only when it differs, so a login with nothing to do changes nothing.
 # Import from home-manager.nix: ./home-manager/plasma-panel.nix
 { pkgs, lib, ... }:
 
 let
-    # Panel settings. Change only these values.
+    # Panel settings. Change these values, except height, which is set in screen.nix.
     opacity = "translucent";  # adaptive, opaque or translucent
     floating = false;
-    height = 42;
+    height = (import ./screen.nix).panelHeight;  # set in screen.nix
 
     panelScript = pkgs.writeText "panel-settings.js" ''
         var wantedOpacity = "${opacity}";
