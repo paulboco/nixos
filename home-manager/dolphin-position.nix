@@ -2,13 +2,10 @@
 
 let
     # Scale, panel height and screen size live in screen.nix. Nothing to edit here.
-    # KWin rules use logical pixels. Each quadrant is half the logical width and half the
-    # height above the panel, see screen.nix.
+    # KWin rules use logical pixels. The cell is one slot of the 2x2 grid with a gap,
+    # see screen.nix.
     screen = import ./screen.nix;
-    x = screen.quadrant.width;
-    y = screen.quadrant.height;
-    width = screen.quadrant.width;
-    height = screen.quadrant.height;
+    inherit (screen.grid.lowerRight) x y width height;
 
     ruleId = "dolphin-lower-right";
 in
