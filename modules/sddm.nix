@@ -22,8 +22,8 @@
     # Keep the monitor on at the login screen. The greeter runs under X11, which blanks the
     # screen and powers off the monitor (DPMS) after about 10 minutes by default.
     services.xserver.displayManager.setupCommands = ''
-        ${pkgs.xorg.xset}/bin/xset s off
-        ${pkgs.xorg.xset}/bin/xset s noblank
-        ${pkgs.xorg.xset}/bin/xset -dpms
+        ${pkgs.xset}/bin/xset s off
+        ${pkgs.xset}/bin/xset s noblank
+        ${pkgs.xset}/bin/xset -dpms
     '';
 }
