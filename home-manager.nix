@@ -25,6 +25,7 @@
                 ./home-manager/claude-web-app.nix
                 ./home-manager/color-scheme.nix
                 ./home-manager/desktop-icons.nix
+                ./home-manager/dim-inactive.nix
                 ./home-manager/dolphin.nix
                 ./home-manager/dolphin-position.nix
                 ./home-manager/dolphin-places.nix
