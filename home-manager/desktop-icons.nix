@@ -14,7 +14,7 @@
                 var d = all[i];
 
                 // Only touch desktops that show icons (Folder View), not an empty desktop
-                if (d.plugin !== "org.kde.plasma.folder") continue;
+                if (d.type !== "org.kde.plasma.folder" || d.screen < 0) continue;
 
                 d.currentConfigGroup = ["General"];
 

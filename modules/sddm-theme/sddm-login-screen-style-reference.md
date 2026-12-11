@@ -13,7 +13,7 @@ All paths are relative to `~/nixos`.
 | Virtual Keyboard button icon and outline | `modules/sddm-theme/Main.qml` | the `virtualKeyboardButton` block |
 | Username and password boxes (text, background, border, placeholder, padding) | `modules/sddm-theme/Login.qml` | `userNameInput` and `passwordBox`: `color`, `placeholderTextColor`, `background`, `*Padding` |
 | Send button ">" (icon, background, outline) | `modules/sddm-theme/Login.qml` | the `loginButton` block |
-| Screen scale (text and widget size) | `modules/sddm-keyboard.nix` | `QT_SCREEN_SCALE_FACTORS=2.3,QT_FONT_DPI=221` |
+| Screen scale (text and widget size) | `modules/sddm.nix` | `QT_SCREEN_SCALE_FACTORS=2.3,QT_FONT_DPI=221` |
 
 ## Colors
 

@@ -12,7 +12,7 @@
             # --- modules ---
             ./modules/user-packages.nix
             ./modules/numlock.nix
-            ./modules/sddm-keyboard.nix
+            ./modules/sddm.nix
             ./modules/sddm-theme.nix
             ./modules/boot.nix
             ./modules/no-sleep.nix
@@ -64,7 +64,6 @@
     services.xserver.enable = true;
 
     # Enable the KDE Plasma Desktop Environment.
-    services.displayManager.sddm.enable = true;
     services.desktopManager.plasma6.enable = true;
 
     # Configure keymap in X11
