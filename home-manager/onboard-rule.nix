@@ -4,7 +4,7 @@ let
     ruleId = "onboard-no-focus";
 in
 {
-    # Adds one KWin window rule for Onboard (see modules/virtual-keyboard.nix).
+    # Adds one KWin window rule for Onboard (see modules/onboard.nix).
     # Without it, clicking a key moves focus to Onboard and the key goes nowhere.
     # "Force" (2) makes the rule apply for the whole life of the window:
     #   - never accept focus, so the window you were typing in keeps it

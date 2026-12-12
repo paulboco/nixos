@@ -50,7 +50,7 @@
                 ./home-manager/theme.nix
                 ./home-manager/toolbar-style.nix
                 ./home-manager/trash.nix
-                ./home-manager/virtual-keyboard.nix
+                ./home-manager/virtual-keyboard-reset.nix
                 ./home-manager/volume-scroll-widget.nix
                 ./home-manager/wallpaper.nix
 
