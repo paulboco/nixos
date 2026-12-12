@@ -12,6 +12,7 @@ let
         "applications:org.kde.konsole.desktop"
         "applications:org.gnome.Meld.desktop"
         "applications:claude-web.desktop"
+        "applications:onboard.desktop"
         # "applications:sublime_text.desktop"
         # "applications:sublime_merge.desktop"
     ];
