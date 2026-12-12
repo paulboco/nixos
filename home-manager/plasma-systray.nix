@@ -26,12 +26,12 @@ let
     # ---------------------------------------------------------------------------------------
     tray = {
         shown = [
-            "org.kde.plasma.manage-inputmethod"  # Input Method
             "local.volumescroll"                 # Volume Scroll
         ];
         enabled = [ ];
         hidden = [ ];
         disabled = [
+            "org.kde.plasma.manage-inputmethod"  # Input Method
             "org.kde.plasma.volume"              # Audio Volume
             "org.kde.plasma.mediacontroller"     # Media Player
             "org.kde.plasma.weather"             # Weather Report
