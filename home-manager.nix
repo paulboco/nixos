@@ -39,6 +39,7 @@
                 ./home-manager/mouse.nix
                 ./home-manager/onboard-launcher.nix
                 ./home-manager/onboard-rule.nix
+                ./home-manager/onboard-settings.nix
                 ./home-manager/plasma-clock.nix
                 ./home-manager/plasma-panel.nix
                 ./home-manager/plasma-pinned-apps.nix

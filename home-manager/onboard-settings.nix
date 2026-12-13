@@ -1,0 +1,27 @@
+{ pkgs, ... }:
+
+{
+    # Onboard stores its preferences in GSettings (dconf), not in a config file, so this uses
+    # dconf.settings, like meld.nix. Home Manager writes these keys at activation,
+    # other Onboard keys are left alone.
+    # Onboard is installed in modules/onboard.nix. Its launcher is in onboard-launcher.nix.
+    # Needs programs.dconf.enable = true in configuration.nix.
+    # Compare with the live values using: dconf dump /org/onboard/
+    #
+    # The keys are reapplied on every activation, so changes made in Onboard's Preferences
+    # dialog to the keys below are reset at the next switch.
+    dconf.settings = {
+        "org/onboard" = {
+            # Layout > Full Keyboard (Onboard 1.4.1 ships it as "Full Keyboard.onboard")
+            layout = "${pkgs.onboard}/share/onboard/layouts/Full Keyboard.onboard";
+
+            # Theme > DarkRoom
+            theme = "${pkgs.onboard}/share/onboard/themes/DarkRoom.theme";
+        };
+
+        "org/onboard/window" = {
+            # Window > Dock to screen edge: off (the keyboard floats as a normal window)
+            docking-enabled = false;
+        };
+    };
+}
