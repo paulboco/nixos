@@ -45,6 +45,7 @@
                 ./home-manager/plasma-pinned-apps.nix
                 ./home-manager/plasma-scale.nix
                 ./home-manager/plasma-systray.nix
+                ./home-manager/popup-timeout.nix
                 ./home-manager/power.nix
                 ./home-manager/screen-lock.nix
                 ./home-manager/session.nix
