@@ -41,6 +41,7 @@
                 ./home-manager/onboard-rule.nix
                 ./home-manager/onboard-settings.nix
                 ./home-manager/plasma-clock.nix
+                ./home-manager/plasma-minimize-all.nix
                 ./home-manager/plasma-panel.nix
                 ./home-manager/plasma-pinned-apps.nix
                 ./home-manager/plasma-scale.nix
