@@ -49,6 +49,11 @@
                 # Some KTextEditor releases shipped this key with a typo ("Shoe"), so set that spelling too.
                 "Shoe Line Ending Type in Statusbar" = true;
             };
+
+            # Projects plugin > Session Behavior: reopen the projects that were open when Kate closed.
+            "project" = {
+                "restoreProjectsForSessions" = true;
+            };
         }}
     '';
 }
