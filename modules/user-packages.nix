@@ -38,6 +38,7 @@ in
         # --- IT ---
         git
         gh
+        nil
         meld
         /*
         # was: sublime4
