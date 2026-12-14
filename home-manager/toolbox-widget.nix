@@ -34,9 +34,6 @@
 let
     widgetId = "local.toolbox";
 
-    # The widget's old name. Removed once from the panel and from disk, see the cleanup below.
-    legacyId = "local.officemenu";
-
     metadata = pkgs.writeText "toolbox-metadata.json" (builtins.toJSON {
         KPlugin = {
             Id = widgetId;
@@ -169,7 +166,6 @@ let
     panelScript = pkgs.writeText "toolbox-panel.js" ''
         var wantedType = "${widgetId}";
         var trayType = "org.kde.plasma.systemtray";
-        var legacyType = "${legacyId}";
 
         var result = "";
         var ps = panels();
@@ -183,7 +179,6 @@ let
             var oursPos = -1;
             var trayId = -1;
             var trayPos = -1;
-            var legacy = [];
             var ids = panel.widgetIds;
             for (var j = 0; j < ids.length; j++) {
                 var w = panel.widgetById(ids[j]);
@@ -193,19 +188,10 @@ let
                 } else if (w.type === trayType) {
                     trayId = ids[j];
                     trayPos = j;
-                } else if (w.type === legacyType) {
-                    legacy.push(w);
                 }
             }
 
-            // Cleanup of the old "Office Menu" widget. It can be deleted from this file once
-            // every machine has logged in with this version. Positions are stale after a
-            // removal, so the order is always fixed in that case.
-            var added = legacy.length > 0;
-            for (var k = 0; k < legacy.length; k++) {
-                legacy[k].remove();
-            }
-
+            var added = false;
             if (oursId === -1) {
                 var created = panel.addWidget(wantedType);
                 if (!created) {
@@ -290,7 +276,7 @@ in
 {
     home.activation.toolboxWidget = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         dest="$HOME/.local/share/plasma/plasmoids/${widgetId}"
-        run rm -rf "$dest" "$HOME/.local/share/plasma/plasmoids/${legacyId}"
+        run rm -rf "$dest"
         run mkdir -p "$HOME/.local/share/plasma/plasmoids"
         run cp -rL --no-preserve=mode ${plasmoid} "$dest"
         run chmod -R u+w "$dest"
