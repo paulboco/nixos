@@ -1,5 +1,6 @@
 /*
     SPDX-FileCopyrightText: 2016 David Edmundson <davidedmundson@kde.org>
+    SPDX-FileCopyrightText: 2026 Kristen McWilliam <kristen@kde.org>
 
     SPDX-License-Identifier: LGPL-2.0-or-later
 */
@@ -67,7 +68,7 @@ Item {
         anchors.fill: parent
 
         property bool uiVisible: true
-        property bool blockUI: mainStack.depth > 1 || userListComponent.mainPasswordBox.text.length > 0 || inputPanel.keyboardActive || config.type !== "image"
+        property bool blockUI: mainStack.depth > 1 || userListComponent.mainPasswordBox.text.length > 0 || inputPanel.keyboardVisible || config.type !== "image"
 
         hoverEnabled: true
         drag.filterChildren: true
@@ -194,7 +195,7 @@ Item {
                     return parts.join(" • ");
                 }
 
-                actionItemsVisible: !inputPanel.keyboardActive
+                actionItemsVisible: !inputPanel.keyboardVisible
                 actionItems: [
                     ActionButton {
                         icon.name: "system-reboot"
@@ -284,7 +285,7 @@ Item {
             }
         }
 
-        VirtualKeyboardLoader {
+        VirtualKeyboard {
             id: inputPanel
 
             z: 1
@@ -321,7 +322,7 @@ Item {
                     sddm.login(username, password, sessionButton.currentIndex)
                 }
 
-                actionItemsVisible: !inputPanel.keyboardActive
+                actionItemsVisible: !inputPanel.keyboardVisible
                 actionItems: [
                     ActionButton {
                         icon.name: "system-suspend"
@@ -418,7 +419,7 @@ Item {
                 id: virtualKeyboardButton
 
                 text: i18ndc("plasma-desktop-sddm-theme", "Button to show/hide virtual keyboard", "Virtual Keyboard")
-                icon.name: inputPanel.keyboardActive ? "input-keyboard-virtual-on" : "input-keyboard-virtual-off"
+                icon.name: inputPanel.keyboardVisible ? "input-keyboard-virtual-on" : "input-keyboard-virtual-off"
                 icon.color: "#00ff00"
                 background: Rectangle {
                     color: "transparent"
@@ -426,13 +427,8 @@ Item {
                     border.width: 1
                     border.color: virtualKeyboardButton.hovered || virtualKeyboardButton.activeFocus ? "#00ff00" : "transparent"
                 }
-                onClicked: {
-                    // Otherwise the password field loses focus and virtual keyboard
-                    // keystrokes get eaten
-                    userListComponent.mainPasswordBox.forceActiveFocus();
-                    inputPanel.showHide()
-                }
-                visible: inputPanel.status === Loader.Ready
+                onClicked: inputPanel.toggle()
+                visible: inputPanel.available
 
                 Layout.fillHeight: true
                 containmentMask: Item {

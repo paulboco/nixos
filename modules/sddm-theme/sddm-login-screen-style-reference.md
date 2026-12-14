@@ -31,4 +31,4 @@ All paths are relative to `~/nixos`.
 2. Run `cd ~/nixos && git pull` (only if you edited from another machine).
 3. Run `sudo nixos-rebuild boot` to build the new login theme for the next boot.
 4. Reboot. No cache clearing is needed, because `QML_DISABLE_DISK_CACHE=1` is set.
-5. After a Plasma update, diff `Main.qml` and `Login.qml` against the new Breeze versions. They are copies of Breeze 6.6.6 files, so compare them if the login screen looks wrong.
+5. After a Plasma update, diff `Main.qml` and `Login.qml` against the new Breeze versions. They are copies of Breeze 6.8.3 files, so compare them if the login screen looks wrong.

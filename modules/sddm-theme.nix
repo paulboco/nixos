@@ -1,6 +1,6 @@
 { pkgs, ... }:
 
-# Custom SDDM login screen: a copy of the Breeze theme (Plasma 6.6.6) with
+# Custom SDDM login screen: a copy of the Breeze theme (Plasma 6.8.3) with
 #   - a solid black background
 #   - lime green text
 #   - no user list or avatar, and no "Other..." button (a username box is shown, pre-filled)
