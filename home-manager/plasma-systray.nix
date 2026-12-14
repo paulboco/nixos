@@ -36,6 +36,7 @@ let
             "org.kde.plasma.mediacontroller"     # Media Player
             "org.kde.plasma.weather"             # Weather Report
             "org.kde.plasma.brightness"          # Brightness and Color
+            "org.kde.plasma.notifications"       # Notifications
         ];
     };
 
