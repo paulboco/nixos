@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hide entries and whole sections in the Places panel of Dolphin (and of every other KDE file dialog).
 
-Usage: dolphin-places.py ITEM [ITEM ...]
+Usage: dolphin-places.py [--add JSON] ITEM [ITEM ...]
 
 Each ITEM is one of:
     ~/Documents    a folder under the home directory
@@ -17,12 +17,20 @@ a default entry or section, only to hide it:
 This script sets those flags and leaves everything else in the file alone, so Dolphin can
 keep adding devices, bookmarks and so on.
 
+--add JSON adds entries, each placed directly under an existing entry. JSON is a list of objects:
+    {"path": "~/nixos", "after": "~/Downloads", "title": "nixos", "icon": "folder"}
+An entry that is already in the file is left alone. If "after" is not found,
+the new entry goes to the end of the list.
+
 Safe to run again and again: the file is only rewritten when something changes.
 Run it with `python3 -I` so nothing in the current directory is imported.
 """
 
+import json
 import os
+import random
 import sys
+import time
 import tempfile
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -66,9 +74,51 @@ def child(parent, tag, attrs=None):
     return ET.SubElement(parent, tag, attrs or {})
 
 
-def main(items):
-    if not items:
-        sys.exit("usage: dolphin-places.py ITEM [ITEM ...]")
+def add_place(root, spec):
+    """Insert a bookmark for spec["path"] directly after the one for spec["after"].
+
+    Returns True if the file changed.
+    """
+    key = key_for_place(spec["path"])
+    bookmarks = root.findall("bookmark")
+    if any(key_for_href(b.get("href", "")) == key for b in bookmarks):
+        return False
+
+    title = spec.get("title") or os.path.basename(key)
+    new = ET.Element("bookmark", {"href": "file://" + urllib.parse.quote(key)})
+    ET.SubElement(new, "title").text = title
+    info = ET.SubElement(new, "info")
+    ET.SubElement(
+        ET.SubElement(info, "metadata", {"owner": "http://freedesktop.org"}),
+        "{http://www.freedesktop.org/standards/desktop-bookmarks}icon",
+        {"name": spec.get("icon", "folder")},
+    )
+    # KDE ids look like "<unix time>/<counter>"; they only need to be unique.
+    ET.SubElement(
+        ET.SubElement(info, "metadata", {"owner": KDE_OWNER}), "ID"
+    ).text = f"{int(time.time())}/{random.randrange(10**7)}"
+
+    anchor = key_for_place(spec["after"]) if spec.get("after") else None
+    after = next((b for b in bookmarks if key_for_href(b.get("href", "")) == anchor), None)
+    if after is None:
+        root.append(new)
+        print(f"dolphin-places: added {title} at the end ({spec.get('after')} not found)")
+    else:
+        root.insert(list(root).index(after) + 1, new)
+        print(f"dolphin-places: added {title} after {after.findtext('title', spec['after'])}")
+    return True
+
+
+def main(argv):
+    additions = []
+    if argv[:1] == ["--add"]:
+        if len(argv) < 2:
+            sys.exit("dolphin-places: --add needs a JSON argument")
+        additions = json.loads(argv[1])
+        argv = argv[2:]
+    items = argv
+    if not items and not additions:
+        sys.exit("usage: dolphin-places.py [--add JSON] ITEM [ITEM ...]")
 
     groups = [i[len(GROUP_PREFIX):] for i in items if i.startswith(GROUP_PREFIX)]
     places = [i for i in items if not i.startswith(GROUP_PREFIX)]
@@ -103,6 +153,9 @@ def main(items):
 
     for place in wanted.values():
         print(f"dolphin-places: {place} is not in the Places panel, skipped")
+
+    for spec in additions:
+        changed |= add_place(root, spec)
 
     # The section flags sit in the top-level <info>, next to kde_places_version.
     root_meta = child(child(root, "info"), "metadata", {"owner": KDE_OWNER})
