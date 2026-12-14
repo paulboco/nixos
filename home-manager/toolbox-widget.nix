@@ -104,7 +104,7 @@ let
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 2.5
                     Layout.preferredHeight: Kirigami.Units.gridUnit * 2.5
 
-                    // Icon only, a little larger than the system tray icons (medium).
+                    // Icon only, the same size as the task manager icons (medium).
                     // The name shows as a tooltip on hover.
                     icon.name: modelData.icon
                     icon.width: Kirigami.Units.iconSizes.medium
