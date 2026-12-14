@@ -101,13 +101,14 @@ let
                     required property var modelData
 
                     Layout.fillWidth: true
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 4
-                    Layout.preferredHeight: Kirigami.Units.gridUnit * 4
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2.5
+                    Layout.preferredHeight: Kirigami.Units.gridUnit * 2.5
 
-                    // Icon only. The name shows as a tooltip on hover.
+                    // Icon only, a little larger than the system tray icons (medium).
+                    // The name shows as a tooltip on hover.
                     icon.name: modelData.icon
-                    icon.width: Kirigami.Units.iconSizes.large
-                    icon.height: Kirigami.Units.iconSizes.large
+                    icon.width: Kirigami.Units.iconSizes.medium
+                    icon.height: Kirigami.Units.iconSizes.medium
                     display: QQC2.AbstractButton.IconOnly
 
                     QQC2.ToolTip.visible: hovered
