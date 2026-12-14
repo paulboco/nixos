@@ -52,7 +52,7 @@ in
         # --- Media ---
         ffmpeg
         yt-dlp
-        # haruna
+        mpc-qt
 
         # --- Graphics ---
         gimp
