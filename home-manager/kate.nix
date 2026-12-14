@@ -14,7 +14,7 @@
 
             "KTextEditor Renderer" = {
                 # Appearance > General: line height multiplier
-                "Line Height Multiplier" = "1.7";
+                "Line Height Multiplier" = "1.6";
 
                 # Qt font description (QFont::toString(), Qt 6), comma-separated and positional:
                 #  1 family            Noto Sans Mono
