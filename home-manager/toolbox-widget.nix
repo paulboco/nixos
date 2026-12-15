@@ -22,6 +22,9 @@
 # startup. So when the widget is out of place, the service stops plasmashell, rewrites that list
 # and starts plasmashell again. The panel is gone for a few seconds. This only happens when the
 # widget was just added or was moved, never at a normal login (the saved order is checked first).
+# That restart waits until plasmashell has run for 45 seconds. Stopping it earlier can deadlock
+# its clipboard thread (KDE code, seen with KF6 6.32 / Plasma 6.8.4) and leave the screen black
+# for 40 seconds.
 #
 # The first time, plasmashell may not know the new widget yet. If it does not show up in the
 # panel, log out and in, or run: systemctl --user restart plasma-plasmashell.service
@@ -216,7 +219,7 @@ let
 
     addToPanel = pkgs.writeShellApplication {
         name = "plasma-toolbox";
-        runtimeInputs = [ pkgs.systemd pkgs.coreutils pkgs.gnugrep pkgs.kdePackages.kconfig ];
+        runtimeInputs = [ pkgs.systemd pkgs.coreutils pkgs.gnugrep pkgs.procps pkgs.libnotify pkgs.kdePackages.kconfig ];
         text = ''
             script=$(cat ${panelScript})
 
@@ -228,7 +231,30 @@ let
                 local order new="" id
                 local -a parts
 
-                systemctl --user stop plasma-plasmashell.service || true
+                # Do not stop plasmashell while it is still starting up. Stopping it in the
+                # first seconds after a cold boot can deadlock its clipboard thread and leave
+                # the screen black for 40 seconds (systemd then kills it). So wait until it has
+                # run for 45 seconds. If it still does not stop, kill it after 10 seconds.
+                # The notification never expires. It disappears when plasmashell restarts below,
+                # because plasmashell is the notification server.
+                timeout 5 notify-send --app-name "Toolbox widget" --icon dialog-information \
+                    --expire-time 0 \
+                    "Setting up the Toolbox widget" \
+                    "The panel will refresh briefly in under a minute." || true
+                pid=$(systemctl --user show -p MainPID --value plasma-plasmashell.service)
+                if [ "$pid" != "0" ]; then
+                    age=$(ps -o etimes= -p "$pid" | tr -d ' ' || true)
+                    if [ -z "$age" ]; then
+                        age=0
+                    fi
+                    if [ "$age" -lt 45 ]; then
+                        sleep $((45 - age))
+                    fi
+                fi
+                if ! timeout 10 systemctl --user stop plasma-plasmashell.service; then
+                    systemctl --user kill --signal=SIGKILL plasma-plasmashell.service || true
+                    systemctl --user stop plasma-plasmashell.service || true
+                fi
 
                 order=$(kreadconfig6 --file "$file" --group Containments --group "$panel" \
                     --group General --key AppletOrder)
