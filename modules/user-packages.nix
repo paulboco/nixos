@@ -64,8 +64,9 @@ in
         libreoffice-qt
     ];
 
-    # Sublime Text (sublime4) depends on the end-of-life OpenSSL 1.1
-    # See `nixos-new-beginnings\_doc\sublime-text-network-reduction.md`
+    # Sublime Text (sublime4) depends on the end-of-life OpenSSL 1.1, which nixpkgs refuses to
+    # build unless allowed. Uncomment this only if sublime4 stops evaluating.
+    # The wrapper at the top of this file runs Sublime Text with no network access.
     /*
     nixpkgs.config.permittedInsecurePackages = [
         "openssl-1.1.1w"

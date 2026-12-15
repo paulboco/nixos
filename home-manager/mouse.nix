@@ -3,7 +3,7 @@
 {
     # Writes only the keys below, other settings in kcminputrc and System Settings keep working.
     # Replace VENDOR, PRODUCT and NAME with the values from the [Libinput][...][...][...] header
-    # in ~/.config/kcminputrc (see home-manager-setup.md, step 3).
+    # in ~/.config/kcminputrc. For example:
 
     # [paulboco@nixos:~]$ grep -n "^\[Libinput\]" ~/.config/kcminputrc
     # 1:[Libinput][1149][8257][Kensington Slimblade Trackball]

@@ -2,8 +2,8 @@
 
 {
     # Fetched at build time, so no nix-channel step is needed.
-    # The release must match nixpkgs (26.11). To pin an exact version,
-    # see "Optional: pin the version" in home-manager-setup.md.
+    # The release must match nixpkgs (26.11). To pin an exact version, replace
+    # "release-26.11" in the URL with a commit hash from the home-manager repository.
     imports = [
         "${builtins.fetchTarball "https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"}/nixos"
     ];
