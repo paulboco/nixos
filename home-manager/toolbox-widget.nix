@@ -21,7 +21,7 @@
 # widget ids (AppletOrder in plasma-org.kde.plasma.desktop-appletsrc) which Plasma reads at
 # startup. So when the widget is out of place, the service stops plasmashell, rewrites that list
 # and starts plasmashell again. The panel is gone for a few seconds. This only happens when the
-# widget was just added or was moved, never at a normal login.
+# widget was just added or was moved, never at a normal login (the saved order is checked first).
 #
 # The first time, plasmashell may not know the new widget yet. If it does not show up in the
 # panel, log out and in, or run: systemctl --user restart plasma-plasmashell.service
@@ -160,10 +160,12 @@ let
 
     # Runs inside plasmashell. Adds the widget to the bottom panel if it is missing, then prints
     # one line for the wrapper below:
-    #   TOOLBOX_OK                           the widget is directly left of the tray
-    #   TOOLBOX_MOVE <panel> <widget> <tray> it is not, these are the ids to put in order
-    # Plasma reports index = -1 for widgets that exist already, so positions are taken from the
-    # order of panel.widgetIds (left to right).
+    #   TOOLBOX_OK                           there is no tray, nothing to order
+    #   TOOLBOX_MOVE <panel> <widget> <tray> the widget was just added, put it before the tray
+    #   TOOLBOX_CHECK <panel> <widget> <tray> it exists already, the wrapper checks the saved order
+    # panel.widgetIds is sorted by widget id, not by position on the panel, and Plasma reports
+    # index = -1 for existing widgets. So the script cannot tell the order. The wrapper reads it
+    # from AppletOrder in the config file instead.
     panelScript = pkgs.writeText "toolbox-panel.js" ''
         var wantedType = "${widgetId}";
         var trayType = "org.kde.plasma.systemtray";
@@ -177,18 +179,14 @@ let
             }
 
             var oursId = -1;
-            var oursPos = -1;
             var trayId = -1;
-            var trayPos = -1;
             var ids = panel.widgetIds;
             for (var j = 0; j < ids.length; j++) {
                 var w = panel.widgetById(ids[j]);
                 if (w.type === wantedType) {
                     oursId = ids[j];
-                    oursPos = j;
                 } else if (w.type === trayType) {
                     trayId = ids[j];
-                    trayPos = j;
                 }
             }
 
@@ -203,10 +201,12 @@ let
                 added = true;
             }
 
-            if (trayId === -1 || (!added && oursPos + 1 === trayPos)) {
+            if (trayId === -1) {
                 result = "TOOLBOX_OK";
-            } else {
+            } else if (added) {
                 result = "TOOLBOX_MOVE " + panel.id + " " + oursId + " " + trayId;
+            } else {
+                result = "TOOLBOX_CHECK " + panel.id + " " + oursId + " " + trayId;
             }
         }
         if (result !== "") {
@@ -255,7 +255,7 @@ let
             for _ in $(seq 1 30); do
                 out=$(busctl --user call org.kde.plasmashell /PlasmaShell \
                     org.kde.PlasmaShell evaluateScript s "$script" 2>/dev/null || true)
-                state=$(printf '%s' "$out" | grep -oE 'TOOLBOX_(OK|MOVE [0-9]+ [0-9]+ [0-9]+)' || true)
+                state=$(printf '%s' "$out" | grep -oE 'TOOLBOX_(OK|(MOVE|CHECK) [0-9]+ [0-9]+ [0-9]+)' || true)
                 case "$state" in
                     TOOLBOX_OK)
                         exit 0
@@ -263,6 +263,16 @@ let
                     TOOLBOX_MOVE*)
                         read -r _ panel ours tray <<< "$state"
                         move_widget "$panel" "$ours" "$tray"
+                        exit 0
+                        ;;
+                    TOOLBOX_CHECK*)
+                        read -r _ panel ours tray <<< "$state"
+                        order=$(kreadconfig6 --file plasma-org.kde.plasma.desktop-appletsrc \
+                            --group Containments --group "$panel" --group General \
+                            --key AppletOrder)
+                        if [[ ";$order;" != *";$ours;$tray;"* ]]; then
+                            move_widget "$panel" "$ours" "$tray"
+                        fi
                         exit 0
                         ;;
                 esac
