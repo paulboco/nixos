@@ -21,6 +21,7 @@
             ./modules/gtk-portal.nix
             ./modules/pipewire-no-x11-bell.nix
             ./modules/onboard.nix
+            ./modules/browsers.nix
             # ./modules/shared-drive.nix
 
             # --- home-manager ---
