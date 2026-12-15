@@ -11,7 +11,7 @@
         ${kde.writeConfigAt "kcminputrc" [ "Libinput" "1149" "8257" ] {
             "Kensington Slimblade Trackball" = {
                 NaturalScroll = true;
-                PointerAcceleration = "-0.800";
+                PointerAcceleration = "-1.000";
             };
         }}
 
