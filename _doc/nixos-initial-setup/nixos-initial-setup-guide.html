@@ -1057,6 +1057,12 @@ pre {
 <h2 id="post-install">Post-install<a class="headerlink" href="file:///C:/Users/paulboco/AppData/Local/Temp/14.html#post-install" title="Permanent link"></a></h2>
 <ol>
 <li>
+<p><strong>Check the release</strong> (this config needs NixOS 26.11):</p>
+<div class="highlight"><pre><span></span><code>nixos-version
+</code></pre></div>
+<p>It must print <code>26.11</code>. If it prints <code>26.05</code>, the installer image was too old. Install again from a 26.11 image.</p>
+</li>
+<li>
 <p><strong>Get git</strong> (not installed by default on a fresh minimal system):</p>
 <div class="highlight"><pre><span></span><code>nix-shell<span class="w"> </span>-p<span class="w"> </span>git
 </code></pre></div>

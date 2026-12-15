@@ -2,7 +2,7 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
     imports =
@@ -26,6 +26,15 @@
             # --- home-manager ---
             ./home-manager.nix
         ];
+
+    # This config is written for NixOS 26.11 (Plasma 6.8 login theme, Home Manager release-26.11).
+    # Stop the build with a clear message when the system is older, instead of building a broken setup.
+    assertions = [
+        {
+            assertion = lib.versionAtLeast config.system.nixos.release "26.11";
+            message = "This configuration needs NixOS 26.11 or newer, but the system is on ${config.system.nixos.release}. Switch the channel to nixos-26.11 and rebuild.";
+        }
+    ];
 
     # Use the systemd-boot EFI boot loader.
     boot.loader.systemd-boot.enable = true;

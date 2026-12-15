@@ -11,6 +11,9 @@
 #
 # modules/sddm-theme/Main.qml and Login.qml are patched copies of Breeze's files. After a Plasma
 # update, diff it against the new Breeze Main.qml if the login screen looks wrong.
+# The copies need Plasma 6.8 or newer. On older Plasma the greeter logs
+# `Cannot assign to non-existent property "passwordField"` and falls back to SDDM's own theme
+# (blue background, white input boxes).
 # Import from configuration.nix: imports = [ ./modules/sddm-theme.nix ];
 
 let

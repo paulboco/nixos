@@ -17,6 +17,24 @@ if [ -n "$branch" ]; then
     branch_arg="--branch $branch"
 fi
 
+# A release branch (like 26.11) needs the same NixOS release. Warn when the installed one differs,
+# because the config would not build as intended (for example, the login theme falls back to SDDM's own).
+if [[ "$branch" =~ ^[0-9]{2}\.[0-9]{2}$ ]]; then
+    installed=$(nixos-version | cut -d. -f1,2)
+    if [ "$installed" != "$branch" ]; then
+        echo "This system is NixOS $installed, but branch $branch needs NixOS $branch." >&2
+        echo "Install from a $branch image instead." >&2
+        read -r -p "Continue anyway? [y/N] " go || go=n
+        case "$go" in
+            [Yy]*)
+                ;;
+            *)
+                exit 1
+                ;;
+        esac
+    fi
+fi
+
 nix-shell -p git --run "git config --global user.email 601397+paulboco@users.noreply.github.com && git config --global user.name paulboco && git clone $branch_arg https://github.com/paulboco/nixos ~/nixos"
 
 cd ~/nixos

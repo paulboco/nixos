@@ -32,3 +32,10 @@ All paths are relative to `~/nixos`.
 3. Run `sudo nixos-rebuild boot` to build the new login theme for the next boot.
 4. Reboot. No cache clearing is needed, because `QML_DISABLE_DISK_CACHE=1` is set.
 5. After a Plasma update, diff `Main.qml` and `Login.qml` against the new Breeze versions. They are copies of Breeze 6.8.3 files, so compare them if the login screen looks wrong.
+
+## If the login screen is blue with white input boxes
+
+The lime theme failed to load and SDDM fell back to its built-in theme.
+
+1. Check `nixos-version` and `plasmashell --version`. The theme needs NixOS 26.11 and Plasma 6.8.
+2. Look for QML errors: `journalctl -b | grep -i qml`. The line naming `Main.qml` or `Login.qml` is the cause.
