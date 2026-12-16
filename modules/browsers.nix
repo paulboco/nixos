@@ -119,6 +119,16 @@
             # Continue where you left off
             RestoreOnStartup = 1;
 
+            # Sites cannot check whether you have payment methods saved
+            PaymentMethodQueryEnabled = false;
+
+            # AI form understanding off (2 = not allowed)
+            AutofillPredictionSettings = 2;
+
+            # Show the home button and always show the bookmarks bar
+            ShowHomeButton = true;
+            BookmarkBarEnabled = true;
+
             # Hide the "managed by your organization" notice in the New Tab page footer
             NTPFooterManagementNoticeEnabled = false;
             NTPFooterExtensionAttributionEnabled = false;
@@ -137,6 +147,15 @@
                     toolbar_pin = "force_pinned";
                 };
             };
+        };
+
+        # Defaults you can change in the browser
+        extraOptsRecommended = {
+            # Block third-party cookies
+            BlockThirdPartyCookies = true;
+
+            # Do not preload pages (2 = do not predict network actions)
+            NetworkPredictionOptions = 2;
         };
     };
 }
