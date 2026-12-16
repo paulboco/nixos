@@ -76,6 +76,9 @@
     # Enable the KDE Plasma Desktop Environment.
     services.desktopManager.plasma6.enable = true;
 
+    # Plasma 6 enables the KDE PIM suite (Kontact, Merkuro, Akonadi) by default. Not wanted.
+    programs.kde-pim.enable = false;
+
     # Configure keymap in X11
     services.xserver.xkb = {
         layout = "us";
