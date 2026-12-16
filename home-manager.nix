@@ -54,6 +54,7 @@
                 ./home-manager/toolbox-widget.nix
                 ./home-manager/trash.nix
                 ./home-manager/volume-scroll-widget.nix
+                ./home-manager/volume-scroll-area.nix
                 ./home-manager/wallpaper.nix
             ];
         };
