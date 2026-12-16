@@ -104,8 +104,8 @@ let
                     required property var modelData
 
                     Layout.fillWidth: true
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2.5
-                    Layout.preferredHeight: Kirigami.Units.gridUnit * 2.5
+                    Layout.preferredWidth: root.buttonSize
+                    Layout.preferredHeight: root.buttonSize
 
                     // Icon only, the same size as the task manager icons (medium).
                     // The name shows as a tooltip on hover.
@@ -122,8 +122,17 @@ let
                 }
             }
 
+            // Two buttons side by side. The popup is sized to exactly this, otherwise Plasma
+            // falls back to its own much wider default popup size.
+            readonly property real buttonSize: Kirigami.Units.gridUnit * 2.5
+            readonly property real popupWidth: root.buttonSize * 2 + Kirigami.Units.smallSpacing
+
             fullRepresentation: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
+
+                Layout.minimumWidth: root.popupWidth
+                Layout.preferredWidth: root.popupWidth
+                Layout.maximumWidth: root.popupWidth
 
                 // Top row
                 RowLayout {
