@@ -9,9 +9,44 @@
     # and Chromium by modules/user-packages.nix, so neither is installed here.
 
     programs.firefox = {
-        # Restore the previous session's windows and tabs (3 = "open previous windows and tabs")
         preferences = {
+            # Restore the previous session's windows and tabs (3 = "open previous windows and tabs")
             "browser.startup.page" = 3;
+
+            # Ask whether to open or save new file types
+            "browser.download.always_ask_before_handling_new_types" = true;
+
+            # No drag-to-group for tabs
+            "browser.tabs.dragDrop.createGroup.enabled" = false;
+
+            # AI features off
+            "browser.ai.control.default" = "blocked";
+            "browser.ai.control.generatedWidgets" = "blocked";
+            "browser.ai.control.linkPreviewKeyPoints" = "blocked";
+            "browser.ai.control.pdfjsAltText" = "blocked";
+            "browser.ai.control.sidebarChatbot" = "blocked";
+            "browser.ai.control.smartTabGroups" = "blocked";
+            "browser.ai.control.smartWindow" = "blocked";
+            "browser.ai.control.speechRecognition" = "blocked";
+            "browser.ai.control.translations" = "blocked";
+            "browser.ml.chat.enabled" = false;
+            "browser.ml.chat.page" = false;
+            "browser.ml.linkPreview.enabled" = false;
+            "browser.smartwindow.memories.generateFromConversation" = false;
+            "browser.smartwindow.memories.generateFromHistory" = false;
+            "browser.tabs.groups.smart.enabled" = false;
+            "browser.tabs.groups.smart.userEnabled" = false;
+            "browser.translations.enable" = false;
+            "extensions.ml.enabled" = false;
+            "pdfjs.enableAltText" = false;
+
+            # New tab page: no Top Stories, sponsored content, logo or widgets
+            "browser.newtabpage.activity-stream.feeds.section.topstories" = false;
+            "browser.newtabpage.activity-stream.hideLogo" = true;
+            "browser.newtabpage.activity-stream.showSponsored" = false;
+            "browser.newtabpage.activity-stream.showSponsoredCheckboxes" = false;
+            "browser.newtabpage.activity-stream.showSponsoredTopSites" = false;
+            "browser.newtabpage.activity-stream.widgets.enabled" = false;
         };
 
         policies = {
@@ -23,6 +58,32 @@
 
             # Ask where to save each download
             PromptForDownloadLocation = true;
+
+            # Telemetry and studies off
+            DisableTelemetry = true;
+            DisableFirefoxStudies = true;
+
+            # Block new notification and location requests
+            Permissions = {
+                Notifications = {
+                    BlockNewRequests = true;
+                    Locked = true;
+                };
+                Location = {
+                    BlockNewRequests = true;
+                    Locked = true;
+                };
+            };
+
+            # Dark website appearance. The value is 0, so Type is needed:
+            # without it Firefox reads 0 as false. programs.firefox.preferences cannot set a Type.
+            Preferences = {
+                "layout.css.prefers-color-scheme.content-override" = {
+                    Value = 0;
+                    Status = "locked";
+                    Type = "number";
+                };
+            };
 
             # Extensions
             ExtensionSettings = {
