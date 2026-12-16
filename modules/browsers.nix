@@ -157,5 +157,21 @@
             # Do not preload pages (2 = do not predict network actions)
             NetworkPredictionOptions = 2;
         };
+
+        # First-run defaults for a new profile. You can change them in the browser.
+        # They apply only when Chromium creates a profile; an existing profile ignores them.
+        initialPrefs = {
+            # Do not auto-pin new tab groups to the bookmarks bar
+            auto_pin_new_tab_groups = false;
+
+            # Do not show tab groups in the bookmarks bar
+            bookmark_bar.show_tab_groups = false;
+
+            # Hide the tab search button
+            tab_search.pinned_to_tabstrip = false;
+
+            # Page zoom 110% (zoom level is log base 1.2 of the zoom factor)
+            partition.default_zoom_level.x = 0.5227586988632231;
+        };
     };
 }
