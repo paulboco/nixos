@@ -19,6 +19,12 @@
             # No drag-to-group for tabs
             "browser.tabs.dragDrop.createGroup.enabled" = false;
 
+            # Show the full URL, including https://, in the address bar
+            "browser.urlbar.trimURLs" = false;
+
+            # Always show the bookmarks toolbar
+            "browser.toolbars.bookmarks.visibility" = "always";
+
             # AI features off
             "browser.ai.control.default" = "blocked";
             "browser.ai.control.generatedWidgets" = "blocked";
