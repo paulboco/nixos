@@ -27,9 +27,10 @@
             # Extensions
             ExtensionSettings = {
                 "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
-                    # Bitwarden
+                    # Bitwarden, placed on the toolbar when first installed
                     installation_mode = "force_installed";
                     install_url = "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi";
+                    default_area = "navbar";
                 };
                 "uBlock0@raymondhill.net" = {
                     # uBlock Origin
@@ -43,13 +44,8 @@
     programs.chromium = {
         enable = true;
 
-        extensions = [
-            "nngceckbapebfimnlniiiahkandclblb" # Bitwarden
-            # uBlock Origin Lite. Chromium no longer runs the full uBlock Origin.
-            # Confirm the ID of your installed copy at chrome://extensions (Details).
-            "ddkjiahejlhfcafbddmgiahcphecmpfh"
-        ];
-
+        # Extensions are installed and pinned through ExtensionSettings below,
+        # so programs.chromium.extensions is left unset to avoid two policies for one extension.
         extraOpts = {
             # Password managers off
             PasswordManagerEnabled = false;
@@ -61,6 +57,25 @@
 
             # Continue where you left off
             RestoreOnStartup = 1;
+
+            # Hide the "managed by your organization" notice in the New Tab page footer
+            NTPFooterManagementNoticeEnabled = false;
+            NTPFooterExtensionAttributionEnabled = false;
+
+            ExtensionSettings = {
+                "nngceckbapebfimnlniiiahkandclblb" = {
+                    # Bitwarden
+                    installation_mode = "force_installed";
+                    update_url = "https://clients2.google.com/service/update2/crx";
+                    toolbar_pin = "force_pinned";
+                };
+                # uBlock Origin Lite. Chromium no longer runs the full uBlock Origin.
+                "ddkjiahejlhfcafbddmgiahcphecmpfh" = {
+                    installation_mode = "force_installed";
+                    update_url = "https://clients2.google.com/service/update2/crx";
+                    toolbar_pin = "force_pinned";
+                };
+            };
         };
     };
 }
