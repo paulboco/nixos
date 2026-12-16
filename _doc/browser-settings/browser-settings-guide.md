@@ -12,10 +12,17 @@ These are policies. Both browsers show them as managed, and they cannot be chang
 | Setting | Firefox | Chromium |
 |---|---|---|
 | Extensions | Bitwarden, uBlock Origin | Bitwarden, uBlock Origin Lite |
+| Toolbar | Bitwarden placed on the toolbar when first installed (you can still move it) | Both extensions pinned (cannot be unpinned) |
 | Password manager | off | off |
 | Address and card autofill | off | off |
-| Downloads | ask where to save each file | ask where to save each file |
+| Downloads | ask where to save each file, and ask before handling new file types | ask where to save each file |
 | Startup | restore the previous session | continue where you left off |
+| AI features | off (chatbot, link previews, smart tab groups, translations, PDF alt text) | not set |
+| New tab page | no Top Stories, sponsored content, logo or widgets | managed notice and extension name hidden in the footer |
+| Notifications and location | new requests blocked | not set |
+| Website appearance | dark | not set |
+| Telemetry and studies | off | not set |
+| Tab groups | no drag-to-group | not set |
 
 Everything else (theme, search engine, bookmarks, other extensions) stays under your control.
 
@@ -23,8 +30,8 @@ Chromium no longer runs the full uBlock Origin, so the module installs uBlock Or
 
 ## Check the policies
 
-1. **Firefox:** open `about:policies`. The status must be **Active** and list `ExtensionSettings`, `PasswordManagerEnabled`, `PromptForDownloadLocation` and the `browser.startup.page` preference.
-2. **Chromium:** open `chrome://policy`. It must list `PasswordManagerEnabled`, `PromptForDownloadLocation`, `RestoreOnStartup` and `ExtensionInstallForcelist`, with no errors.
+1. **Firefox:** open `about:policies`. The status must be **Active** and list `ExtensionSettings`, `PasswordManagerEnabled`, `PromptForDownloadLocation`, `DisableTelemetry`, `Permissions` and `Preferences`. The **Errors** tab must be empty.
+2. **Chromium:** open `chrome://policy`. It must list `PasswordManagerEnabled`, `PromptForDownloadLocation`, `RestoreOnStartup`, `NTPFooterManagementNoticeEnabled`, `NTPFooterExtensionAttributionEnabled` and `ExtensionSettings`, with no errors.
 
 ## Restore the profiles from the archives
 
@@ -82,5 +89,7 @@ Before wiping the machine, have your Bitwarden master password and your two-fact
 - **Bitwarden:** the extension comes back with the profile, but you may have to log in again with your master password. Biometric and "unlock with device" settings do not carry over. The vault re-syncs on login.
 - **Signed-in sites,** including claude.ai, ask you to sign in again.
 - **The Claude app window** (`home-manager/claude-web-app.nix`) is a Chromium window, so it shares the Chromium profile.
+- **Firefox studies:** `nimbus.rollouts.enabled` cannot be set through policy. The module uses `DisableFirefoxStudies`, the closest policy. Check the studies toggle in Settings > Privacy after a rebuild.
+- **Dark appearance** is declared as a typed number in the `Preferences` policy, because Firefox reads a bare `0` as false.
 - **`DisableAppUpdate`** shows as `true` in `about:policies`. NixOS sets it, because updates come through Nix.
 - **`programs.chromium`** also writes policy files for Brave and Google Chrome. They have no effect unless you install those browsers.
