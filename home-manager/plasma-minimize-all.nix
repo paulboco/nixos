@@ -6,8 +6,9 @@
 #   org.kde.plasma.minimizeall   Minimize All Windows
 #
 # At every Plasma login, any Peek at Desktop widget on a panel is removed and a Minimize All
-# Windows widget is added at the same position. It changes nothing when the panel already
-# has Minimize All Windows, so it is safe to run every login.
+# Windows widget is added at the right end, if the panel has none. A panel that has several
+# Minimize All Windows widgets keeps the newest one and loses the others. It changes nothing
+# when the panel already has exactly one, so it is safe to run every login.
 # Import from home-manager.nix: ./home-manager/plasma-minimize-all.nix
 { pkgs, lib, ... }:
 
@@ -24,17 +25,35 @@ let
         for (var i = 0; i < ps.length; i++) {
             var panel = ps[i];
             var ids = panel.widgetIds;
+
+            // Sort the panel's widgets: Minimize All widgets to keep or drop, and Peek at Desktop.
+            // The newest Minimize All (highest id) is kept. An older one is a leftover.
+            var minimizeIds = [];
+            var peekIds = [];
             for (var j = 0; j < ids.length; j++) {
                 var w = panel.widgetById(ids[j]);
-                if (replaceTypes.indexOf(w.type) === -1) {
-                    continue;
+                if (w.type === wantedType) {
+                    minimizeIds.push(Number(ids[j]));
+                } else if (replaceTypes.indexOf(w.type) !== -1) {
+                    peekIds.push(Number(ids[j]));
                 }
+            }
+            var keepId = minimizeIds.length > 0 ? Math.max.apply(null, minimizeIds) : -1;
 
-                // Remember where the old widget sits, so the new one takes its place.
-                var position = w.index;
-                w.remove();
-                var replacement = panel.addWidget(wantedType);
-                replacement.index = position;
+            for (var k = 0; k < minimizeIds.length; k++) {
+                if (minimizeIds[k] !== keepId) {
+                    panel.widgetById(minimizeIds[k]).remove();
+                }
+            }
+            for (var m = 0; m < peekIds.length; m++) {
+                panel.widgetById(peekIds[m]).remove();
+            }
+
+            // addWidget appends at the right end, which is where Peek at Desktop sits by
+            // default. The widget's "index" is not used: it reads the saved order, which lags
+            // the live panel, and moved the new widget to the wrong place.
+            if (keepId === -1 && peekIds.length > 0) {
+                panel.addWidget(wantedType);
             }
             done = true;
         }

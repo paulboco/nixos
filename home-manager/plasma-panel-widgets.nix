@@ -5,9 +5,9 @@
 #
 # The widgets themselves are installed by volume-scroll-area.nix and toolbox-widget.nix.
 #
-# Why this is more than "add the widget": Plasma 6.6 cannot move a widget that exists already
-# (the scripting "index" setter does nothing, and "index" reads -1), and addWidget always
-# appends at the right end. So the order is built the other way round: add the two widgets, then
+# Why this is more than "add the widget": the scripting "index" of a widget reads the saved
+# order, which lags the live panel (it was also dead before Plasma 6.8, KDE bug 523675), and
+# addWidget always appends at the right end. So the order is built the other way round: add the two widgets, then
 # remove everything that belongs to their right (the tray and the widgets after it) and add
 # those back in the same order. Plasmashell is never stopped, so there is no restart and no wait.
 #
@@ -120,7 +120,9 @@ let
                 for (var k = 0; k < tailIds.length; k++) {
                     var t = target.widgetById(tailIds[k]);
                     if (t && t.type !== volumeType && t.type !== toolboxType) {
-                        tailTypes.push(t.type);
+                        // Peek at Desktop comes back as Minimize All, so no swap is needed later.
+                        tailTypes.push(t.type === "org.kde.plasma.showdesktop"
+                            ? "org.kde.plasma.minimizeall" : t.type);
                         tailWidgets.push(t);
                     }
                 }
