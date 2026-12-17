@@ -52,6 +52,7 @@
                 ./home-manager/power.nix
                 ./home-manager/screen-lock.nix
                 ./home-manager/session.nix
+                ./home-manager/splash.nix
                 ./home-manager/theme.nix
                 ./home-manager/toolbar-style.nix
                 ./home-manager/toolbox-widget.nix
