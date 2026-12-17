@@ -19,7 +19,7 @@
 # of the widget (the icon and the scroll area), and the tray forwards wheel events to the
 # MouseArea that covers the whole widget.
 #
-# Plasma loads it from there at login. plasma-systray-volume.nix turns the tray entry on,
+# Plasma loads it from there at login. plasma-systray.nix turns the tray entry on,
 # sets it to Always shown and disables the built-in Audio Volume entry.
 # Import from home-manager.nix: ./home-manager/volume-scroll-widget.nix
 
