@@ -33,7 +33,7 @@
                 ./home-manager/kate.nix
                 ./home-manager/kde-file-dialog.nix
                 ./home-manager/konsole.nix
-                # ./home-manager/kwin.nix "screen edge"
+                ./home-manager/screen-edges-off.nix
                 ./home-manager/meld.nix
                 ./home-manager/mimeapps.nix
                 ./home-manager/mouse.nix
