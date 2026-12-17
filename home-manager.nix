@@ -21,6 +21,7 @@
             _module.args.kde = import ./home-manager/kde-helpers.nix { inherit lib pkgs; };
 
             imports = [
+                ./home-manager/app-quadrants.nix
                 ./home-manager/audio-default-sink.nix
                 ./home-manager/breeze-decoration.nix
                 ./home-manager/claude-web-app.nix
@@ -28,12 +29,9 @@
                 ./home-manager/desktop-icons.nix
                 ./home-manager/dim-inactive.nix
                 ./home-manager/dolphin.nix
-                ./home-manager/dolphin-position.nix
                 ./home-manager/dolphin-places.nix
                 ./home-manager/kate.nix
-                ./home-manager/kate-position.nix
                 ./home-manager/konsole.nix
-                ./home-manager/konsole-position.nix
                 # ./home-manager/kwin.nix "screen edge"
                 ./home-manager/meld.nix
                 ./home-manager/mimeapps.nix

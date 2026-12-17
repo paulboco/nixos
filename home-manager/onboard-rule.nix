@@ -10,7 +10,7 @@ in
     #   - never accept focus, so the window you were typing in keeps it
     #   - keep above other windows
     #   - hide from the taskbar and pager
-    # Rule keys are documented in kwin's rules.kcfg: wmclassmatch 2 = substring, windowtypes 1 = normal windows.
+    # Rule keys are documented in kwin's rulesettings.kcfg: wmclassmatch 2 = substring.
     home.activation.onboardNoFocus = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${kde.writeConfig "kwinrulesrc" {
             ${ruleId} = {
@@ -28,17 +28,10 @@ in
             };
         }}
 
-        # Register the rule in [General] without touching rules you made in System Settings.
-        rules="$(${kde.kreadconfig} --file kwinrulesrc --group General --key rules)"
-        case ",$rules," in
-            *",${ruleId},"*) ;;
-            *)
-                if [ -z "$rules" ]; then new="${ruleId}"; else new="$rules,${ruleId}"; fi
-                count="$(echo "$new" | tr ',' '\n' | wc -l)"
-                run "${kde.kwriteconfig}" --file kwinrulesrc --group General --key rules "$new"
-                run "${kde.kwriteconfig}" --file kwinrulesrc --group General --key count "$count"
-                ;;
-        esac
+        # Do not register the rule in [General]. KWin 6.8 lists rules in [General] Order and adds any
+        # group it finds on its own. The old "rules" and "count" keys are deprecated: when "rules" is
+        # not empty, KWin deletes every rule group missing from it, so each module here would delete
+        # the rules written by the others, along with rules made in System Settings.
 
         # Tell the running KWin to reload its rules.
         ${kde.dbusEnv}

@@ -4,7 +4,7 @@
 # `import ./screen.nix`. It is used by:
 #   plasma-scale.nix      sets the display scale
 #   plasma-panel.nix      sets the panel height
-#   *-position.nix        place Dolphin, Kate and Konsole in a 2x2 grid with a gap
+#   app-quadrants.nix     places Dolphin, Kate and Konsole in a 2x2 grid with a gap
 let
     # Edit these.
     scale = 260;        # display scale in percent
