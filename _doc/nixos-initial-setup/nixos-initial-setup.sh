@@ -4,35 +4,18 @@
 # and offers to run the first rebuild.
 set -e
 
+# The NixOS release this config is written for. Change it when the config moves to a new release.
+wanted_release="26.11"
+
 installed=$(nixos-version | cut -d. -f1,2)
 
-cat <<MSG
-IMPORTANT: this config is written for one NixOS release, and the installer image you installed
-from must be that same release. This system is NixOS $installed.
+if [ "$installed" != "$wanted_release" ]; then
+    cat >&2 <<MSG
+IMPORTANT: this config is written for NixOS $wanted_release, but this system is NixOS $installed.
 
 A config for another release builds a broken setup (for example, the login screen falls back
-to SDDM's own blue theme). If the release is wrong, stop here and install again from the
-right image. This script will not continue when the releases do not match.
-
+to SDDM's own blue theme). Install again from a $wanted_release image. Stopping.
 MSG
-
-# The release is required. Keep asking until it looks like a release, like 26.11.
-while true; do
-    if ! read -r -p "NixOS release of the installer image you used (like $installed): " release; then
-        echo >&2
-        echo "No input, stopping." >&2
-        exit 1
-    fi
-    if [[ "$release" =~ ^[0-9]{2}\.[0-9]{2}$ ]]; then
-        break
-    fi
-    echo "A release is required, written like $installed." >&2
-done
-
-if [ "$release" != "$installed" ]; then
-    echo >&2
-    echo "This system is NixOS $installed, but you entered $release." >&2
-    echo "Check which image you installed from. Stopping." >&2
     exit 1
 fi
 
