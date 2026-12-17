@@ -80,12 +80,11 @@ The hardware config is never committed, so there is nothing to commit after the 
 
 ## First login after the first rebuild
 
-- The Toolbox widget appears at the right end of the bottom panel, with a notification saying it is being set up.
-- After about 45 seconds the panel refreshes once and the widget moves to its place, just left of the system tray.
-- The wait is on purpose. Restarting the desktop shell earlier can leave a black screen for about 40 seconds.
-- This happens only when the widget is first added. Normal logins do not restart anything.
+- The Volume Scroll Area and Toolbox widgets appear in the bottom panel, just left of the system tray, within a few seconds of the desktop loading.
+- Nothing is restarted and there is no wait. The panel briefly redraws the tray, clock and Minimize All widgets, which are re-added after the two new widgets.
+- If the widgets do not appear, log out and in. Plasma may not have known the new widgets when the rebuild ran inside a live session.
+- Normal logins change nothing.
 
-## Specific to this config
 
 - **Username:** Create your user as `paulboco` during install. The config and Home Manager both expect that name.
 - **Password:** The config sets none. Run `passwd paulboco` if the installer didn't set one.

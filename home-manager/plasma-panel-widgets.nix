@@ -1,0 +1,227 @@
+# Puts the Volume Scroll Area and Toolbox widgets in the bottom panel, directly left of the
+# system tray, at every Plasma login:
+#
+#     [ task manager ... ] [ Volume Scroll Area ] [ Toolbox ] [ tray ] [ clock ] [ minimize all ]
+#
+# The widgets themselves are installed by volume-scroll-area.nix and toolbox-widget.nix.
+#
+# Why this is more than "add the widget": Plasma 6.6 cannot move a widget that exists already
+# (the scripting "index" setter does nothing, and "index" reads -1), and addWidget always
+# appends at the right end. So the order is built the other way round: add the two widgets, then
+# remove everything that belongs to their right (the tray and the widgets after it) and add
+# those back in the same order. Plasmashell is never stopped, so there is no restart and no wait.
+#
+# What is "to the right": panel.widgetIds is sorted by widget id, not by position, so the script
+# cannot tell the order. The wrapper reads it from AppletOrder in
+# plasma-org.kde.plasma.desktop-appletsrc and passes the ids from the tray onwards to the script.
+#
+# It changes nothing when both widgets exist and the saved order is already
+# "...;volumearea;toolbox;tray;...", so a normal login is a no-op. It rebuilds the order on the
+# first login, and when a widget was removed or moved by hand.
+#
+# The tray, clock and Minimize All widgets are new widgets after a rebuild, with default
+# settings. plasma-systray, plasma-clock and plasma-minimize-all run after this service
+# (Before= below) and apply their settings to the new ones. Anything set by hand in those
+# three widgets is lost when the order is rebuilt.
+#
+# The first time, plasmashell may not know the new widgets yet. This service retries for
+# 60 seconds. If they still do not show up, log out and in.
+# Import from home-manager.nix: ./home-manager/plasma-panel-widgets.nix
+{ pkgs, lib, ... }:
+
+let
+    volumeType = "local.volumescrollarea";
+    toolboxType = "local.toolbox";
+    trayType = "org.kde.plasma.systemtray";
+
+    # Runs inside plasmashell. Finds the bottom panel and prints one line for the wrapper below:
+    #   PANELW_STATE <panel> <volume area> <toolbox> <tray>    each id is -1 when it is not there
+    inspectScript = pkgs.writeText "panel-widgets-inspect.js" ''
+        var volumeType = "${volumeType}";
+        var toolboxType = "${toolboxType}";
+        var trayType = "${trayType}";
+
+        var result = "";
+        var ps = panels();
+        for (var i = 0; i < ps.length && result === ""; i++) {
+            var panel = ps[i];
+            if (panel.location !== "bottom") {
+                continue;
+            }
+
+            var volumeId = -1;
+            var toolboxId = -1;
+            var trayId = -1;
+            var ids = panel.widgetIds;
+            for (var j = 0; j < ids.length; j++) {
+                var w = panel.widgetById(ids[j]);
+                if (w.type === volumeType) {
+                    volumeId = ids[j];
+                } else if (w.type === toolboxType) {
+                    toolboxId = ids[j];
+                } else if (w.type === trayType) {
+                    trayId = ids[j];
+                }
+            }
+            result = "PANELW_STATE " + panel.id + " " + volumeId + " " + toolboxId + " " + trayId;
+        }
+        if (result !== "") {
+            print(result);
+        }
+    '';
+
+    # Runs inside plasmashell, after the wrapper has put "var panelId = N; var tailIds = [...];"
+    # in front of it. tailIds are the widgets from the tray onwards, in their saved order.
+    #   1. Add the two new widgets first. If plasmashell does not know one yet, undo and report
+    #      PANELW_RETRY before anything else was touched, so a retry starts from the same state.
+    #   2. Remove the old copies of the two widgets, if there were any.
+    #   3. Remember the types of the tail widgets, remove them, and add them back in order.
+    # The two new widgets were appended last, so they now sit in front of the re-added tail.
+    fixScript = pkgs.writeText "panel-widgets-fix.js" ''
+        var volumeType = "${volumeType}";
+        var toolboxType = "${toolboxType}";
+
+        var target = null;
+        var ps = panels();
+        for (var i = 0; i < ps.length; i++) {
+            if (Number(ps[i].id) === panelId) {
+                target = ps[i];
+            }
+        }
+
+        if (target === null) {
+            print("PANELW_RETRY");
+        } else {
+            var volume = target.addWidget(volumeType);
+            var toolbox = volume ? target.addWidget(toolboxType) : null;
+
+            if (!volume || !toolbox) {
+                // plasmashell does not know the widgets yet. Undo, then the wrapper tries again.
+                if (volume) {
+                    volume.remove();
+                }
+                print("PANELW_RETRY");
+            } else {
+                // Old copies of the two widgets (a second one would be a duplicate)
+                var ids = target.widgetIds;
+                for (var j = 0; j < ids.length; j++) {
+                    if (ids[j] === volume.id || ids[j] === toolbox.id) {
+                        continue;
+                    }
+                    var old = target.widgetById(ids[j]);
+                    if (old && (old.type === volumeType || old.type === toolboxType)) {
+                        old.remove();
+                    }
+                }
+
+                // Types of the tail, in saved order. A saved id that no longer exists is skipped.
+                var tailTypes = [];
+                var tailWidgets = [];
+                for (var k = 0; k < tailIds.length; k++) {
+                    var t = target.widgetById(tailIds[k]);
+                    if (t && t.type !== volumeType && t.type !== toolboxType) {
+                        tailTypes.push(t.type);
+                        tailWidgets.push(t);
+                    }
+                }
+                for (var m = 0; m < tailWidgets.length; m++) {
+                    tailWidgets[m].remove();
+                }
+
+                var failed = 0;
+                for (var n = 0; n < tailTypes.length; n++) {
+                    if (!target.addWidget(tailTypes[n])) {
+                        failed++;
+                    }
+                }
+                print("PANELW_DONE " + tailTypes.length + " " + failed);
+            }
+        }
+    '';
+
+    arrangePanel = pkgs.writeShellApplication {
+        name = "plasma-panel-widgets";
+        runtimeInputs = [ pkgs.systemd pkgs.coreutils pkgs.gnugrep pkgs.kdePackages.kconfig ];
+        text = ''
+            inspect=$(cat ${inspectScript})
+            fix=$(cat ${fixScript})
+            file=plasma-org.kde.plasma.desktop-appletsrc
+
+            for _ in $(seq 1 30); do
+                out=$(busctl --user call org.kde.plasmashell /PlasmaShell \
+                    org.kde.PlasmaShell evaluateScript s "$inspect" 2>/dev/null || true)
+                state=$(printf '%s' "$out" | grep -oE 'PANELW_STATE [0-9]+ -?[0-9]+ -?[0-9]+ -?[0-9]+' || true)
+                if [ -z "$state" ]; then
+                    sleep 2
+                    continue
+                fi
+                read -r _ panel volume toolbox tray <<< "$state"
+
+                order=$(kreadconfig6 --file "$file" --group Containments --group "$panel" \
+                    --group General --key AppletOrder)
+
+                # A normal login: both widgets exist and the saved order is right.
+                if [ "$volume" != "-1" ] && [ "$toolbox" != "-1" ]; then
+                    if [ "$tray" = "-1" ] || [[ ";$order;" == *";$volume;$toolbox;$tray;"* ]]; then
+                        exit 0
+                    fi
+                fi
+
+                # The widgets from the tray onwards, in saved order. Empty when there is no
+                # tray, or when the saved list does not know it (the two widgets then simply
+                # go to the right end).
+                tail_ids=""
+                if [ "$tray" != "-1" ]; then
+                    seen=0
+                    IFS=';' read -ra parts <<< "$order"
+                    for id in "''${parts[@]}"; do
+                        if [ "$id" = "$tray" ]; then
+                            seen=1
+                        fi
+                        if [ "$seen" = 1 ] && [[ "$id" =~ ^[0-9]+$ ]]; then
+                            tail_ids="''${tail_ids:+$tail_ids,}$id"
+                        fi
+                    done
+                    if [ "$seen" = 0 ]; then
+                        echo "Tray $tray is not in AppletOrder of panel $panel, adding the widgets at the right end" >&2
+                    fi
+                fi
+
+                out=$(busctl --user call org.kde.plasmashell /PlasmaShell \
+                    org.kde.PlasmaShell evaluateScript s \
+                    "var panelId = $panel; var tailIds = [$tail_ids]; $fix" 2>/dev/null || true)
+                case "$out" in
+                    *PANELW_DONE*)
+                        failed=$(printf '%s' "$out" | grep -oE 'PANELW_DONE [0-9]+ [0-9]+' | cut -d' ' -f3)
+                        if [ "$failed" != "0" ]; then
+                            echo "$failed widget(s) after the Toolbox could not be added back" >&2
+                            exit 1
+                        fi
+                        exit 0
+                        ;;
+                esac
+                sleep 2
+            done
+            echo "Could not arrange the bottom panel widgets after 60 seconds" >&2
+            exit 1
+        '';
+    };
+in
+{
+    # One-shot user service, run at each Plasma login. Before= makes the services that set up
+    # the tray, clock and Minimize All widgets wait for this one, so they configure the widgets
+    # that stay. It is ordering only: if this service fails, they still run.
+    systemd.user.services.plasma-panel-widgets = {
+        Unit = {
+            Description = "Place the Volume Scroll Area and Toolbox widgets left of the system tray";
+            After = [ "plasma-workspace.target" ];
+            Before = [ "plasma-systray.service" "plasma-clock.service" "plasma-minimize-all.service" ];
+            PartOf = [ "graphical-session.target" ];
+        };
+        Service = {
+            Type = "oneshot";
+            ExecStart = lib.getExe arrangePanel;
+        };
+        Install.WantedBy = [ "plasma-workspace.target" ];
+    };
+}
