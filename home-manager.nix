@@ -31,6 +31,7 @@
                 ./home-manager/dolphin.nix
                 ./home-manager/dolphin-places.nix
                 ./home-manager/kate.nix
+                ./home-manager/kde-file-dialog.nix
                 ./home-manager/konsole.nix
                 # ./home-manager/kwin.nix "screen edge"
                 ./home-manager/meld.nix
