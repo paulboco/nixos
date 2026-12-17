@@ -10,7 +10,6 @@
             SuspendAndShutdown = {
                 # Power Management > Suspend Session: when inactive: Do nothing
                 # AutoSuspendAction is the PowerDevil::PowerButtonAction enum, 0 = NoAction.
-                # The enum header could not be read, so confirm 0 with the diff trick in the handoff.
                 AutoSuspendAction = 0;
             };
 

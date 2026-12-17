@@ -47,7 +47,7 @@ in
         */
 
         # --- Browsers ---
-        firefox
+        # Firefox is installed by programs.firefox.enable in configuration.nix.
         chromium
 
         # --- Media ---
