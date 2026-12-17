@@ -33,7 +33,6 @@
                 ./home-manager/kate.nix
                 ./home-manager/kde-file-dialog.nix
                 ./home-manager/konsole.nix
-                ./home-manager/screen-edges-off.nix
                 ./home-manager/meld.nix
                 ./home-manager/mimeapps.nix
                 ./home-manager/mouse.nix
@@ -49,6 +48,7 @@
                 ./home-manager/plasma-systray.nix
                 # ./home-manager/popup-timeout.nix "notifications off"
                 ./home-manager/power.nix
+                ./home-manager/screen-edges-off.nix
                 ./home-manager/screen-lock.nix
                 ./home-manager/session.nix
                 ./home-manager/splash.nix

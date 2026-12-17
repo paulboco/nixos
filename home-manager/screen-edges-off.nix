@@ -1,7 +1,8 @@
 { lib, pkgs, kde, ... }:
 
 {
-    # Turns Screen Edges off completely: no corner or edge triggers anything.
+    # Turns Screen Edges off: no corner or edge triggers an action, switches desktops or maximizes a window.
+    # The one exception is tiling, so dragging a window to the left or right edge still tiles it.
     # Writes only the keys below, other settings in kwinrc and System Settings keep working.
     # Display & Monitor > Screen Edges.
     # The keys are reapplied on every activation, so changes made on that page are reset at the next switch.
