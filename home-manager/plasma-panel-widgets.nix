@@ -7,17 +7,24 @@
 #
 # Why this is more than "add the widget": the scripting "index" of a widget reads the saved
 # order, which lags the live panel (it was also dead before Plasma 6.8, KDE bug 523675), and
-# addWidget always appends at the right end. So the order is built the other way round: add the two widgets, then
-# remove everything that belongs to their right (the tray and the widgets after it) and add
+# addWidget always appends at the right end. So the order is built the other way round: add the
+# two widgets, then remove everything that belongs to their right (the tray and the widgets after it) and add
 # those back in the same order. Plasmashell is never stopped, so there is no restart and no wait.
 #
 # What is "to the right": panel.widgetIds is sorted by widget id, not by position, so the script
 # cannot tell the order. The wrapper reads it from AppletOrder in
 # plasma-org.kde.plasma.desktop-appletsrc and passes the ids from the tray onwards to the script.
 #
-# It changes nothing when both widgets exist and the saved order is already
-# "...;volumearea;toolbox;tray;...", so a normal login is a no-op. It rebuilds the order on the
-# first login, and when a widget was removed or moved by hand.
+# It changes nothing when both widgets exist, the saved order is already
+# "...;volumearea;toolbox;tray;..." and there is at most one Minimize All widget, last on the
+# panel, so a normal login is a no-op.
+#
+# Minimize All (or Peek at Desktop, Plasma's default) is handled by type, not by saved position:
+# every copy on the panel is removed and one Minimize All is added at the right end, after the
+# tail. plasma-minimize-all.nix can run before this service and leave a copy left of the tray,
+# outside the saved tail.
+#
+# The order is rebuilt on the first login, and when a widget was removed or moved by hand.
 #
 # The tray, clock and Minimize All widgets are new widgets after a rebuild, with default
 # settings. plasma-systray, plasma-clock and plasma-minimize-all run after this service
@@ -34,12 +41,18 @@ let
     toolboxType = "local.toolbox";
     trayType = "org.kde.plasma.systemtray";
 
+    # Minimize All Windows is the wanted widget. Peek at Desktop is Plasma's default in its place.
+    minimizeType = "org.kde.plasma.minimizeall";
+    minimizeTypes = [ minimizeType "org.kde.plasma.showdesktop" ];
+
     # Runs inside plasmashell. Finds the bottom panel and prints one line for the wrapper below:
-    #   PANELW_STATE <panel> <volume area> <toolbox> <tray>    each id is -1 when it is not there
+    #   PANELW_STATE <panel> <volume area> <toolbox> <tray> <minimize count> <newest minimize>
+    # Each id is -1 when it is not there. "minimize" counts Minimize All and Peek at Desktop.
     inspectScript = pkgs.writeText "panel-widgets-inspect.js" ''
         var volumeType = "${volumeType}";
         var toolboxType = "${toolboxType}";
         var trayType = "${trayType}";
+        var minimizeTypes = ${builtins.toJSON minimizeTypes};
 
         var result = "";
         var ps = panels();
@@ -52,10 +65,15 @@ let
             var volumeId = -1;
             var toolboxId = -1;
             var trayId = -1;
+            var minimizeCount = 0;
+            var minimizeId = -1;
             var ids = panel.widgetIds;
             for (var j = 0; j < ids.length; j++) {
                 var w = panel.widgetById(ids[j]);
-                if (w.type === volumeType) {
+                if (minimizeTypes.indexOf(w.type) !== -1) {
+                    minimizeCount++;
+                    minimizeId = Math.max(minimizeId, Number(ids[j]));
+                } else if (w.type === volumeType) {
                     volumeId = ids[j];
                 } else if (w.type === toolboxType) {
                     toolboxId = ids[j];
@@ -63,7 +81,8 @@ let
                     trayId = ids[j];
                 }
             }
-            result = "PANELW_STATE " + panel.id + " " + volumeId + " " + toolboxId + " " + trayId;
+            result = "PANELW_STATE " + panel.id + " " + volumeId + " " + toolboxId + " " + trayId
+                + " " + minimizeCount + " " + minimizeId;
         }
         if (result !== "") {
             print(result);
@@ -80,6 +99,8 @@ let
     fixScript = pkgs.writeText "panel-widgets-fix.js" ''
         var volumeType = "${volumeType}";
         var toolboxType = "${toolboxType}";
+        var minimizeType = "${minimizeType}";
+        var minimizeTypes = ${builtins.toJSON minimizeTypes};
 
         var target = null;
         var ps = panels();
@@ -114,15 +135,27 @@ let
                     }
                 }
 
+                // Every Minimize All and Peek at Desktop widget on the panel goes, wherever it
+                // sits (one can be left of the tray, outside the saved tail). One Minimize All
+                // is added at the very right end after the tail, if the panel had any.
+                var hadMinimize = false;
+                var current = target.widgetIds;
+                for (var p = 0; p < current.length; p++) {
+                    var mw = target.widgetById(current[p]);
+                    if (mw && minimizeTypes.indexOf(mw.type) !== -1) {
+                        mw.remove();
+                        hadMinimize = true;
+                    }
+                }
+
                 // Types of the tail, in saved order. A saved id that no longer exists is skipped.
                 var tailTypes = [];
                 var tailWidgets = [];
                 for (var k = 0; k < tailIds.length; k++) {
                     var t = target.widgetById(tailIds[k]);
-                    if (t && t.type !== volumeType && t.type !== toolboxType) {
-                        // Peek at Desktop comes back as Minimize All, so no swap is needed later.
-                        tailTypes.push(t.type === "org.kde.plasma.showdesktop"
-                            ? "org.kde.plasma.minimizeall" : t.type);
+                    if (t && t.type !== volumeType && t.type !== toolboxType
+                            && minimizeTypes.indexOf(t.type) === -1) {
+                        tailTypes.push(t.type);
                         tailWidgets.push(t);
                     }
                 }
@@ -135,6 +168,9 @@ let
                     if (!target.addWidget(tailTypes[n])) {
                         failed++;
                     }
+                }
+                if (hadMinimize && !target.addWidget(minimizeType)) {
+                    failed++;
                 }
                 print("PANELW_DONE " + tailTypes.length + " " + failed);
             }
@@ -152,20 +188,27 @@ let
             for _ in $(seq 1 30); do
                 out=$(busctl --user call org.kde.plasmashell /PlasmaShell \
                     org.kde.PlasmaShell evaluateScript s "$inspect" 2>/dev/null || true)
-                state=$(printf '%s' "$out" | grep -oE 'PANELW_STATE [0-9]+ -?[0-9]+ -?[0-9]+ -?[0-9]+' || true)
+                state=$(printf '%s' "$out" | grep -oE 'PANELW_STATE [0-9]+ -?[0-9]+ -?[0-9]+ -?[0-9]+ [0-9]+ -?[0-9]+' || true)
                 if [ -z "$state" ]; then
                     sleep 2
                     continue
                 fi
-                read -r _ panel volume toolbox tray <<< "$state"
+                read -r _ panel volume toolbox tray minimize_count minimize_id <<< "$state"
 
                 order=$(kreadconfig6 --file "$file" --group Containments --group "$panel" \
                     --group General --key AppletOrder)
 
-                # A normal login: both widgets exist and the saved order is right.
+                # A normal login: both widgets exist, the saved order is right, and the panel has
+                # at most one Minimize All, which is the last widget.
                 if [ "$volume" != "-1" ] && [ "$toolbox" != "-1" ]; then
-                    if [ "$tray" = "-1" ] || [[ ";$order;" == *";$volume;$toolbox;$tray;"* ]]; then
+                    if [ "$tray" = "-1" ]; then
                         exit 0
+                    fi
+                    if [[ ";$order;" == *";$volume;$toolbox;$tray;"* ]]; then
+                        if [ "$minimize_count" = "0" ] \
+                            || { [ "$minimize_count" = "1" ] && [ "''${order##*;}" = "$minimize_id" ]; }; then
+                            exit 0
+                        fi
                     fi
                 fi
 
