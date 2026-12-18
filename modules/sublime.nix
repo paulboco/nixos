@@ -60,4 +60,12 @@ in
         sublime-text-offline
         pkgs.sublime-merge
     ];
+
+    # Not needed now: the build works without it. Uncomment only if a rebuild fails with an
+    # insecure-package error for OpenSSL 1.1.
+    /*
+    nixpkgs.config.permittedInsecurePackages = [
+        "openssl-1.1.1w"
+    ];
+    */
 }
