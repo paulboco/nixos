@@ -1,13 +1,18 @@
 { pkgs, lib, ... }:
 
-# Shows a desktop notification at every Plasma login until Sublime Text and Sublime Merge each
-# have a license file. Once both exist, nothing is shown.
+# Shows a dialog window at every Plasma login until Sublime Text and Sublime Merge each have a
+# license file. Once both exist, nothing is shown.
 #
 # The packages come from modules/sublime.nix. Sublime Text's settings are restored by running
 # install-sublime-text-config.sh from its config repo, Sublime Merge's settings come from
 # home-manager/sublime-merge.nix. The licenses are entered by hand.
 # Sublime writes each license to <config folder>/Local/.
 # Check the file names with: ls ~/.config/sublime-text/Local ~/.config/sublime-merge/Local
+#
+# The dialog is a kdialog message box. Its text is Qt rich text (a small subset of HTML), so the
+# spacing is set with margins in the markup below. It stays open until it is closed, and it
+# comes back at the next login while a license is missing.
+# Test it without logging out: systemctl --user start sublime-reminder.service
 #
 # Import from home-manager.nix: ./home-manager/sublime-reminder.nix
 
@@ -17,29 +22,39 @@ let
 
     remind = pkgs.writeShellApplication {
         name = "sublime-reminder";
-        runtimeInputs = [ pkgs.libnotify pkgs.coreutils ];
+        runtimeInputs = [ pkgs.kdePackages.kdialog pkgs.coreutils ];
         text = ''
             # Both licenses exist: setup is done, stay quiet
             if [ -f "${textLicense}" ] && [ -f "${mergeLicense}" ]; then
                 exit 0
             fi
 
-            # One short line per step. Plasma shows \n as a line break and accepts <b> in the body.
-            body=$'<b>1.</b> Quit Sublime Text if it is open\n<b>2.</b> Sign in to GitHub, clone nixos-sublime-text-config, run its install-sublime-text-config.sh\n<b>3.</b> Enter your Sublime Text license\n<b>4.</b> Enter your Sublime Merge license\n<b>5.</b> Optional, for MarkdownPreview: quit Sublime, run sublime-text-online, then Package Control: Satisfy Libraries, then quit and start Sublime normally'
+            # Let the desktop finish loading, so the dialog does not appear behind the login screen
+            sleep 5
 
-            # The notification service starts with plasmashell, so retry until it answers
-            for _ in $(seq 1 30); do
-                if notify-send \
-                    --app-name="Sublime" \
-                    --urgency=normal \
-                    --expire-time=0 \
-                    "Sublime Suite Setup" \
-                    "$body"; then
-                    exit 0
-                fi
-                sleep 2
-            done
-            exit 1
+            # The width comes from the table. The spacing comes from the margins.
+            html=$(cat <<'HTML'
+            <html>
+            <table width="520" cellpadding="14">
+            <tr><td>
+            <p style="margin-top:0; margin-bottom:18px;">Finish setting up Sublime Text and Sublime Merge:</p>
+            <ol style="margin-top:0; margin-bottom:0;">
+            <li style="margin-bottom:14px;">Sign in to GitHub</li>
+            <li style="margin-bottom:14px;">Clone nixos-sublime-text-config</li>
+            <li style="margin-bottom:14px;">Quit Sublime Text if it is open</li>
+            <li style="margin-bottom:14px;">Run install-sublime-text-config.sh from the clone</li>
+            <li style="margin-bottom:14px;">Enter your Sublime Text license</li>
+            <li style="margin-bottom:0;">Enter your Sublime Merge license</li>
+            </ol>
+            <p style="margin-top:22px; margin-bottom:0;"><b>Optional:</b> For MarkdownPreview, quit Sublime, run sublime-text-online, then Package Control: Satisfy Libraries, then quit and start Sublime normally</p>
+            </td></tr>
+            </table>
+            </html>
+            HTML
+            )
+
+            # Closing the dialog any way counts as done, it returns at the next login
+            kdialog --title "Sublime Suite Setup" --msgbox "$html" || true
         '';
     };
 in
