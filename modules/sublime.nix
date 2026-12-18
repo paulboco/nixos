@@ -11,8 +11,6 @@
 # Needs unprivileged user namespaces, which NixOS allows by default.
 #
 # Sublime Text is unfree, nixpkgs.config.allowUnfree = true is set in configuration.nix.
-# Sublime Text (sublime4) may depend on the end-of-life OpenSSL 1.1, which nixpkgs refuses to
-# build unless allowed. Uncomment the block at the bottom only if sublime4 stops evaluating.
 #
 # Optional: set "update_check": false in Sublime Text's Preferences, so it does not try to reach
 # the network at startup. It fails quietly either way.
@@ -61,11 +59,4 @@ in
         pkgs.sublime-merge
     ];
 
-    # Not needed now: the build works without it. Uncomment only if a rebuild fails with an
-    # insecure-package error for OpenSSL 1.1.
-    /*
-    nixpkgs.config.permittedInsecurePackages = [
-        "openssl-1.1.1w"
-    ];
-    */
 }
