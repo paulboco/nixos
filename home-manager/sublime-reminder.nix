@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ pkgs, lib, ... }:
 
 # Shows a desktop notification at every Plasma login until Sublime Text and Sublime Merge each
 # have a license file. Once both exist, nothing is shown.
@@ -15,9 +15,6 @@ let
     textLicense = "$HOME/.config/sublime-text/Local/License.sublime_license";
     mergeLicense = "$HOME/.config/sublime-merge/Local/License.sublime_license";
 
-    # Shown in the first line of the notification, as a full path
-    installScript = "${config.home.homeDirectory}/.config/sublime-text/install-sublime-text-config.sh";
-
     remind = pkgs.writeShellApplication {
         name = "sublime-reminder";
         runtimeInputs = [ pkgs.libnotify pkgs.coreutils ];
@@ -28,7 +25,7 @@ let
             fi
 
             # One short line per step. Plasma shows \n as a line break and accepts <b> in the body.
-            body=$'<b>1.</b> Run script ${installScript}\n<b>2.</b> Enter your Sublime Text license\n<b>3.</b> Enter your Sublime Merge license'
+            body=$'<b>1.</b> Quit Sublime Text if it is open\n<b>2.</b> Sign in to GitHub, clone nixos-sublime-text-config, run its install-sublime-text-config.sh\n<b>3.</b> Enter your Sublime Text license\n<b>4.</b> Enter your Sublime Merge license\n<b>5.</b> Optional, for MarkdownPreview: quit Sublime, run sublime-text-online, then Package Control: Satisfy Libraries, then quit and start Sublime normally'
 
             # The notification service starts with plasmashell, so retry until it answers
             for _ in $(seq 1 30); do

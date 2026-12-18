@@ -10,6 +10,10 @@
 #   readlink /proc/self/ns/net /proc/$(pgrep -nx sublime_text)/ns/net
 # Needs unprivileged user namespaces, which NixOS allows by default.
 #
+# To let Package Control install libraries or packages, quit Sublime Text completely and run
+# sublime-text-online, which starts the same build with the network. Quit it afterwards and start
+# Sublime Text the normal way. See PYTHON-CAVEAT.md in ~/.config/sublime-text.
+#
 # Sublime Text is unfree, nixpkgs.config.allowUnfree = true is set in configuration.nix.
 #
 # Optional: set "update_check": false in Sublime Text's Preferences, so it does not try to reach
@@ -36,6 +40,19 @@ let
             for alias in subl sublime sublime4; do
                 ln -s sublime_text $out/bin/$alias
             done
+
+            # Maintenance launcher without the network block, for letting Package Control install
+            # libraries or packages. It refuses to start while Sublime Text is open, because a new
+            # launch would otherwise just open a window in the running, offline copy.
+            cat > $out/bin/sublime-text-online <<'EOF'
+            #!${pkgs.runtimeShell}
+            if ${pkgs.procps}/bin/pgrep -f -- '/sublime_text( |$)|\.sublime_text-wrapped' >/dev/null; then
+                echo "Sublime Text is running. Quit it completely, then run this again." >&2
+                exit 1
+            fi
+            exec ${sublime4}/bin/sublime_text "$@"
+            EOF
+            chmod +x $out/bin/sublime-text-online
 
             # The stock sublime_text.desktop points at the unwrapped binary in the store, so a launch
             # from the menu, the panel or Dolphin would skip the wrapper. Point it at the wrapper.
