@@ -1,11 +1,14 @@
-# A Plasma panel widget called Toolbox, with one icon. Click it and a popup shows four launchers:
+# A Plasma panel widget called Toolbox, with one icon. Click it and a popup shows six launchers:
 #
 #     [ Calc ]  [ Writer ]
 #     ------------------------
 #     [ GIMP ]  [ Inkscape ]
+#     ------------------------
+#     [ Sublime Text ]  [ Sublime Merge ]
 #
 # The launchers are icon only (the name shows as a tooltip). A click starts the app and closes the popup.
-# The apps are installed in modules/user-packages.nix.
+# The office and graphics apps are installed in modules/user-packages.nix, the Sublime apps in
+# modules/sublime.nix and the stock sublime-merge package.
 #
 # The widget (a "plasmoid") is COPIED into ~/.local/share/plasma/plasmoids/ on every
 # activation instead of being linked with home.file. Plasma refuses a widget whose files
@@ -28,7 +31,7 @@ let
         KPlugin = {
             Id = widgetId;
             Name = "Toolbox";
-            Description = "Launchers for Calc, Writer, GIMP and Inkscape";
+            Description = "Launchers for Calc, Writer, GIMP, Inkscape, Sublime Text and Sublime Merge";
             Icon = "applications-utilities";
             Category = "Utilities";
             Authors = [ { Name = "paulboco"; } ];
@@ -62,12 +65,18 @@ let
                 { name: "GIMP",     icon: "gimp",                command: "gimp" },
                 { name: "Inkscape", icon: "org.inkscape.Inkscape", command: "inkscape" }
             ]
+            // sublime_text is the offline wrapper from modules/sublime.nix. Not sublime-text-online,
+            // which is for maintenance and refuses to start while Sublime Text is open.
+            readonly property var sublimeRow: [
+                { name: "Sublime Text",  icon: "sublime-text",  command: "sublime_text" },
+                { name: "Sublime Merge", icon: "sublime-merge", command: "sublime_merge" }
+            ]
 
             // The widget has a full representation only, so in the panel Plasma shows this icon
             // and opens the popup when it is clicked.
             Plasmoid.icon: "applications-utilities"
             toolTipMainText: "Toolbox"
-            toolTipSubText: "Calc, Writer, GIMP, Inkscape"
+            toolTipSubText: "Calc, Writer, GIMP, Inkscape, Sublime Text, Sublime Merge"
 
             // Runs one command. The counter keeps repeated commands unique.
             P5Support.DataSource {
@@ -83,7 +92,7 @@ let
                 root.expanded = false
             }
 
-            // One launcher button, used by both rows.
+            // One launcher button, used by all rows.
             Component {
                 id: launcherButton
 
@@ -144,6 +153,22 @@ let
 
                     Repeater {
                         model: root.bottomRow
+                        delegate: launcherButton
+                    }
+                }
+
+                // Horizontal line
+                Kirigami.Separator {
+                    Layout.fillWidth: true
+                }
+
+                // Sublime row
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.smallSpacing
+
+                    Repeater {
+                        model: root.sublimeRow
                         delegate: launcherButton
                     }
                 }
