@@ -89,7 +89,8 @@ let
             gh repo clone paulboco/nixos-sublime-text-config "$tmp/config"
             bash "$tmp/config/install-sublime-text-config.sh"
 
-            # 3. The Chrome extension. Load it from chrome://extensions (Load unpacked).
+            # 3. The Chrome extension. Chromium loads it from this folder at its next start
+            # (--load-extension, set in modules/user-packages.nix).
             clone_or_update paulboco/browser-mojo "$HOME/.extensions/browser-mojo"
 
             echo

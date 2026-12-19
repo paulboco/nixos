@@ -20,7 +20,7 @@
     bash nixos-initial-setup.sh
     ```
 
-    It asks for the NixOS release of the installer image you used, and will not continue unless that matches the installed system. Then it clones `main` to `~/nixos` and checks that the config is written for the same release. Then it copies this machine's `hardware-configuration.nix`, replaces `/etc/nixos` with a symlink to `~/nixos`, and offers to run the first rebuild.
+    It checks that the installed NixOS release is the one this config is written for, and stops if it is not. Then it sets your global git name and email, clones `main` to `~/nixos`, and checks that the config's `system.stateVersion` matches the installed release. Then it copies this machine's `hardware-configuration.nix`, replaces `/etc/nixos` with a symlink to `~/nixos`, and offers to run the first rebuild.
 
 3. **Reboot** to confirm the new generation boots.
 
@@ -32,19 +32,29 @@
     nix-shell -p git
     ```
 
-2. **Clone over HTTPS** (no SSH keys exist yet):
+2. **Set your git name and email:**
+
+    ```bash
+    git config --global user.email 601397+paulboco@users.noreply.github.com
+    ```
+
+    ```bash
+    git config --global user.name paulboco
+    ```
+
+3. **Clone over HTTPS** (no SSH keys exist yet):
 
     ```bash
     git clone https://github.com/paulboco/nixos ~/nixos
     ```
 
-3. **Move into the repo:**
+4. **Move into the repo:**
 
     ```bash
     cd ~/nixos
     ```
 
-4. **Check the config's release:**
+5. **Check the config's release:**
 
     ```bash
     grep 'system.stateVersion' configuration.nix
@@ -52,13 +62,13 @@
 
     It must show `26.11`, the same as `nixos-version`. If not, install again from the matching image.
 
-5. **Copy the hardware config of this machine.** `hardware-configuration.nix` is ignored by git, so the clone has none, and a fresh install has new filesystem UUIDs anyway:
+6. **Copy the hardware config of this machine.** `hardware-configuration.nix` is ignored by git, so the clone has none, and a fresh install has new filesystem UUIDs anyway:
 
     ```bash
     cp /etc/nixos/hardware-configuration.nix hardware-configuration.nix
     ```
 
-6. **Move the generated config aside and symlink yours:**
+7. **Move the generated config aside and symlink yours:**
 
     ```bash
     sudo mv /etc/nixos /etc/nixos.bak
@@ -68,23 +78,49 @@
     sudo ln -s ~/nixos /etc/nixos
     ```
 
-7. **Rebuild:**
+8. **Rebuild:**
 
     ```bash
     sudo nixos-rebuild switch
     ```
 
-8. **Reboot** to confirm the new generation boots.
+9. **Reboot** to confirm the new generation boots.
 
 The hardware config is never committed, so there is nothing to commit after the rebuild.
 
 ## First login after the first rebuild
+
+### Panel widgets
 
 - The Volume Scroll Area and Toolbox widgets appear in the bottom panel, just left of the system tray, within a few seconds of the desktop loading.
 - Nothing is restarted and there is no wait. The panel briefly redraws the tray, clock and Minimize All widgets, which are re-added after the two new widgets.
 - If the widgets do not appear, log out and in. Plasma may not have known the new widgets when the rebuild ran inside a live session.
 - Normal logins change nothing.
 
+### Setup dialog
+
+A dialog titled **Finish setting up this computer** opens a few seconds after each login until both Sublime license files exist. Work through it in order:
+
+1. **Log in to your accounts.** Firefox: Bitwarden, Gmail. Chromium: Bitwarden, GitHub, Claude. Do this first: the GitHub login below happens in Chromium, and Bitwarden fills it in.
+2. **Quit Sublime Text** if it is open.
+3. **Click Log in and clone.** A terminal opens and:
+    - Logs in to GitHub with `gh`. It prints a one-time code and copies it to the clipboard. Press Enter, paste the code at `github.com/login/device` in Chromium, and click Authorize. This step is skipped if `gh` is already logged in.
+    - Restores the Sublime Text settings from the private repo `nixos-sublime-text-config`. If `~/.config/sublime-text` is already a clone it is updated in place. Otherwise it is moved aside to a timestamped `.bak-` folder first, so nothing is deleted.
+    - Clones the private repo `browser-mojo` (the Chrome extension) to `~/.extensions/browser-mojo`.
+
+    Press Enter when it says Done. The dialog comes back so the remaining steps stay on screen.
+4. **Enter your Sublime Text and Sublime Merge licenses** by hand, in each app.
+5. **Restart Chromium** so it loads the `browser-mojo` extension. Chromium is started with `--load-extension` pointing at `~/.extensions/browser-mojo` (set in `modules/user-packages.nix`), so nothing is loaded by hand. The extension shows under `chrome://extensions` as an unpacked extension. If Chromium is ever replaced by Google Chrome, the flag stops working and you load the folder by hand there: turn on Developer mode, choose Load unpacked, and pick the folder.
+
+Optional, for MarkdownPreview: quit Sublime Text, run `sublime-text-online`, run Package Control: Satisfy Libraries, then quit and start Sublime Text normally.
+
+Click **Close** to dismiss the dialog. It returns at the next login until both licenses exist. To open it without logging out:
+
+```bash
+systemctl --user start first-login-reminder.service
+```
+
+## Notes
 
 - **Username:** Create your user as `paulboco` during install. The config and Home Manager both expect that name.
 - **Password:** The config sets none. Run `passwd paulboco` if the installer didn't set one.
