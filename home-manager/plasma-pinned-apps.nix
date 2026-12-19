@@ -6,20 +6,26 @@ let
     pinnedApps = [
         "applications:systemsettings.desktop"
         "applications:org.kde.dolphin.desktop"
-        "applications:org.kde.kate.desktop"
+        "applications:sublime_text.desktop"
         "applications:chromium-browser.desktop"
         "applications:firefox.desktop"
         "applications:org.kde.konsole.desktop"
         "applications:org.gnome.Meld.desktop"
         "applications:claude-web.desktop"
         "applications:onboard.desktop"
-        # "applications:sublime_text.desktop"
         # "applications:sublime_merge.desktop"
+    ];
+
+    # Apps that must not stay pinned. Without this list, an app taken out of pinnedApps above
+    # would be kept as a manual pin and moved to the right end instead of disappearing.
+    removedApps = [
+        "applications:org.kde.kate.desktop"
     ];
 
     # Plasma script: declared apps first, then any manual pins after them
     pinScript = pkgs.writeText "pin-launchers.js" ''
         const declared = ${builtins.toJSON pinnedApps};
+        const removed = ${builtins.toJSON removedApps};
         for (const panel of panels()) {
             for (const widget of panel.widgets()) {
                 if (widget.type === "org.kde.plasma.icontasks"
@@ -32,12 +38,14 @@ let
                         current = current === "" ? [] : current.split(",");
                     }
 
-                    // Collect manual pins: current launchers that aren't core apps.
-                    // The second check drops duplicates within the current list.
+                    // Collect manual pins: current launchers that aren't core apps or removed apps.
+                    // The last check drops duplicates within the current list.
                     const manual = [];
                     for (let i = 0; i < current.length; i++) {
                         const entry = String(current[i]);
-                        if (declared.indexOf(entry) === -1 && manual.indexOf(entry) === -1) {
+                        if (declared.indexOf(entry) === -1
+                            && removed.indexOf(entry) === -1
+                            && manual.indexOf(entry) === -1) {
                             manual.push(entry);
                         }
                     }
