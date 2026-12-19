@@ -1,0 +1,195 @@
+{ pkgs, lib, ... }:
+
+# Shows a dialog window at every Plasma login until Sublime Text and Sublime Merge each
+# have a license file. Once both exist, nothing is shown.
+#
+# The checklist covers the manual steps after the first rebuild and reboot: logging in to
+# the browsers' accounts, restoring the Sublime Text settings, and the two licenses.
+#
+# The dialog has two buttons:
+#   - "Log in and clone": opens a terminal and runs the setup script below, which
+#       1. logs in to GitHub (gh device login: a one-time code, entered in a browser)
+#       2. restores the Sublime Text settings with install-sublime-text-config.sh
+#          (from a temporary clone of nixos-sublime-text-config, deleted afterward)
+#       3. clones browser-mojo (the Chrome extension) to ~/.extensions/browser-mojo
+#     Then the dialog comes back, so the license steps are still on screen.
+#   - "Close": closes the dialog. It returns at the next login while a license is missing.
+#
+# The packages come from modules/sublime.nix. Sublime Merge's settings come from
+# home-manager/sublime-merge.nix. The licenses are entered by hand.
+# Sublime writes each license to <config folder>/Local/.
+# Check the file names with: ls ~/.config/sublime-text/Local ~/.config/sublime-merge/Local
+#
+# The dialog is a kdialog warning box (--warningyesno). Its text is Qt rich text (a small
+# subset of HTML), so the spacing is set with margins in the markup below.
+# Test it without logging out: systemctl --user start first-login-reminder.service
+#
+# The two GitHub clones are private, so the login comes first. gh stores the token in
+# ~/.config/gh. git is pointed at "gh auth git-credential" by name (not by store path),
+# so it keeps working after nixpkgs updates. gh and git come from
+# modules/user-packages.nix.
+#
+# Import from home-manager.nix: ./home-manager/first-login-reminder.nix
+
+let
+    textLicense = "$HOME/.config/sublime-text/Local/License.sublime_license";
+    mergeLicense = "$HOME/.config/sublime-merge/Local/License.sublime_license";
+
+    # Runs in a terminal window (konsole) when "Log in and clone" is clicked
+    setup = pkgs.writeShellApplication {
+        name = "first-login-setup";
+        # wl-clipboard lets gh copy the one-time login code to the clipboard (Wayland)
+        runtimeInputs = [
+            pkgs.git
+            pkgs.gh
+            pkgs.procps
+            pkgs.coreutils
+            pkgs.wl-clipboard
+        ];
+        text = ''
+            # Clone a repo, or update it if it is already there (so a rerun is safe)
+            clone_or_update() {
+                repo="$1"
+                dest="$2"
+                if [ -d "$dest/.git" ]; then
+                    git -C "$dest" pull --ff-only
+                else
+                    gh repo clone "$repo" "$dest"
+                fi
+            }
+
+            # 1. GitHub login. Skipped when gh is already logged in.
+            # The device login prints a one-time code. Enter it at github.com/login/device
+            # in Chromium, where Bitwarden fills in the GitHub login.
+            if ! gh auth status >/dev/null 2>&1; then
+                gh auth login --hostname github.com --git-protocol https --web
+            fi
+
+            # Let git use gh for github.com and gist.github.com. gh itself adds a gist
+            # helper with a fixed store path, so set both by name. The empty value
+            # first clears any other helper.
+            for host in github.com gist.github.com; do
+                git config --global --replace-all "credential.https://$host.helper" ""
+                git config --global --add "credential.https://$host.helper" \
+                    "!gh auth git-credential"
+            done
+
+            # 2. Sublime Text settings. The installer replaces ~/.config/sublime-text,
+            # so Sublime Text must be closed first.
+            while pgrep -f -- '/sublime_text( |$)|\.sublime_text-wrapped' >/dev/null; do
+                echo "Sublime Text is running. Quit it completely, then press Enter."
+                read -r _
+            done
+
+            # The installer makes its own clone in ~/.config/sublime-text (and points
+            # origin at GitHub), so this clone is only needed to run it. It is removed
+            # afterward.
+            tmp=$(mktemp -d)
+            trap 'rm -rf "$tmp"' EXIT
+            gh repo clone paulboco/nixos-sublime-text-config "$tmp/config"
+            bash "$tmp/config/install-sublime-text-config.sh"
+
+            # 3. The Chrome extension. Load it from chrome://extensions (Load unpacked).
+            clone_or_update paulboco/browser-mojo "$HOME/.extensions/browser-mojo"
+
+            echo
+            echo "Done. Press Enter to close this window."
+            read -r _
+        '';
+    };
+
+    remind = pkgs.writeShellApplication {
+        name = "first-login-reminder";
+        runtimeInputs = [
+            pkgs.kdePackages.kdialog
+            pkgs.kdePackages.konsole
+            pkgs.coreutils
+        ];
+        text = ''
+            # Both licenses exist: setup is done, stay quiet
+            licenses_done() {
+                [ -f "${textLicense}" ] && [ -f "${mergeLicense}" ]
+            }
+            if licenses_done; then
+                exit 0
+            fi
+
+            # Let the desktop finish loading, so the dialog does not appear behind the
+            # login screen
+            sleep 7
+
+            # The width comes from the table. The spacing comes from the margins.
+            html=$(cat <<'HTML'
+            <html>
+            <head>
+            <style>
+            body { color: #ddd; }
+            h2 { margin-top: 0; margin-bottom: 16px; color: #0f0; }
+            li { margin-bottom: 8px; }
+            code { font-family: monospace; font-size: 9.5pt; color: #0f0; }
+            </style>
+            </head>
+            <body>
+            <h2>Finish setting up this computer</h2>
+            <ol>
+            <li>Log in to your accounts
+            <ul>
+            <li><b>Firefox</b>: Bitwarden, Gmail</li>
+            <li><b>Chromium</b>: Bitwarden, GitHub, Claude</li>
+            </ul>
+            </li>
+            <li>Quit <b>Sublime Text</b> if it is open</li>
+            <li>Click <b>Log in and clone</b>. It will:
+            <ul>
+            <li>Log in to GitHub (a code appears: enter it at <code>github.com/login/device</code>)</li>
+            <li>Restore the Sublime Text settings</li>
+            <li>Clone browser-mojo</li>
+            </ul>
+            </li>
+            <li>Enter your <b>Sublime Text</b> and <b>Sublime Merge</b> licenses</li>
+            </ol>
+            <p><b>Optional:</b> For MarkdownPreview</p>
+            <ol>
+            <li>Quit <b>Sublime Text</b> if it is open</li>
+            <li>Run <code>sublime-text-online</code></li>
+            <li>Run <code>Package Control: Satisfy Libraries</code></li>
+            <li>Quit Sublime Text, then start it normally</li>
+            </ol>
+            </body>
+            </html>
+            HTML
+            )
+
+            # Show the dialog until the person closes it, or both licenses exist.
+            # "Log in and clone" (yes) runs the setup in a terminal, then shows the
+            # dialog again.
+            # "Close" (no) or closing the window ends it. It returns at the next login.
+            # --warningyesno is the kdialog box with the warning icon.
+            while ! licenses_done; do
+                if kdialog --title "First Login Setup" \
+                    --yes-label "Log in and clone" --no-label "Close" \
+                    --warningyesno "$html"; then
+                    # --nofork keeps konsole in the foreground until the setup ends
+                    konsole --nofork -e ${lib.getExe setup} || true
+                else
+                    break
+                fi
+            done
+        '';
+    };
+in
+{
+    # One-shot user service, run at each Plasma login
+    systemd.user.services.first-login-reminder = {
+        Unit = {
+            Description = "Remind to finish the first-login setup (accounts, Sublime)";
+            After = [ "plasma-workspace.target" ];
+            PartOf = [ "graphical-session.target" ];
+        };
+        Service = {
+            Type = "oneshot";
+            ExecStart = lib.getExe remind;
+        };
+        Install.WantedBy = [ "plasma-workspace.target" ];
+    };
+}

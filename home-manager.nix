@@ -53,7 +53,7 @@
                 ./home-manager/session.nix
                 ./home-manager/splash.nix
                 ./home-manager/sublime-merge.nix
-                ./home-manager/sublime-reminder.nix
+                ./home-manager/first-login-reminder.nix
                 ./home-manager/theme.nix
                 ./home-manager/toolbar-style.nix
                 ./home-manager/toolbox-widget.nix
