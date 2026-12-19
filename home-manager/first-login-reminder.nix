@@ -20,6 +20,15 @@
 # Sublime writes each license to <config folder>/Local/.
 # Check the file names with: ls ~/.config/sublime-text/Local ~/.config/sublime-merge/Local
 #
+# The first rebuild runs inside a live Plasma session, and Home Manager starts the new
+# service right away, so it fires at the end of the rebuild, before any reboot. The
+# checklist would be premature then (the session predates the rebuild). So a start in the
+# same boot as the first run only shows a "Reboot now" dialog. The boot id of that first
+# run is kept in ~/.local/state/first-login-reminder/boot-id. Once a login happens in a
+# different boot, the checklist below shows.
+# Test the checklist without rebooting: write any other text into the boot-id file, then
+# start the service (command below).
+#
 # The dialog is a kdialog warning box (--warningyesno). Its text is Qt rich text (a small
 # subset of HTML), so the spacing is set with margins in the markup below.
 # Test it without logging out: systemctl --user start first-login-reminder.service
@@ -105,6 +114,7 @@ let
             pkgs.kdePackages.kdialog
             pkgs.kdePackages.konsole
             pkgs.coreutils
+            pkgs.systemd
         ];
         text = ''
             # Both licenses exist: setup is done, stay quiet
@@ -118,6 +128,26 @@ let
             # Let the desktop finish loading, so the dialog does not appear behind the
             # login screen
             sleep 7
+
+            # Same boot as the first run (the rebuild started this service in the live
+            # session): ask for a reboot instead of showing the checklist. Record the
+            # boot id so the first login after the reboot shows the checklist.
+            boot_id=$(cat /proc/sys/kernel/random/boot_id)
+            state_dir="$HOME/.local/state/first-login-reminder"
+            recorded=$(cat "$state_dir/boot-id" 2>/dev/null || true)
+            if [ -z "$recorded" ] || [ "$recorded" = "$boot_id" ]; then
+                mkdir -p "$state_dir"
+                echo "$boot_id" > "$state_dir/boot-id"
+                if kdialog --title "First Login Setup" \
+                    --yes-label "Reboot now" --no-label "Later" \
+                    --warningyesno "<h3>Reboot to finish the setup</h3>\
+            <p>The first rebuild is done. Reboot now, then log in.<br>\
+            A checklist will open to finish setting up this computer.</p>"; then
+                    systemctl reboot ||
+                        kdialog --error "Reboot failed. Reboot from the menu."
+                fi
+                exit 0
+            fi
 
             # The width comes from the table. The spacing comes from the margins.
             html=$(cat <<'HTML'
