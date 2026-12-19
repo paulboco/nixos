@@ -9,7 +9,7 @@
 # Sublime writes each license to <config folder>/Local/.
 # Check the file names with: ls ~/.config/sublime-text/Local ~/.config/sublime-merge/Local
 #
-# The dialog is a kdialog message box. Its text is Qt rich text (a small subset of HTML), so the
+# The dialog is a kdialog warning box (--sorry). Its text is Qt rich text (a small subset of HTML), so the
 # spacing is set with margins in the markup below. It stays open until it is closed, and it
 # comes back at the next login while a license is missing.
 # Test it without logging out: systemctl --user start sublime-reminder.service
@@ -30,14 +30,14 @@ let
             fi
 
             # Let the desktop finish loading, so the dialog does not appear behind the login screen
-            sleep 5
+            sleep 7
 
             # The width comes from the table. The spacing comes from the margins.
             html=$(cat <<'HTML'
             <html>
             <table width="520" cellpadding="14">
             <tr><td>
-            <p style="margin-top:0; margin-bottom:18px;">Finish setting up Sublime Text and Sublime Merge:</p>
+            <h3 style="margin-top:0; margin-bottom:18px;">Finish setting up Sublime Text and Sublime Merge</h3>
             <ol style="margin-top:0; margin-bottom:0;">
             <li style="margin-bottom:14px;">Sign in to GitHub</li>
             <li style="margin-bottom:14px;">Clone nixos-sublime-text-config</li>
@@ -54,7 +54,9 @@ let
             )
 
             # Closing the dialog any way counts as done, it returns at the next login
-            kdialog --title "Sublime Suite Setup" --msgbox "$html" || true
+            # --sorry is the kdialog box with the warning icon (--msgbox has the information icon).
+            # --icon is only for passive popups, and --qwindowicon is rejected as an unknown option.
+            kdialog --title "Sublime Suite Setup" --sorry "$html" || true
         '';
     };
 in
