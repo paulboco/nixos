@@ -9,10 +9,9 @@ let
         "applications:sublime_text.desktop"
         "applications:chromium-browser.desktop"
         "applications:firefox.desktop"
+        "applications:claude-web.desktop"
         "applications:org.kde.konsole.desktop"
         "applications:org.gnome.Meld.desktop"
-        "applications:claude-web.desktop"
-        "applications:onboard.desktop"
         # "applications:sublime_merge.desktop"
     ];
 
@@ -20,6 +19,7 @@ let
     # would be kept as a manual pin and moved to the right end instead of disappearing.
     removedApps = [
         "applications:org.kde.kate.desktop"
+        "applications:onboard.desktop"
     ];
 
     # Plasma script: declared apps first, then any manual pins after them

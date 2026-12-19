@@ -10,7 +10,7 @@
         genericName = "Virtual Keyboard";
         comment = "On-screen keyboard with Ctrl, Alt and function keys";
         exec = "onboard-x11";
-        icon = "onboard";
+        icon = "input-keyboard";
         terminal = false;
         categories = [ "Utility" ];
     };
