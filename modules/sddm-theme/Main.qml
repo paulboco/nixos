@@ -173,6 +173,8 @@ Item {
 
         Clock {
             id: clock
+            scale: 0.8
+            transformOrigin: Item.Center
             property Item shadow: clockShadow
             visible: y > 0 && config.showClock === "true"
             anchors.horizontalCenter: parent.horizontalCenter

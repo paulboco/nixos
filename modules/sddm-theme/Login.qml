@@ -77,7 +77,6 @@ SessionManagementScreen {
 
     PlasmaComponents3.TextField {
         id: userNameInput
-        font.pointSize: fontSize + 4
 
         // Lime text on a dark gray background, with a lime outline while focused
         color: "#00ff00"
@@ -114,7 +113,6 @@ SessionManagementScreen {
 
         PlasmaExtras.PasswordField {
             id: passwordBox
-            font.pointSize: fontSize + 4
 
             // Lime text on a dark gray background, with a lime outline while focused
             color: "#00ff00"

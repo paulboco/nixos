@@ -15,7 +15,7 @@
     # home-manager/screen.nix (260%), so change the two values independently.
     # QML_DISABLE_DISK_CACHE stops Qt from reusing stale compiled QML: Nix store files all have
     # the same timestamp, so an edited theme file at the same path would keep showing its old version.
-    services.displayManager.sddm.settings.General.GreeterEnvironment = "QT_SCREEN_SCALE_FACTORS=2.3,QT_FONT_DPI=221,QML_DISABLE_DISK_CACHE=1";
+    services.displayManager.sddm.settings.General.GreeterEnvironment = "QT_SCREEN_SCALE_FACTORS=2.6,QT_FONT_DPI=250,QML_DISABLE_DISK_CACHE=1";
 
     # Num Lock on at the login screen (documented for the X11 greeter)
     services.displayManager.sddm.settings.General.Numlock = "on";
