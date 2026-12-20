@@ -11,8 +11,9 @@
     services.displayManager.sddm.extraPackages = [ pkgs.kdePackages.qtvirtualkeyboard ];
     services.displayManager.sddm.settings.General.InputMethod = "qtvirtualkeyboard";
 
-    # Scale the login screen to 230%. This is set here and is separate from the desktop scale in
-    # home-manager/screen.nix (260%), so change the two values independently.
+    # Scale the login screen to 260%, the same as the desktop scale in home-manager/screen.nix.
+    # This value is set here and is separate from that one, so change the two independently.
+    # QT_FONT_DPI is 96 x the scale (96 x 2.6 = 250).
     # QML_DISABLE_DISK_CACHE stops Qt from reusing stale compiled QML: Nix store files all have
     # the same timestamp, so an edited theme file at the same path would keep showing its old version.
     services.displayManager.sddm.settings.General.GreeterEnvironment = "QT_SCREEN_SCALE_FACTORS=2.6,QT_FONT_DPI=250,QML_DISABLE_DISK_CACHE=1";

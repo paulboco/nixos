@@ -15,7 +15,7 @@ All paths are relative to `~/nixos`.
 | Send button ">" (icon, background, outline) | `modules/sddm-theme/Login.qml` | the `loginButton` block |
 | Matrix rain (character size, trail length, speed, pauses, flicker, characters, colors) | `modules/sddm-theme/MatrixRain.qml` | the `property` lines at the top |
 | Dark oval behind the clock and login boxes (size and strength) | `modules/sddm-theme/Main.qml` | the `RadialGradient` block in the `wallpaper` item |
-| Screen scale (text and widget size) | `modules/sddm.nix` | `QT_SCREEN_SCALE_FACTORS=2.3,QT_FONT_DPI=221` |
+| Screen scale (text and widget size) | `modules/sddm.nix` | `QT_SCREEN_SCALE_FACTORS=2.6,QT_FONT_DPI=250` |
 
 ## Colors
 
