@@ -56,6 +56,41 @@ Item {
                 sceneBackgroundImage: config.background
             }
         }
+
+        // Matrix rain over the black background, one per screen (see MatrixRain.qml),
+        // with a soft dark oval over the middle so the clock and login boxes stay readable
+        Repeater {
+            model: screenModel
+
+            Item {
+                x: geometry.x; y: geometry.y; width: geometry.width; height: geometry.height
+
+                MatrixRain {
+                    anchors.fill: parent
+                }
+
+                RadialGradient {
+                    anchors.fill: parent
+                    visible: !root.softwareRendering
+                    horizontalRadius: width * 0.3
+                    verticalRadius: height * 0.5
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#f2000000" }
+                        GradientStop { position: 0.55; color: "#e6000000" }
+                        GradientStop { position: 1.0; color: "#00000000" }
+                    }
+                }
+
+                // Software rendering has no gradient effect, so use a plain dark panel
+                Rectangle {
+                    anchors.centerIn: parent
+                    visible: root.softwareRendering
+                    width: parent.width * 0.5
+                    height: parent.height * 0.7
+                    color: "#b3000000"
+                }
+            }
+        }
     }
 
     RejectPasswordAnimation {

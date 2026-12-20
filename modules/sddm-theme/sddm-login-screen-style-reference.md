@@ -13,17 +13,20 @@ All paths are relative to `~/nixos`.
 | Virtual Keyboard button icon and outline | `modules/sddm-theme/Main.qml` | the `virtualKeyboardButton` block |
 | Username and password boxes (text, background, border, placeholder, padding) | `modules/sddm-theme/Login.qml` | `userNameInput` and `passwordBox`: `color`, `placeholderTextColor`, `background`, `*Padding` |
 | Send button ">" (icon, background, outline) | `modules/sddm-theme/Login.qml` | the `loginButton` block |
+| Matrix rain (character size, trail length, speed, pauses, flicker, characters, colors) | `modules/sddm-theme/MatrixRain.qml` | the `property` lines at the top |
+| Dark oval behind the clock and login boxes (size and strength) | `modules/sddm-theme/Main.qml` | the `RadialGradient` block in the `wallpaper` item |
 | Screen scale (text and widget size) | `modules/sddm.nix` | `QT_SCREEN_SCALE_FACTORS=2.3,QT_FONT_DPI=221` |
 
 ## Colors
 
 | Color | Hex | Used for |
 |---|---|---|
-| Lime | `#00ff00` | Text, hover and focus outlines, input text and icons (`Main.qml` and `Login.qml`) |
-| Black | `#000000` | Login screen background (`theme.conf`) |
+| Lime | `#00ff00` | Text, hover and focus outlines, input text and icons (`Main.qml` and `Login.qml`), rain tails (`MatrixRain.qml`) |
+| Black | `#000000` | Login screen background (`theme.conf`) and the dark oval (`Main.qml`) |
 | Dark gray | `#333333` | Input box and send button background (`Login.qml`) |
 | Gray | `#555555` | Unfocused borders (`Login.qml`) |
 | Dim green | `#4f9f4f` | Placeholder text (`Login.qml`) |
+| Pale green | `#d8ffd8` | Head of each rain trail (`MatrixRain.qml`) |
 
 ## After editing
 
