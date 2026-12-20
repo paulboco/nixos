@@ -194,6 +194,8 @@ let
             </ul>
             </li>
             <li>Enter your <b>Sublime Text</b> and <b>Sublime Merge</b> licenses</li>
+            <li>Quit <b>all Chromium windows</b> (Claude too), then start Chromium again
+            to load browser-mojo</li>
             </ol>
             <p><b>Optional:</b> For MarkdownPreview</p>
             <ol>
