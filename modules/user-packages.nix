@@ -16,11 +16,11 @@
 
         # --- Browsers ---
         # Firefox is installed by programs.firefox.enable in configuration.nix.
-        # Chromium loads the private browser-mojo extension from its clone at every start
-        # (the folder is cloned by the first-login dialog). The flag works in Chromium but
-        # not in Google Chrome branded builds, which removed it in Chrome 137.
-        (chromium.override {
-            commandLineArgs = "--load-extension=${config.users.users."paulboco".home}/.extensions/browser-mojo";
+        # Chromium loads the private browser-mojo extension from its clone at every start,
+        # once the first-login dialog has cloned it. See chromium-mojo.nix.
+        (import ./chromium-mojo.nix {
+            inherit pkgs;
+            home = config.users.users."paulboco".home;
         })
 
         # --- Media ---

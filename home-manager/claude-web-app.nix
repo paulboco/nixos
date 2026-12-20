@@ -1,13 +1,13 @@
 { config, pkgs, ... }:
 
 let
-    # The same Chromium as in modules/user-packages.nix, with the same flag. Both
-    # launchers share one profile, so the first Chromium window to open decides the
-    # flags for every window after it. A launcher without the flag would stop
-    # browser-mojo from loading. An identical override is one derivation in the store.
-    chromium = pkgs.chromium.override {
-        commandLineArgs =
-            "--load-extension=${config.home.homeDirectory}/.extensions/browser-mojo";
+    # The same Chromium as in modules/user-packages.nix (see modules/chromium-mojo.nix).
+    # Both launchers share one profile, so the first Chromium window to open decides the
+    # flags for every window after it. A launcher without the extension flag would stop
+    # browser-mojo from loading. The same arguments give one package in the store.
+    chromium = import ../modules/chromium-mojo.nix {
+        inherit pkgs;
+        home = config.home.homeDirectory;
     };
 in
 {

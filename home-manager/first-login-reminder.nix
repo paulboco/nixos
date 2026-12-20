@@ -104,7 +104,7 @@ let
             bash "$tmp/config/install-sublime-text-config.sh"
 
             # 3. The Chrome extension. Chromium loads it from this folder at its next start
-            # (--load-extension, set in modules/user-packages.nix).
+            # (--load-extension, added by modules/chromium-mojo.nix).
             clone_or_update paulboco/browser-mojo "$HOME/.extensions/browser-mojo"
 
             echo
