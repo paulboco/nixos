@@ -16,12 +16,10 @@
 
         # --- Browsers ---
         # Firefox is installed by programs.firefox.enable in configuration.nix.
-        # Chromium loads the private browser-mojo extension from its clone at every start,
-        # once the first-login dialog has cloned it. See chromium-mojo.nix.
-        (import ./chromium-mojo.nix {
-            inherit pkgs;
-            home = config.users.users."paulboco".home;
-        })
+        # The private browser-mojo extension is cloned to ~/.extensions/browser-mojo by
+        # the first-login dialog and loaded by hand: chrome://extensions, Developer
+        # mode, Load unpacked.
+        chromium
 
         # --- Media ---
         ffmpeg

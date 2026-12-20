@@ -103,8 +103,8 @@ let
             gh repo clone paulboco/nixos-sublime-text-config "$tmp/config"
             bash "$tmp/config/install-sublime-text-config.sh"
 
-            # 3. The Chrome extension. Chromium loads it from this folder at its next start
-            # (--load-extension, added by modules/chromium-mojo.nix).
+            # 3. The Chrome extension. It is only cloned here. Load it by hand in
+            # Chromium: chrome://extensions, Developer mode, Load unpacked, this folder.
             clone_or_update paulboco/browser-mojo "$HOME/.extensions/browser-mojo"
 
             echo
@@ -194,8 +194,8 @@ let
             </ul>
             </li>
             <li>Enter your <b>Sublime Text</b> and <b>Sublime Merge</b> licenses</li>
-            <li>Quit <b>all Chromium windows</b> (Claude too), then start Chromium again
-            to load browser-mojo</li>
+            <li>In <b>Chromium</b>, load unpacked extension
+            <code>~/.extensions/browser-mojo</code></li>
             </ol>
             <p><b>Optional:</b> For MarkdownPreview</p>
             <ol>
