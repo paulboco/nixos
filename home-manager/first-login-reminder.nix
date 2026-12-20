@@ -165,15 +165,31 @@ let
                 exit 0
             fi
 
-            # The width comes from the table. The spacing comes from the margins.
+            # The spacing comes from the margins.
             html=$(cat <<'HTML'
             <html>
             <head>
             <style>
-            body { color: #ddd; }
-            h2 { margin-top: 0; margin-bottom: 16px; color: #0f0; }
-            li { margin-bottom: 8px; }
-            code { font-family: monospace; font-size: 9.5pt; color: #0f0; }
+            body {
+                color: #ddd;
+            }
+            h2 {
+                margin-top: 0;
+                margin-bottom: 12px;
+                color: #9fb;
+            }
+            strong {
+                color: #9fb;
+            }
+            li {
+                margin-bottom: 6px;
+            }
+            code {
+                font-family: monospace;
+                font-size: 9.25pt;
+                color: #3f6;
+                background-color: #181818;
+            }
             </style>
             </head>
             <body>
@@ -181,25 +197,31 @@ let
             <ol>
             <li>Log in to your accounts
             <ul>
-            <li><b>Firefox</b>: Bitwarden, Gmail</li>
-            <li><b>Chromium</b>: Bitwarden, GitHub, Claude</li>
+            <li><strong>Firefox</strong>: Bitwarden, Gmail</li>
+            <li><strong>Chromium</strong>: Bitwarden, GitHub, Claude</li>
             </ul>
             </li>
-            <li>Quit <b>Sublime Text</b> if it is open</li>
-            <li>Click <b>Log in and clone</b>. It will:
+            <li>Quit <strong>Sublime Text</strong> if it is open</li>
+            <li>Click <strong>Log in and clone</strong>. It will:
             <ul>
-            <li>Log in to GitHub (a code appears: enter it at <code>github.com/login/device</code>)</li>
+            <li>
+                Log in to GitHub (a code appears: enter it at
+                <code>github.com/login/device</code>)
+            </li>
             <li>Restore the Sublime Text settings</li>
             <li>Clone browser-mojo</li>
             </ul>
             </li>
-            <li>Enter your <b>Sublime Text</b> and <b>Sublime Merge</b> licenses</li>
-            <li>In <b>Chromium</b>, load unpacked extension
+            <li>
+                Enter your <strong>Sublime Text</strong> and
+                <strong>Sublime Merge</strong> licenses
+            </li>
+            <li>In <strong>Chromium</strong>, load unpacked extension
             <code>~/.extensions/browser-mojo</code></li>
             </ol>
-            <p><b>Optional:</b> For MarkdownPreview</p>
+            <p><strong>Optional:</strong> For MarkdownPreview</p>
             <ol>
-            <li>Quit <b>Sublime Text</b> if it is open</li>
+            <li>Quit <strong>Sublime Text</strong> if it is open</li>
             <li>Run <code>sublime-text-online</code></li>
             <li>Run <code>Package Control: Satisfy Libraries</code></li>
             <li>Quit Sublime Text, then start it normally</li>
