@@ -26,6 +26,11 @@
 # same boot as the first run only shows a "Reboot now" dialog. The boot id of that first
 # run is kept in ~/.local/state/first-login-reminder/boot-id. Once a login happens in a
 # different boot, the checklist below shows.
+# The service is Type=simple, not oneshot. Home Manager starts new units in the middle
+# of its activation and waits for each start to finish. With a oneshot, the rebuild
+# waited for the dialog, and a reboot at that point killed the activation before the
+# steps after it (splash, widgets, wallpaper and more). The reboot dialog also waits
+# until the Home Manager service has finished, so a reboot never cuts it short.
 # Test the checklist without rebooting: write any other text into the boot-id file, then
 # start the service (command below).
 #
@@ -138,6 +143,17 @@ let
             if [ -z "$recorded" ] || [ "$recorded" = "$boot_id" ]; then
                 mkdir -p "$state_dir"
                 echo "$boot_id" > "$state_dir/boot-id"
+
+                # Let the Home Manager activation finish first (up to 2 minutes). Its
+                # last steps come after the start of this service.
+                hm_unit="home-manager-$(id -un).service"
+                for _ in $(seq 1 120); do
+                    state=$(systemctl --system show -p ActiveState --value "$hm_unit" \
+                        2>/dev/null || true)
+                    [ "$state" = "activating" ] || break
+                    sleep 1
+                done
+
                 if kdialog --title "First Login Setup" \
                     --yes-label "Reboot now" --no-label "Later" \
                     --warningyesno "<h3>Reboot to finish the setup</h3>\
@@ -210,7 +226,7 @@ let
     };
 in
 {
-    # One-shot user service, run at each Plasma login
+    # User service, run at each Plasma login
     systemd.user.services.first-login-reminder = {
         Unit = {
             Description = "Remind to finish the first-login setup (accounts, Sublime)";
@@ -218,7 +234,8 @@ in
             PartOf = [ "graphical-session.target" ];
         };
         Service = {
-            Type = "oneshot";
+            # simple, so the Home Manager activation does not wait for the dialog
+            Type = "simple";
             ExecStart = lib.getExe remind;
         };
         Install.WantedBy = [ "plasma-workspace.target" ];
