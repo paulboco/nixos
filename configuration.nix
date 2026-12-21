@@ -22,6 +22,7 @@
             ./modules/pipewire-no-x11-bell.nix
             ./modules/onboard.nix
             ./modules/hide-drives.nix
+            ./modules/backup-drive.nix
             ./modules/browsers.nix
             ./modules/sublime.nix
             ./modules/shared-drive.nix
