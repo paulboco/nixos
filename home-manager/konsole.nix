@@ -1,19 +1,26 @@
-{ lib, kde, ... }:
+{ lib, kde, pkgs, ... }:
 
 {
     # Binds Copy to Ctrl+C and Paste to Ctrl+V in Konsole.
-    # Konsole stores shortcuts in a kxmlgui file, so this writes an override for just these two actions.
-    # The version is set high so Konsole does not discard the file as older than its shipped one.
+    # Konsole stores shortcuts in a kxmlgui file, and a user file replaces Konsole's own definition.
+    # So the file must be the complete one, menus and right-click popup included.
+    # It is built from Konsole's own sessionui.rc (taken from its source tarball) with the two
+    # shortcuts added, so the version number always matches the installed Konsole.
+    # The version must match: a higher one is not merged, and a lower one is discarded.
+    # The build fails if the file is not found, is not the "session" gui, or already has shortcuts.
     # Side effect: Ctrl+C no longer sends SIGINT. Bind the "sigint-signal" action here to get an interrupt key back.
-    home.file.".local/share/kxmlgui5/konsole/sessionui.rc".text = ''
-        <!DOCTYPE gui SYSTEM "kpartgui.dtd">
-        <gui name="konsole" version="9999">
-            <ActionProperties scheme="Default">
-                <Action name="edit_copy" shortcut="Ctrl+C"/>
-                <Action name="edit_paste" shortcut="Ctrl+V"/>
-            </ActionProperties>
-        </gui>
-    '';
+    home.file.".local/share/kxmlgui5/konsole/sessionui.rc".source =
+        pkgs.runCommand "konsole-sessionui.rc" { } ''
+            tar -xOf ${pkgs.kdePackages.konsole.src} --wildcards '*/desktop/sessionui.rc' > shipped.rc
+            grep -q '<gui name="session" version="[0-9]*">' shipped.rc
+            ! grep -q 'ActionProperties' shipped.rc
+            sed '/<\/gui>/i\
+            <ActionProperties scheme="Default">\
+                <Action name="edit_copy" shortcut="Ctrl+C"/>\
+                <Action name="edit_paste" shortcut="Ctrl+V"/>\
+            </ActionProperties>' shipped.rc > $out
+            grep -q 'shortcut="Ctrl+V"' $out
+        '';
 
     # Sets the font of Konsole's default profile to Monospace 11 pt.
     # Only the Font key is written, so other profile settings are kept.
