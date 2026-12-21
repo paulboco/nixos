@@ -31,8 +31,17 @@
         inkscape
 
         # --- Office ---
-        # The Qt build uses KDE's own file dialogs and look. Use plain `libreoffice` for the GTK build.
+        # The Qt build uses KDE's own file dialogs and look.
+        # Use plain `libreoffice` for the GTK build.
         libreoffice-qt
+
+        # --- Backup ---
+        # Kup adds a Backups page to System Settings and a tray applet.
+        # It needs rsync (synchronized folders) or
+        # bup (versioned backups) to do the work.
+        kdePackages.kup
+        rsync
+        bup
 
         # Spelling dictionary for the KRunner spell command and KDE apps
         hunspellDicts.en_US
