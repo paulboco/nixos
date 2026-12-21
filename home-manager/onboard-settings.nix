@@ -15,8 +15,8 @@
             # Layout > Full Keyboard (Onboard 1.4.1 ships it as "Full Keyboard.onboard")
             layout = "${pkgs.onboard}/share/onboard/layouts/Full Keyboard.onboard";
 
-            # Theme > DarkRoom
-            theme = "${pkgs.onboard}/share/onboard/themes/DarkRoom.theme";
+            # Theme > Nightshade (it stays readable when XWayland upscales Onboard, see xwayland-scaling.nix)
+            theme = "${pkgs.onboard}/share/onboard/themes/Nightshade.theme";
 
             # Status icon in the panel: off
             show-status-icon = false;

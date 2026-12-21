@@ -61,6 +61,7 @@
                 ./home-manager/volume-scroll-widget.nix
                 ./home-manager/volume-scroll-area.nix
                 ./home-manager/wallpaper.nix
+                ./home-manager/xwayland-scaling.nix
             ];
         };
 
