@@ -17,11 +17,21 @@
 
             # Theme > DarkRoom
             theme = "${pkgs.onboard}/share/onboard/themes/DarkRoom.theme";
+
+            # Status icon in the panel: off
+            show-status-icon = false;
         };
 
         "org/onboard/window" = {
             # Window > Dock to screen edge: off (the keyboard floats as a normal window)
             docking-enabled = false;
+
+            # Window > Transparent background: off
+            # When on, the background is fully transparent and background-transparency is ignored.
+            transparent-background = false;
+
+            # Window > Background transparency: 50 (default is 10)
+            background-transparency = 50.0;
         };
     };
 }
