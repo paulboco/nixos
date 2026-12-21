@@ -23,7 +23,7 @@
             ./modules/onboard.nix
             ./modules/browsers.nix
             ./modules/sublime.nix
-            # ./modules/shared-drive.nix
+            ./modules/shared-drive.nix
 
             # --- home-manager ---
             ./home-manager.nix
@@ -79,6 +79,12 @@
 
     # Plasma 6 enables the KDE PIM suite (Kontact, Merkuro, Akonadi) by default. Not wanted.
     programs.kde-pim.enable = false;
+
+    # Discover (the Plasma software center) is not wanted. Packages come from this config and
+    # nixos-rebuild, not from Discover. It would only help with Flatpak apps (services.flatpak
+    # is not enabled) and firmware updates (services.fwupd is not enabled).
+    # "Get New..." buttons in System Settings do not need it. Remove this line if Flatpak is enabled.
+    environment.plasma6.excludePackages = [ pkgs.kdePackages.discover ];
 
     # Configure keymap in X11
     services.xserver.xkb = {
