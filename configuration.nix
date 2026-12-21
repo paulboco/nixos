@@ -128,6 +128,9 @@
     # Needed by meld's dconf settings in home-manager/meld.nix
     programs.dconf.enable = true;
 
+    # GParted needs the setuid pkexec wrapper (opt-in since NixOS 26.11)
+    security.polkit.enablePkexecWrapper = true;
+
     # Allow unfree packages
     nixpkgs.config.allowUnfree = true;
 
