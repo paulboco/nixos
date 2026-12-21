@@ -12,6 +12,8 @@ let
         "calculator"                # Calculator
         "unitconverter"             # Unit Converter
         "krunner_dictionary"        # Dictionary: asks the dict.org server, only for "define <word>"
+        "krunner_spellcheck"        # Spell Checker: "spell <word>"
+        "krunner_systemsettings"    # System Settings: opens settings pages by name
     ];
 
     off = [
@@ -19,7 +21,6 @@ let
         "browserhistory"            # Browser History
         "browsertabs"               # Browser Tabs
         "krunner_appstream"         # Software Center (Discover)
-        "krunner_spellcheck"        # Spell Checker
         "krunner_recentdocuments"   # Recent Documents
         "krunner_bookmarksrunner"   # Bookmarks
         "krunner_placesrunner"      # Places
@@ -29,7 +30,6 @@ let
         "krunner_kwin"              # KWin
         "krunner_sessions"          # Desktop Sessions (lock, log out, restart)
         "krunner_powerdevil"        # Power Management
-        "krunner_systemsettings"    # System Settings
         "org.kde.activities2"       # Activities
         "krunner_plasma-desktop"    # Plasma Desktop Shell
         "org.kde.datetime"          # Date and Time
@@ -87,6 +87,8 @@ in
     #   - files and folders by name, and the text inside files (through Baloo, the file indexer)
     #   - calculator and unit converter
     #   - word definitions, by typing "define <word>"
+    #   - spelling checks, by typing "spell <word>"
+    #   - System Settings pages by name
     # Every other KRunner plugin is off, including all web results.
     # Writes only the keys below, other settings in krunnerrc and baloofilerc keep working.
     # The keys are reapplied on every activation, so changes made in System Settings > Search

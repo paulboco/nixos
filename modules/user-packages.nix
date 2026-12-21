@@ -33,5 +33,8 @@
         # --- Office ---
         # The Qt build uses KDE's own file dialogs and look. Use plain `libreoffice` for the GTK build.
         libreoffice-qt
+
+        # Spelling dictionary for the KRunner spell command and KDE apps
+        hunspellDicts.en_US
     ];
 }
