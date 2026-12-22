@@ -6,7 +6,7 @@
     # drive is mounted by modules/backup-drive.nix.
     #
     # Declared here: the plan itself, which is one versioned (bup) plan of /home.
-    # The repository lives in the hidden folder /mnt/ext4/.bup, so the top level of the
+    # The repository lives in the hidden folder /mnt/ext4/backups/.bup, so the top level of the
     # drive stays free.
     # Not declared: Kup's own bookkeeping (last backup time and size, free space, usage time).
     # Kup writes those after each backup and they are left alone.
@@ -35,7 +35,7 @@
                 #     Either type can use the drive root if you can write to it. The bup files
                 #     then sit at the top level of the drive instead of inside .bup.
                 "Destination type" = 0;
-                "Filesystem destination path" = "file:///mnt/ext4/.bup";
+                "Filesystem destination path" = "file:///mnt/ext4/backups/.bup";
 
                 # What to back up
                 #     Show hidden folders only affects the folder tree in System Settings.
