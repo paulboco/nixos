@@ -135,5 +135,5 @@ systemctl --user start first-login-reminder.service
 - **Fetch failure:** If the rebuild fails on `fetchTarball`, it's a network problem. Fix the connection and rerun.
 - **Shared drive (optional, off by default):** `modules/shared-drive.nix` is commented out in `configuration.nix`. If you turn it on:
     - It hardcodes `uid=1000`, so `paulboco` must be the first normal user (check with `id`).
-    - It mounts `1DE0-DB30` at `/mnt/shared` (check the UUID with `lsblk -f`).
+    - It mounts `1DE0-DB30` at `/mnt/exFAT` (check the UUID with `lsblk -f`).
     - It is `nofail`, so a missing drive won't block boot, but it won't mount if the UUID changed.

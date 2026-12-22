@@ -1,11 +1,11 @@
 { ... }:
 
 {
-    # The exFAT partition shared with Windows, mounted at /mnt/shared.
+    # The exFAT partition shared with Windows, mounted at /mnt/exFAT.
     # It is found by label, because the volume serial number (the UUID) of an exFAT partition
     # changes whenever it is reformatted. The label "exFAT" is the only one of its name,
     # so do not rename it, and do not give another partition the same label.
-    fileSystems."/mnt/shared" = {
+    fileSystems."/mnt/exFAT" = {
         device = "/dev/disk/by-label/exFAT";
         fsType = "exfat";
         options = [
@@ -16,7 +16,7 @@
             "nofail"
             "x-systemd.device-timeout=5s"
 
-            # Mounted the first time something opens /mnt/shared, not during boot
+            # Mounted the first time something opens /mnt/exFAT, not during boot
             "x-systemd.automount"
 
             # Show it in Dolphin's Places panel

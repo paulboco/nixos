@@ -114,7 +114,7 @@ in
 
                 # Home, and the exFAT partition shared with Windows (modules/shared-drive.nix).
                 # The path is skipped while the partition is not mounted.
-                folders = "${home}/,/mnt/shared/";
+                folders = "${home}/,/mnt/exFAT/";
 
                 # Index hidden folders (.config, .local and the other dotfile folders)
                 "index hidden folders" = true;
