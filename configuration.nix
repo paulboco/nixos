@@ -23,6 +23,7 @@
             ./modules/onboard.nix
             ./modules/hide-drives.nix
             ./modules/backup-drive.nix
+            ./modules/udisks-no-password.nix
             ./modules/browsers.nix
             ./modules/sublime.nix
             ./modules/shared-drive.nix
