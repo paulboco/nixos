@@ -34,6 +34,7 @@
                 ./home-manager/kde-file-dialog.nix
                 ./home-manager/konsole.nix
                 ./home-manager/krunner.nix
+                ./home-manager/kup.nix
                 ./home-manager/meld.nix
                 ./home-manager/mimeapps.nix
                 ./home-manager/mouse.nix
