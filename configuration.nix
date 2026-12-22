@@ -27,6 +27,7 @@
             ./modules/browsers.nix
             ./modules/sublime.nix
             ./modules/shared-drive.nix
+            ./modules/wifi-off.nix
 
             # --- home-manager ---
             ./home-manager.nix
