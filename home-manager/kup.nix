@@ -27,14 +27,35 @@
             "Plan/1" = {
                 Description = "PBC Backup";
 
-                # 0 is a folder on the local file system (an external drive counts as one)
+                # Backup destination
+                #     This setup uses type 0.
+                #     Destination type:
+                #         0 - folder path on a mounted file system (internal or external drive)
+                #         1 - removable drive, recognized by its UUID
+                #     Either type can use the drive root if you can write to it. The bup files
+                #     then sit at the top level of the drive instead of inside .bup.
                 "Destination type" = 0;
                 "Filesystem destination path" = "file:///mnt/backup/.bup";
 
-                "Paths included" = "/home";
+                # What to back up
+                #     Show hidden folders only affects the folder tree in System Settings.
+                #     Paths included and excluded are comma-separated folder lists.
+                #     Excluded: Kup's state folder, and unlocked Plasma Vaults (readable copies).
                 "Show hidden folders" = true;
+                "Paths included" = "/home";
+                "Paths excluded" = "/home/paulboco/.local/state,/home/paulboco/Vaults";
 
-                # The schedule as set in System Settings > Backups
+                # The schedule
+                #     Schedule type:
+                #         0 - manual
+                #         1 - at a fixed interval
+                #         2 - after a number of hours of active use ("Usage limit", default 25)
+                #     Schedule interval unit (for type 1):
+                #         0 - minutes
+                #         1 - hours
+                #         2 - days
+                #         3 - weeks
+                #     "Schedule interval" is the number of units. Not set here, default 1.
                 "Schedule type" = 1;
                 "Schedule interval unit" = 2;
             };
