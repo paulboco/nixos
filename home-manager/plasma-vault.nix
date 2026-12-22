@@ -1,0 +1,36 @@
+{ config, lib, kde, ... }:
+
+let
+    home = config.home.homeDirectory;
+    name = "PBC Vault";
+
+    # The encrypted folder doubles as the vault's id in plasmavaultrc
+    encrypted = "${home}/.local/share/plasma-vault/${name}.enc";
+in
+{
+    # The Plasma Vault entry shown in the system tray.
+    # The package (kdePackages.plasma-vault) is in modules/user-packages.nix.
+    #
+    # Declared here: the name, locations, backend and networking option.
+    # Not declared: the encrypted files and gocryptfs.conf (restore them from the backup),
+    # the passphrase (never put it in this repo), and Plasma's last status and error.
+    #
+    # The keys are reapplied on every activation, so changes made in the vault's settings
+    # are reset at the next switch. To change them, edit this file.
+    home.activation.plasmaVault = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        ${kde.writeConfig "plasmavaultrc" {
+            EncryptedDevices = {
+                "${encrypted}" = true;
+            };
+
+            "${encrypted}" = {
+                inherit name;
+                backend = "gocryptfs";
+                mountPoint = "${home}/Vaults/${name}";
+
+                # true turns off networking while the vault is open
+                offlineOnly = true;
+            };
+        }}
+    '';
+}

@@ -48,6 +48,7 @@
                 ./home-manager/plasma-pinned-apps.nix
                 ./home-manager/plasma-scale.nix
                 ./home-manager/plasma-systray.nix
+                ./home-manager/plasma-vault.nix
                 # ./home-manager/popup-timeout.nix "notifications off"
                 ./home-manager/power.nix
                 ./home-manager/screen-edges-off.nix
