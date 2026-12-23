@@ -43,7 +43,7 @@
                 #     Included: the encrypted Plasma Vault folder, not the unlocked one next to it.
                 #     Excluded: Kup's state folder.
                 "Show hidden folders" = true;
-                "Paths included" = "/home,/mnt/ext4/vaults/PBC Vault.enc";
+                "Paths included" = "/home,/mnt/ext4/vaults/pbc-vault.enc";
                 "Paths excluded" = "/home/paulboco/.local/state";
 
                 # The schedule

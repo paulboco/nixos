@@ -1,7 +1,7 @@
 { lib, kde, ... }:
 
 let
-    name = "PBC Vault";
+    name = "pbc-vault";
 
     # Both folders are on the ext4 drive (modules/backup-drive.nix)
     vaults = "/mnt/ext4/vaults";
