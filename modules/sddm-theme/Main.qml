@@ -35,6 +35,20 @@ Item {
 
     property string notificationMessage
 
+    // Fade to black before logging in, because the screen freezes once the session starts.
+    // The time is in milliseconds and is added to every login.
+    readonly property int loginFadeDuration: 400
+    property string pendingUsername
+    property string pendingPassword
+
+    function fadeOutAndLogin(username, password) {
+        notificationMessage = ""
+        pendingUsername = username
+        pendingPassword = password
+        fadeFromBlack.stop()
+        fadeToBlack.start()
+    }
+
     LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
@@ -248,8 +262,7 @@ Item {
                     }]
 
                 onLoginRequest: {
-                    root.notificationMessage = ""
-                    sddm.login(username, password, sessionButton.currentIndex)
+                    root.fadeOutAndLogin(username, password)
                 }
             }
 
@@ -355,8 +368,7 @@ Item {
                 }
 
                 onLoginRequest: {
-                    root.notificationMessage = ""
-                    sddm.login(username, password, sessionButton.currentIndex)
+                    root.fadeOutAndLogin(username, password)
                 }
 
                 actionItemsVisible: !inputPanel.keyboardVisible
@@ -530,6 +542,8 @@ Item {
             mainStack.enabled = true
             userListComponent.userList.opacity = 1
             rejectPasswordAnimation.start()
+            fadeToBlack.stop()
+            fadeFromBlack.start()
         }
         function onLoginSucceeded() {
             //note SDDM will kill the greeter at some random point after this
@@ -538,6 +552,46 @@ Item {
             mainStack.opacity = 0
             footer.opacity = 0
         }
+    }
+
+    // Black layer over everything, including the rain and the on-screen keyboard
+    Rectangle {
+        id: loginFade
+        anchors.fill: parent
+        z: 100
+        color: "black"
+        opacity: 0
+        visible: opacity > 0
+
+        // Hide the mouse pointer while the screen is dark
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.BlankCursor
+        }
+    }
+
+    NumberAnimation {
+        id: fadeToBlack
+        target: loginFade
+        property: "opacity"
+        to: 1
+        duration: root.loginFadeDuration
+        easing.type: Easing.InOutQuad
+
+        // The password is sent only once the screen is black
+        onFinished: {
+            sddm.login(root.pendingUsername, root.pendingPassword, sessionButton.currentIndex)
+            root.pendingPassword = ""
+        }
+    }
+
+    NumberAnimation {
+        id: fadeFromBlack
+        target: loginFade
+        property: "opacity"
+        to: 0
+        duration: root.loginFadeDuration
+        easing.type: Easing.InOutQuad
     }
 
     onNotificationMessageChanged: {
