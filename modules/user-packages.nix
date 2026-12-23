@@ -7,7 +7,19 @@
         rar
         unrar
         p7zip
-        kdePackages.plasma-vault
+        # Plasma Vault with an orange icon (modules/vault-open.svg) while a vault is open,
+        # as a warning that the vault has turned networking off. --replace-fail stops the
+        # build if upstream changes the patched line.
+        (kdePackages.plasma-vault.overrideAttrs (old: {
+            postPatch = (old.postPatch or "") + ''
+                substituteInPlace plasma/package/contents/ui/main.qml \
+                    --replace-fail 'if (inPanel) {' \
+                        'if (vaultsModelActions.hasOpenVaults && !vaultsModelActions.hasError) { return "pbcvaultopen"; } if (inPanel) {'
+            '';
+            postInstall = (old.postInstall or "") + ''
+                install -Dm644 ${./vault-open.svg} $out/share/icons/hicolor/scalable/apps/pbcvaultopen.svg
+            '';
+        }))
 
         # --- IT ---
         git
