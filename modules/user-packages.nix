@@ -38,6 +38,7 @@
         ffmpeg
         yt-dlp
         mpc-qt
+        kdePackages.kdenlive
 
         # --- Graphics ---
         gimp
