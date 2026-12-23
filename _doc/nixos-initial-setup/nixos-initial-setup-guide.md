@@ -133,7 +133,8 @@ systemctl --user start first-login-reminder.service
 - **`stateVersion`:** Leave both `"26.11"` values alone. If the installed NixOS release differs from 26.11, check that Home Manager's `release-26.11` still matches your nixpkgs.
 - **Home Manager conflicts:** `backupFileExtension = "backup"` renames existing dotfiles (e.g. KDE configs from a Calamares install) to `*.backup` instead of failing the rebuild.
 - **Fetch failure:** If the rebuild fails on `fetchTarball`, it's a network problem. Fix the connection and rerun.
-- **Shared drive (optional, off by default):** `modules/shared-drive.nix` is commented out in `configuration.nix`. If you turn it on:
-    - It hardcodes `uid=1000`, so `paulboco` must be the first normal user (check with `id`).
-    - It mounts `1DE0-DB30` at `/mnt/exFAT` (check the UUID with `lsblk -f`).
-    - It is `nofail`, so a missing drive won't block boot, but it won't mount if the UUID changed.
+- **Data drives:** `modules/shared-drive.nix` and `modules/backup-drive.nix` are on by default. Don't format these partitions during a reinstall.
+    - The exFAT partition labeled `exFAT` mounts at `/mnt/exFAT`, and the ext4 partition labeled `ext4` mounts at `/mnt/ext4`. Check the labels with `lsblk -f`.
+    - The shared drive hardcodes `uid=1000`, so `paulboco` must be the first normal user (check with `id`).
+    - Both are `nofail`, so a missing drive won't block boot.
+    - The ext4 drive holds the backups (`backups/.bup`) and the Plasma Vault (`vaults/pbc-vault.enc`). The vault unlocks with its existing passphrase.
