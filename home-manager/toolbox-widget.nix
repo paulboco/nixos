@@ -84,7 +84,7 @@ let
 
             // The widget has a full representation only, so in the panel Plasma shows this icon
             // and opens the popup when it is clicked.
-            Plasmoid.icon: "applications-utilities"
+            Plasmoid.icon: "applications-utilities-symbolic"
             toolTipMainText: "Toolbox"
             toolTipSubText: "Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, Meld"
 
