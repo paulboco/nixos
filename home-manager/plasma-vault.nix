@@ -1,11 +1,13 @@
-{ config, lib, kde, ... }:
+{ lib, kde, ... }:
 
 let
-    home = config.home.homeDirectory;
     name = "PBC Vault";
 
+    # Both folders are on the ext4 drive (modules/backup-drive.nix)
+    vaults = "/mnt/ext4/vaults";
+
     # The encrypted folder doubles as the vault's id in plasmavaultrc
-    encrypted = "${home}/.local/share/plasma-vault/${name}.enc";
+    encrypted = "${vaults}/${name}.enc";
 in
 {
     # The Plasma Vault entry shown in the system tray.
@@ -26,7 +28,7 @@ in
             "${encrypted}" = {
                 inherit name;
                 backend = "gocryptfs";
-                mountPoint = "${home}/Vaults/${name}";
+                mountPoint = "${vaults}/${name}";
 
                 # true turns off networking while the vault is open
                 offlineOnly = true;

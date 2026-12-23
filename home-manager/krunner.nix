@@ -79,10 +79,6 @@ let
         ".config/sublime-text/Index"
         ".config/sublime-text/Lib"
         ".config/sublime-text/Log"
-
-        # Plasma Vault: unlocked vaults and their encrypted files
-        "Vaults"
-        ".local/share/plasma-vault"
     ];
 in
 {

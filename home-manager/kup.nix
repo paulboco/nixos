@@ -40,10 +40,11 @@
                 # What to back up
                 #     Show hidden folders only affects the folder tree in System Settings.
                 #     Paths included and excluded are comma-separated folder lists.
-                #     Excluded: Kup's state folder, and unlocked Plasma Vaults (readable copies).
+                #     Included: the encrypted Plasma Vault folder, not the unlocked one next to it.
+                #     Excluded: Kup's state folder.
                 "Show hidden folders" = true;
-                "Paths included" = "/home";
-                "Paths excluded" = "/home/paulboco/.local/state,/home/paulboco/Vaults";
+                "Paths included" = "/home,/mnt/ext4/vaults/PBC Vault.enc";
+                "Paths excluded" = "/home/paulboco/.local/state";
 
                 # The schedule
                 #     Schedule type:
