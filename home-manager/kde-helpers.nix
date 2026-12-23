@@ -41,8 +41,12 @@ let
             )
         );
 
+    # Only set when the socket exists. At boot nobody is logged in yet, and an address that points
+    # nowhere stops Home Manager's dconfSettings step, which then starts no temporary bus.
     dbusEnv = ''
-        export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+        if [ -S "/run/user/$(id -u)/bus" ]; then
+            export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+        fi
     '';
 in
 {
