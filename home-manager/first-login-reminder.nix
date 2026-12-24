@@ -52,7 +52,7 @@ let
     textLicense = "$HOME/.config/sublime-text/Local/License.sublime_license";
     mergeLicense = "$HOME/.config/sublime-merge/Local/License.sublime_license";
 
-    # Runs in a terminal window (konsole) when "Log in and clone" is clicked
+    # Runs in a terminal window (konsole) when a setup button is clicked
     setup = pkgs.writeShellApplication {
         name = "first-login-setup";
         # wl-clipboard lets gh copy the one-time login code to the clipboard (Wayland)
@@ -75,40 +75,50 @@ let
                 fi
             }
 
-            # 1. GitHub login. Skipped when gh is already logged in.
-            # The device login prints a one-time code. Enter it at github.com/login/device
-            # in Chromium, where Bitwarden fills in the GitHub login.
-            if ! gh auth status >/dev/null 2>&1; then
-                gh auth login --hostname github.com --git-protocol https --web
-            fi
+            # The wizard passes "login" or "clone"
+            case "$1" in
+            login)
+                # GitHub login. Skipped when gh is already logged in.
+                # The device login prints a one-time code. Enter it at github.com/login/device
+                # in Chromium, where Bitwarden fills in the GitHub login.
+                if ! gh auth status >/dev/null 2>&1; then
+                    gh auth login --hostname github.com --git-protocol https --web
+                fi
 
-            # Let git use gh for github.com and gist.github.com. gh itself adds a gist
-            # helper with a fixed store path, so set both by name. The empty value
-            # first clears any other helper.
-            for host in github.com gist.github.com; do
-                git config --global --replace-all "credential.https://$host.helper" ""
-                git config --global --add "credential.https://$host.helper" \
-                    "!gh auth git-credential"
-            done
+                # Let git use gh for github.com and gist.github.com. gh itself adds a gist
+                # helper with a fixed store path, so set both by name. The empty value
+                # first clears any other helper.
+                for host in github.com gist.github.com; do
+                    git config --global --replace-all "credential.https://$host.helper" ""
+                    git config --global --add "credential.https://$host.helper" \
+                        "!gh auth git-credential"
+                done
+                ;;
+            clone)
+                # Sublime Text settings. The installer replaces ~/.config/sublime-text,
+                # so Sublime Text must be closed first.
+                while pgrep -f -- '/sublime_text( |$)|\.sublime_text-wrapped' >/dev/null; do
+                    echo "Sublime Text is running. Quit it completely, then press Enter."
+                    read -r _
+                done
 
-            # 2. Sublime Text settings. The installer replaces ~/.config/sublime-text,
-            # so Sublime Text must be closed first.
-            while pgrep -f -- '/sublime_text( |$)|\.sublime_text-wrapped' >/dev/null; do
-                echo "Sublime Text is running. Quit it completely, then press Enter."
-                read -r _
-            done
+                # The installer makes its own clone in ~/.config/sublime-text (and points
+                # origin at GitHub), so this clone is only needed to run it. It is removed
+                # afterward.
+                tmp=$(mktemp -d)
+                trap 'rm -rf "$tmp"' EXIT
+                gh repo clone paulboco/nixos-sublime-text-config "$tmp/config"
+                bash "$tmp/config/install-sublime-text-config.sh"
 
-            # The installer makes its own clone in ~/.config/sublime-text (and points
-            # origin at GitHub), so this clone is only needed to run it. It is removed
-            # afterward.
-            tmp=$(mktemp -d)
-            trap 'rm -rf "$tmp"' EXIT
-            gh repo clone paulboco/nixos-sublime-text-config "$tmp/config"
-            bash "$tmp/config/install-sublime-text-config.sh"
-
-            # 3. The Chrome extension. It is only cloned here. Load it by hand in
-            # Chromium: chrome://extensions, Developer mode, Load unpacked, this folder.
-            clone_or_update paulboco/browser-mojo "$HOME/.extensions/browser-mojo"
+                # The Chrome extension. It is only cloned here. Load it by hand in
+                # Chromium: chrome://extensions, Developer mode, Load unpacked, this folder.
+                clone_or_update paulboco/browser-mojo "$HOME/.extensions/browser-mojo"
+                ;;
+            *)
+                echo "Unknown step: $1" >&2
+                exit 1
+                ;;
+            esac
 
             echo
             echo "Done. Press Enter to close this window."

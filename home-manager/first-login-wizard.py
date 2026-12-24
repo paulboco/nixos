@@ -2,14 +2,15 @@
 
 Usage: first-login-wizard.py SETUP_COMMAND PAGES_DIR [--preview]
 
-SETUP_COMMAND is run in Konsole by the "Log in and clone" button.
+SETUP_COMMAND is run in Konsole with the argument "login" (the "Log in to GitHub"
+button) or "clone" (the "Clone repos" button).
 PAGES_DIR holds the text of each page (*.html) and the shared style.css.
 The HTML and CSS are limited to Qt's rich text subset. One addition: a line
 holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked. On page
 1, Next stays disabled until every checkbox is ticked.
 
 --preview is for editing the pages (see scripts/wizard-preview.sh): every page is
-reachable, "Log in and clone" does nothing, and saved files are reloaded.
+reachable, the two setup buttons do nothing, and saved files are reloaded.
 """
 
 import html
@@ -37,6 +38,8 @@ PREVIEW = "--preview" in sys.argv[3:]
 CONFIG = HOME / ".config"
 
 # (label, path that exists once the step is done)
+# gh writes hosts.yml when it logs in. The token in it is not checked.
+GITHUB = [("GitHub login", CONFIG / "gh/hosts.yml")]
 CLONES = [
     ("Sublime Text settings", CONFIG / "sublime-text/.git"),
     ("browser-mojo", HOME / ".extensions/browser-mojo/.git"),
@@ -181,15 +184,17 @@ class CheckedPage(Page):
             self.completeChanged.emit()
 
 
-class ClonePage(CheckedPage):
-    def __init__(self, setup_command):
-        super().__init__("2-clone.html", CLONES)
-        self.button = QPushButton("Log in and clone")
+class SetupPage(CheckedPage):
+    """A page with a button that runs one part of the setup in a terminal."""
+
+    def __init__(self, name, items, label, command):
+        super().__init__(name, items)
+        self.button = QPushButton(label)
         if not PREVIEW:
             self.button.clicked.connect(self.run_setup)
         self.layout.addWidget(self.button, alignment=Qt.AlignmentFlag.AlignLeft)
 
-        self.setup_command = setup_command
+        self.command = command
         self.process = QProcess(self)
         self.process.finished.connect(self.setup_ended)
         self.process.errorOccurred.connect(self.setup_error)
@@ -203,7 +208,7 @@ class ClonePage(CheckedPage):
         # Closing the wizard would end the service, and the terminal with it
         self.wizard().button(QWizard.WizardButton.CancelButton).setEnabled(False)
         # --nofork keeps konsole in the foreground until the setup ends
-        self.process.start("konsole", ["--nofork", "-e", self.setup_command])
+        self.process.start("konsole", ["--nofork", "-e", *self.command])
 
     def setup_ended(self):
         self.button.setEnabled(True)
@@ -225,19 +230,27 @@ class Wizard(QWizard):
 
         self.accounts = ChecklistPage("1-accounts.html")
 
-        self.clones = ClonePage(setup_command)
+        self.github = SetupPage(
+            "2-github.html", GITHUB, "Log in to GitHub", [setup_command, "login"]
+        )
 
-        self.licenses = CheckedPage("3-licenses.html", LICENSES)
+        self.clones = SetupPage(
+            "3-clone.html", CLONES, "Clone repos", [setup_command, "clone"]
+        )
+
+        self.licenses = CheckedPage("4-licenses.html", LICENSES)
         self.licenses.add_status()
 
-        extension = Page("4-extension.html")
+        extension = Page("5-extension.html")
         extension.finish_layout()
 
-        for page in (self.accounts, self.clones, self.licenses, extension):
+        pages = (self.accounts, self.github, self.clones, self.licenses, extension)
+        for page in pages:
             self.addPage(page)
 
         # Notice files that appear while the wizard is open
         self.timer = QTimer(self)
+        self.timer.timeout.connect(self.github.refresh)
         self.timer.timeout.connect(self.clones.refresh)
         self.timer.timeout.connect(self.licenses.refresh)
         self.timer.start(1000)
@@ -268,22 +281,28 @@ class Wizard(QWizard):
     def open_first_unfinished(self):
         """Go to the first unfinished step, so that Back still works.
 
-        The account logins cannot be detected, so page 1 shows until the
-        clones exist. After that it counts as done.
+        The account logins cannot be detected, so page 1 shows until GitHub is
+        logged in. After that it counts as done.
         """
         self.restart()
-        if not PREVIEW and all_exist(CLONES):
-            self.accounts.tick_all()
+        if PREVIEW or not all_exist(GITHUB):
+            return
+        self.accounts.tick_all()
+        self.next()
+        self.next()
+        if all_exist(CLONES):
             self.next()
-            self.next()
+
+    def running(self):
+        return self.github.running() or self.clones.running()
 
     def reject(self):
         # Close button and Escape
-        if not self.clones.running():
+        if not self.running():
             super().reject()
 
     def closeEvent(self, event):
-        if self.clones.running():
+        if self.running():
             event.ignore()
         else:
             super().closeEvent(event)
