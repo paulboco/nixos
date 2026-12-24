@@ -59,8 +59,11 @@ let
 
             # The stock sublime_text.desktop points at the unwrapped binary in the store, so a launch
             # from the menu, the panel or Dolphin would skip the wrapper. Point it at the wrapper.
+            # StartupWMClass ties the running window to this entry, so it groups with the pinned
+            # icon in the panel. Only this entry may claim it.
             rm $out/share/applications/sublime_text.desktop
-            sed "s|${sublime4}/bin/sublime_text|$out/bin/sublime_text|g" \
+            sed -e "s|${sublime4}/bin/sublime_text|$out/bin/sublime_text|g" \
+                -e '/^\[Desktop Entry\]/a StartupWMClass=sublime_text' \
                 ${sublime4}/share/applications/sublime_text.desktop \
                 > $out/share/applications/sublime_text.desktop
 
@@ -79,7 +82,6 @@ let
             Icon=sublime-text
             Terminal=false
             StartupNotify=true
-            StartupWMClass=sublime_text
             Categories=Utility;TextEditor;Development;
             EOF
 
