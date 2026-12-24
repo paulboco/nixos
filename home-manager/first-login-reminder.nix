@@ -1,19 +1,21 @@
 { pkgs, lib, ... }:
 
-# Shows a dialog window at every Plasma login until Sublime Text and Sublime Merge each
+# Shows a setup wizard at every Plasma login until Sublime Text and Sublime Merge each
 # have a license file. Once both exist, nothing is shown.
 #
-# The checklist covers the manual steps after the first rebuild and reboot: logging in to
-# the browsers' accounts, restoring the Sublime Text settings, and the two licenses.
-#
-# The dialog has two buttons:
-#   - "Log in and clone": opens a terminal and runs the setup script below, which
-#       1. logs in to GitHub (gh device login: a one-time code, entered in a browser)
-#       2. restores the Sublime Text settings with install-sublime-text-config.sh
+# The wizard (first-login-wizard.py, PySide6 QWizard) covers the manual steps after the
+# first rebuild and reboot:
+#   1. Log in to the browsers' accounts, then click Done (not checked).
+#   2. "Log in and clone": opens a terminal and runs the setup script below, which
+#       a. logs in to GitHub (gh device login: a one-time code, entered in a browser)
+#       b. restores the Sublime Text settings with install-sublime-text-config.sh
 #          (from a temporary clone of nixos-sublime-text-config, deleted afterward)
-#       3. clones browser-mojo (the Chrome extension) to ~/.extensions/browser-mojo
-#     Then the dialog comes back, so the license steps are still on screen.
-#   - "Close": closes the dialog. It returns at the next login while a license is missing.
+#       c. clones browser-mojo (the Chrome extension) to ~/.extensions/browser-mojo
+#   3. Enter the two licenses (with the optional MarkdownPreview steps).
+#   4. Load browser-mojo in Chromium.
+# Next stays disabled on page 1 until Done is clicked, on page 2 until both clones exist, and on page 3 until both
+# licenses exist. The wizard opens on page 1 until the clones exist, then on page 3.
+# "Close" dismisses it. It returns at the next login while a license is missing.
 #
 # The packages come from modules/sublime.nix. Sublime Merge's settings come from
 # home-manager/sublime-merge.nix. The licenses are entered by hand.
@@ -22,21 +24,21 @@
 #
 # The first rebuild runs inside a live Plasma session, and Home Manager starts the new
 # service right away, so it fires at the end of the rebuild, before any reboot. The
-# checklist would be premature then (the session predates the rebuild). So a start in the
+# wizard would be premature then (the session predates the rebuild). So a start in the
 # same boot as the first run only shows a "Reboot now" dialog. The boot id of that first
 # run is kept in ~/.local/state/first-login-reminder/boot-id. Once a login happens in a
-# different boot, the checklist below shows.
+# different boot, the wizard below shows.
 # The service is Type=simple, not oneshot. Home Manager starts new units in the middle
 # of its activation and waits for each start to finish. With a oneshot, the rebuild
 # waited for the dialog, and a reboot at that point killed the activation before the
 # steps after it (splash, widgets, wallpaper and more). The reboot dialog also waits
 # until the Home Manager service has finished, so a reboot never cuts it short.
-# Test the checklist without rebooting: write any other text into the boot-id file, then
+# Test the wizard without rebooting: write any other text into the boot-id file, then
 # start the service (command below).
 #
-# The dialog is a kdialog warning box (--warningyesno). Its text is Qt rich text (a small
-# subset of HTML), so the spacing is set with margins in the markup below.
-# Test it without logging out: systemctl --user start first-login-reminder.service
+# The reboot dialog is a kdialog warning box. Its text is Qt rich text.
+# Show it again without logging out: systemctl --user restart first-login-reminder.service
+# ("start" does nothing while the dialog or wizard is open)
 #
 # The two GitHub clones are private, so the login comes first. gh stores the token in
 # ~/.config/gh. git is pointed at "gh auth git-credential" by name (not by store path),
@@ -113,6 +115,8 @@ let
         '';
     };
 
+    python = pkgs.python3.withPackages (ps: [ ps.pyside6 ]);
+
     remind = pkgs.writeShellApplication {
         name = "first-login-reminder";
         runtimeInputs = [
@@ -120,6 +124,7 @@ let
             pkgs.kdePackages.konsole
             pkgs.coreutils
             pkgs.systemd
+            python
         ];
         text = ''
             # Both licenses exist: setup is done, stay quiet
@@ -135,8 +140,8 @@ let
             sleep 7
 
             # Same boot as the first run (the rebuild started this service in the live
-            # session): ask for a reboot instead of showing the checklist. Record the
-            # boot id so the first login after the reboot shows the checklist.
+            # session): ask for a reboot instead of showing the wizard. Record the
+            # boot id so the first login after the reboot shows the wizard.
             boot_id=$(cat /proc/sys/kernel/random/boot_id)
             state_dir="$HOME/.local/state/first-login-reminder"
             recorded=$(cat "$state_dir/boot-id" 2>/dev/null || true)
@@ -158,94 +163,15 @@ let
                     --yes-label "Reboot now" --no-label "Later" \
                     --warningyesno "<h3>Reboot to finish the setup</h3>\
             <p>The first rebuild is done. Reboot now, then log in.<br>\
-            A checklist will open to finish setting up this computer.</p>"; then
+            A wizard will open to finish setting up this computer.</p>"; then
                     systemctl reboot ||
                         kdialog --error "Reboot failed. Reboot from the menu."
                 fi
                 exit 0
             fi
 
-            # The spacing comes from the margins.
-            html=$(cat <<'HTML'
-            <html>
-            <head>
-            <style>
-            body {
-                color: #ddd;
-            }
-            h2 {
-                margin-top: 0;
-                margin-bottom: 12px;
-                color: #9fb;
-            }
-            strong {
-                color: #9fb;
-            }
-            li {
-                margin-bottom: 6px;
-            }
-            code {
-                font-family: monospace;
-                font-size: 9.25pt;
-                color: #3f6;
-                background-color: #181818;
-            }
-            </style>
-            </head>
-            <body>
-            <h2>Finish setting up this computer</h2>
-            <ol>
-            <li>Log in to your accounts
-            <ul>
-            <li><strong>Firefox</strong>: Bitwarden, Gmail</li>
-            <li><strong>Chromium</strong>: Bitwarden, GitHub, Claude</li>
-            </ul>
-            </li>
-            <li>Quit <strong>Sublime Text</strong> if it is open</li>
-            <li>Click <strong>Log in and clone</strong>. It will:
-            <ul>
-            <li>
-                Log in to GitHub (a code appears: enter it at
-                <code>github.com/login/device</code>)
-            </li>
-            <li>Restore the Sublime Text settings</li>
-            <li>Clone browser-mojo</li>
-            </ul>
-            </li>
-            <li>
-                Enter your <strong>Sublime Text</strong> and
-                <strong>Sublime Merge</strong> licenses
-            </li>
-            <li>In <strong>Chromium</strong>, load unpacked extension
-            <code>~/.extensions/browser-mojo</code></li>
-            </ol>
-            <p><strong>Optional:</strong> For MarkdownPreview</p>
-            <ol>
-            <li>Quit <strong>Sublime Text</strong> if it is open</li>
-            <li>Run <code>sublime-text-online</code></li>
-            <li>Run <code>Package Control: Satisfy Libraries</code></li>
-            <li>Quit Sublime Text, then start it normally</li>
-            </ol>
-            </body>
-            </html>
-            HTML
-            )
-
-            # Show the dialog until the person closes it, or both licenses exist.
-            # "Log in and clone" (yes) runs the setup in a terminal, then shows the
-            # dialog again.
-            # "Close" (no) or closing the window ends it. It returns at the next login.
-            # --warningyesno is the kdialog box with the warning icon.
-            while ! licenses_done; do
-                if kdialog --title "First Login Setup" \
-                    --yes-label "Log in and clone" --no-label "Close" \
-                    --warningyesno "$html"; then
-                    # --nofork keeps konsole in the foreground until the setup ends
-                    konsole --nofork -e ${lib.getExe setup} || true
-                else
-                    break
-                fi
-            done
+            # The wizard runs until it is closed. It starts the setup script in Konsole.
+            exec python3 ${./first-login-wizard.py} ${lib.getExe setup}
         '';
     };
 in

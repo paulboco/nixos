@@ -30,7 +30,7 @@
         # --- Browsers ---
         # Firefox is installed by programs.firefox.enable in configuration.nix.
         # The private browser-mojo extension is cloned to ~/.extensions/browser-mojo by
-        # the first-login dialog and loaded by hand: chrome://extensions, Developer
+        # the first-login wizard and loaded by hand: chrome://extensions, Developer
         # mode, Load unpacked.
         chromium
 

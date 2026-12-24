@@ -90,7 +90,7 @@ The hardware config is never committed, so there is nothing to commit after the 
 
 ## First login after the reboot
 
-The setup checklist waits for the reboot. The rebuild runs inside your live session, so the dialog service starts at the end of the rebuild. It only asks for a reboot then. It records the boot it ran in, and the checklist shows at the first login in a different boot. Logging out and in without rebooting shows the reboot dialog again.
+The setup wizard waits for the reboot. The rebuild runs inside your live session, so the dialog service starts at the end of the rebuild. It only asks for a reboot then. It records the boot it ran in, and the wizard shows at the first login in a different boot. Logging out and in without rebooting shows the reboot dialog again.
 
 ### Panel widgets
 
@@ -99,31 +99,30 @@ The setup checklist waits for the reboot. The rebuild runs inside your live sess
 - If the widgets do not appear, log out and in. Plasma may not have known the new widgets when the rebuild ran inside a live session.
 - Normal logins change nothing.
 
-### Setup dialog
+### Setup wizard
 
-A dialog titled **Finish setting up this computer** opens a few seconds after each login (after the reboot) until both Sublime license files exist. Work through it in order:
+A wizard titled **First Login Setup** opens a few seconds after each login (after the reboot) until both Sublime license files exist. Move through it with **Back** and **Next**:
 
-1. **Log in to your accounts.** Firefox: Bitwarden, Gmail. Chromium: Bitwarden, GitHub, Claude. Do this first: the GitHub login below happens in Chromium, and Bitwarden fills it in.
-2. **Quit Sublime Text** if it is open.
-3. **Click Log in and clone.** A terminal opens and:
+1. **Log in to your accounts.** Firefox: Bitwarden, Gmail. Chromium: Bitwarden, GitHub, Claude. Do this first: the GitHub login on the next page happens in Chromium, and Bitwarden fills it in. Click **Done** when you are logged in. **Next** turns on then.
+2. **Quit Sublime Text** if it is open, then **click Log in and clone.** A terminal opens and:
     - Logs in to GitHub with `gh`. It prints a one-time code and copies it to the clipboard. Press Enter, paste the code at `github.com/login/device` in Chromium, and click Authorize. This step is skipped if `gh` is already logged in.
     - Restores the Sublime Text settings from the private repo `nixos-sublime-text-config`. If `~/.config/sublime-text` is already a clone it is updated in place. Otherwise it is moved aside to a timestamped `.bak-` folder first, so nothing is deleted.
     - Clones the private repo `browser-mojo` (the Chrome extension) to `~/.extensions/browser-mojo`.
 
-    Press Enter when it says Done. The dialog comes back so the remaining steps stay on screen.
-4. **Enter your Sublime Text and Sublime Merge licenses** by hand, in each app.
-5. **Load browser-mojo in Chromium by hand.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply.
+    Press Enter when it says Done. **Next** turns on once both clones exist. **Close** is off while the terminal is open.
+3. **Enter your Sublime Text and Sublime Merge licenses** by hand, in each app. **Next** turns on once both license files exist.
 
-Optional, for MarkdownPreview: quit Sublime Text, run `sublime-text-online`, run Package Control: Satisfy Libraries, then quit and start Sublime Text normally.
+    Optional, for MarkdownPreview: quit Sublime Text, run `sublime-text-online`, run Package Control: Satisfy Libraries, then quit and start Sublime Text normally.
+4. **Load browser-mojo in Chromium by hand.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply. Then click **Finish**.
 
-Click **Close** to dismiss the dialog. It returns at the next login until both licenses exist. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one:
+The wizard opens on page 1 until both clones exist, then on page 3. Click **Close** to dismiss it. It returns at the next login until both licenses exist, so do page 4 before you log out. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one:
 
 ```bash
 echo reset > ~/.local/state/first-login-reminder/boot-id
 ```
 
 ```bash
-systemctl --user start first-login-reminder.service
+systemctl --user restart first-login-reminder.service
 ```
 
 ## Notes
