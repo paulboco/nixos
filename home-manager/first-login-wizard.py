@@ -1,27 +1,39 @@
 """First-login setup wizard, started by first-login-reminder.nix.
 
-Usage: first-login-wizard.py SETUP_COMMAND PAGES_DIR
+Usage: first-login-wizard.py SETUP_COMMAND PAGES_DIR [--preview]
 
 SETUP_COMMAND is run in Konsole by the "Log in and clone" button.
 PAGES_DIR holds the text of each page (*.html) and the shared style.css.
-The HTML and CSS are limited to Qt's rich text subset.
+The HTML and CSS are limited to Qt's rich text subset. One addition: a line
+holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked. On page
+1, Next stays disabled until every checkbox is ticked.
+
+--preview is for editing the pages (see scripts/wizard-preview.sh): every page is
+reachable, "Log in and clone" does nothing, and saved files are reloaded.
 """
 
+import html
+import re
 import sys
 from pathlib import Path
 
 from PySide6.QtCore import QProcess, Qt, QTimer
 from PySide6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QLabel,
     QPushButton,
     QVBoxLayout,
+    QWidget,
     QWizard,
     QWizardPage,
 )
 
+CHECKBOX = re.compile(r"<checkbox>(.*?)</checkbox>", re.DOTALL)
+
 HOME = Path.home()
 PAGES = Path(sys.argv[2])
+PREVIEW = "--preview" in sys.argv[3:]
 CONFIG = HOME / ".config"
 
 # (label, path that exists once the step is done)
@@ -53,6 +65,30 @@ def rich_label(body):
     return label
 
 
+def page_widget(source):
+    """Build a page's text, with a QCheckBox for each <checkbox> tag.
+
+    Returns the widget and its checkboxes.
+    """
+    widget = QWidget()
+    layout = QVBoxLayout(widget)
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.setSpacing(6)
+    boxes = []
+    # split() alternates between HTML and checkbox labels
+    for index, part in enumerate(CHECKBOX.split(source)):
+        if index % 2:
+            box = QCheckBox(html.unescape(part.strip()))
+            layout.addWidget(box)
+            boxes.append(box)
+        elif part.strip():
+            if boxes:
+                # Set the text apart from the checkboxes above it
+                layout.addSpacing(10)
+            layout.addWidget(rich_label(part))
+    return widget, boxes
+
+
 def status_html(items):
     lines = []
     for name, path in items:
@@ -64,42 +100,62 @@ def status_html(items):
 
 
 class Page(QWizardPage):
-    def __init__(self, body):
+    def __init__(self, name):
         super().__init__()
+        self.name = name
         self.layout = QVBoxLayout(self)
         self.layout.setContentsMargins(48, 40, 48, 40)
         self.layout.setSpacing(16)
-        self.layout.addWidget(rich_label(body))
+        self.body, self.boxes = page_widget(read_page(name))
+        self.layout.addWidget(self.body)
 
     def finish_layout(self):
         self.layout.addStretch()
 
+    def reload(self):
+        body, boxes = page_widget(read_page(self.name))
+        # Keep the ticks, matched by position
+        for old, new in zip(self.boxes, boxes):
+            new.setChecked(old.isChecked())
+        self.layout.replaceWidget(self.body, body)
+        self.body.hide()
+        self.body.deleteLater()
+        self.body, self.boxes = body, boxes
 
-class ConfirmPage(Page):
-    """A page that keeps Next disabled until Done is clicked. Nothing is checked."""
 
-    def __init__(self, body):
-        super().__init__(body)
-        self.done = False
-        self.button = QPushButton("Done")
-        self.button.clicked.connect(self.mark_done)
-        self.layout.addWidget(self.button, alignment=Qt.AlignmentFlag.AlignLeft)
+class ChecklistPage(Page):
+    """A page that keeps Next disabled until every checkbox is ticked.
+
+    Nothing else is checked.
+    """
+
+    def __init__(self, name):
+        super().__init__(name)
         self.finish_layout()
+        self.watch_boxes()
 
-    def mark_done(self):
-        self.done = True
-        self.button.setEnabled(False)
+    def watch_boxes(self):
+        for box in self.boxes:
+            box.toggled.connect(self.completeChanged)
+
+    def reload(self):
+        super().reload()
+        self.watch_boxes()
         self.completeChanged.emit()
 
+    def tick_all(self):
+        for box in self.boxes:
+            box.setChecked(True)
+
     def isComplete(self):
-        return self.done
+        return PREVIEW or all(box.isChecked() for box in self.boxes)
 
 
 class CheckedPage(Page):
     """A page that keeps Next disabled until all its items exist."""
 
-    def __init__(self, body, items):
-        super().__init__(body)
+    def __init__(self, name, items):
+        super().__init__(name)
         self.items = items
         self.status = rich_label("")
         self.shown = None
@@ -110,7 +166,12 @@ class CheckedPage(Page):
         self.refresh()
 
     def isComplete(self):
-        return all_exist(self.items)
+        return PREVIEW or all_exist(self.items)
+
+    def reload(self):
+        super().reload()
+        self.shown = None
+        self.refresh()
 
     def refresh(self):
         html = status_html(self.items)
@@ -122,9 +183,10 @@ class CheckedPage(Page):
 
 class ClonePage(CheckedPage):
     def __init__(self, setup_command):
-        super().__init__(read_page("2-clone.html"), CLONES)
+        super().__init__("2-clone.html", CLONES)
         self.button = QPushButton("Log in and clone")
-        self.button.clicked.connect(self.run_setup)
+        if not PREVIEW:
+            self.button.clicked.connect(self.run_setup)
         self.layout.addWidget(self.button, alignment=Qt.AlignmentFlag.AlignLeft)
 
         self.setup_command = setup_command
@@ -157,18 +219,18 @@ class ClonePage(CheckedPage):
 class Wizard(QWizard):
     def __init__(self, setup_command):
         super().__init__()
-        self.setWindowTitle("First Login Setup")
+        self.setWindowTitle("First Login Setup" + (" (preview)" if PREVIEW else ""))
         self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
         self.setButtonText(QWizard.WizardButton.CancelButton, "Close")
 
-        self.accounts = ConfirmPage(read_page("1-accounts.html"))
+        self.accounts = ChecklistPage("1-accounts.html")
 
         self.clones = ClonePage(setup_command)
 
-        self.licenses = CheckedPage(read_page("3-licenses.html"), LICENSES)
+        self.licenses = CheckedPage("3-licenses.html", LICENSES)
         self.licenses.add_status()
 
-        extension = Page(read_page("4-extension.html"))
+        extension = Page("4-extension.html")
         extension.finish_layout()
 
         for page in (self.accounts, self.clones, self.licenses, extension):
@@ -180,7 +242,28 @@ class Wizard(QWizard):
         self.timer.timeout.connect(self.licenses.refresh)
         self.timer.start(1000)
 
+        if PREVIEW:
+            self.saved = self.file_times()
+            self.watcher = QTimer(self)
+            self.watcher.timeout.connect(self.reload_if_saved)
+            self.watcher.start(500)
+
         self.resize(700, 540)
+
+    def file_times(self):
+        return {path.name: path.stat().st_mtime_ns for path in PAGES.iterdir()}
+
+    def reload_if_saved(self):
+        try:
+            times = self.file_times()
+            if times == self.saved:
+                return
+            for page_id in self.pageIds():
+                self.page(page_id).reload()
+            self.saved = times
+        except OSError:
+            # An editor may be in the middle of replacing a file; try again
+            pass
 
     def open_first_unfinished(self):
         """Go to the first unfinished step, so that Back still works.
@@ -189,8 +272,8 @@ class Wizard(QWizard):
         clones exist. After that it counts as done.
         """
         self.restart()
-        if all_exist(CLONES):
-            self.accounts.mark_done()
+        if not PREVIEW and all_exist(CLONES):
+            self.accounts.tick_all()
             self.next()
             self.next()
 

@@ -1,11 +1,33 @@
-body { color: #ddd; }
-h2 { margin-top: 0; margin-bottom: 18px; color: #9fb; }
-p, li { line-height: 120%; }
-strong { color: #9fb; }
-li { margin-bottom: 8px; }
+body {
+    color: #ddd;
+}
+
+h2,
+h3,
+h4 {
+    color: #9fb;
+}
+
+p,
+li {
+    line-height: 120%;
+}
+
+strong {
+    color: #9fb;
+}
+
+li {
+    margin-bottom: 8px;
+}
+
 code {
     font-family: monospace;
     font-size: 9.25pt;
     color: #3f6;
     background-color: #181818;
+}
+
+hr {
+    background-color: #444;
 }
