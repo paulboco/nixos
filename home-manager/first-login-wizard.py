@@ -14,6 +14,7 @@ reachable, the two setup buttons do nothing, and saved files are reloaded.
 """
 
 import html
+import json
 import re
 import sys
 from pathlib import Path
@@ -48,6 +49,11 @@ LICENSES = [
     ("Sublime Text license", CONFIG / "sublime-text/Local/License.sublime_license"),
     ("Sublime Merge license", CONFIG / "sublime-merge/Local/License.sublime_license"),
 ]
+
+# Chromium's record of each extension, keyed by ID. It is saved with a short delay.
+CHROMIUM_PREFS = CONFIG / "chromium/Default/Preferences"
+EXTENSION = HOME / ".extensions/browser-mojo"
+
 
 def read_page(name):
     return (PAGES / name).read_text(encoding="utf-8")
@@ -100,6 +106,28 @@ def status_html(items):
         else:
             lines.append(f"&#10007; {name}: missing")
     return "<p>" + "<br>".join(lines) + "</p>"
+
+
+def extension_state():
+    """Return "installed", "disabled" or "not found" for browser-mojo."""
+    try:
+        prefs = json.loads(CHROMIUM_PREFS.read_text(encoding="utf-8"))
+        entries = prefs["extensions"]["settings"].values()
+    except (OSError, ValueError, KeyError):
+        # Chromium has not run yet, or has no extensions
+        return "not found"
+    for entry in entries:
+        if entry.get("path") == str(EXTENSION):
+            return "disabled" if entry.get("disable_reasons") else "installed"
+    return "not found"
+
+
+def extension_html(state):
+    if state == "installed":
+        return "<p><strong>&#10003; browser-mojo: installed</strong></p>"
+    if state == "disabled":
+        return "<p>&#10007; browser-mojo: installed but disabled</p>"
+    return "<p>&#10007; browser-mojo: not found</p>"
 
 
 class Page(QWizardPage):
@@ -221,6 +249,29 @@ class SetupPage(CheckedPage):
             self.setup_ended()
 
 
+class ExtensionPage(Page):
+    """A page that reports whether browser-mojo is loaded. Nothing is blocked."""
+
+    def __init__(self, name):
+        super().__init__(name)
+        self.status = rich_label("")
+        self.shown = None
+        self.layout.addWidget(self.status)
+        self.finish_layout()
+        self.refresh()
+
+    def reload(self):
+        super().reload()
+        self.shown = None
+        self.refresh()
+
+    def refresh(self):
+        html = extension_html(extension_state())
+        if html != self.shown:
+            self.shown = html
+            self.status.setText(styled(html))
+
+
 class Wizard(QWizard):
     def __init__(self, setup_command):
         super().__init__()
@@ -241,18 +292,24 @@ class Wizard(QWizard):
         self.licenses = CheckedPage("4-licenses.html", LICENSES)
         self.licenses.add_status()
 
-        extension = Page("5-extension.html")
-        extension.finish_layout()
+        self.extension = ExtensionPage("5-extension.html")
 
-        pages = (self.accounts, self.github, self.clones, self.licenses, extension)
+        pages = (
+            self.accounts,
+            self.github,
+            self.clones,
+            self.licenses,
+            self.extension,
+        )
         for page in pages:
             self.addPage(page)
 
-        # Notice files that appear while the wizard is open
+        # Notice files that appear or change while the wizard is open
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.github.refresh)
         self.timer.timeout.connect(self.clones.refresh)
         self.timer.timeout.connect(self.licenses.refresh)
+        self.timer.timeout.connect(self.extension.refresh)
         self.timer.start(1000)
 
         if PREVIEW:
