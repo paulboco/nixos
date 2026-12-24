@@ -1,8 +1,10 @@
 """First-login setup wizard, started by first-login-reminder.nix.
 
-Usage: first-login-wizard.py SETUP_COMMAND
+Usage: first-login-wizard.py SETUP_COMMAND PAGES_DIR
 
 SETUP_COMMAND is run in Konsole by the "Log in and clone" button.
+PAGES_DIR holds the text of each page (*.html) and the shared style.css.
+The HTML and CSS are limited to Qt's rich text subset.
 """
 
 import sys
@@ -19,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 HOME = Path.home()
+PAGES = Path(sys.argv[2])
 CONFIG = HOME / ".config"
 
 # (label, path that exists once the step is done)
@@ -31,20 +34,12 @@ LICENSES = [
     ("Sublime Merge license", CONFIG / "sublime-merge/Local/License.sublime_license"),
 ]
 
-STYLE = """
-<style>
-body { color: #ddd; }
-h2 { margin-top: 0; margin-bottom: 12px; color: #9fb; }
-strong { color: #9fb; }
-li { margin-bottom: 6px; }
-code {
-    font-family: monospace;
-    font-size: 9.25pt;
-    color: #3f6;
-    background-color: #181818;
-}
-</style>
-"""
+def read_page(name):
+    return (PAGES / name).read_text(encoding="utf-8")
+
+
+def styled(body):
+    return f"<style>{read_page('style.css')}</style>{body}"
 
 
 def all_exist(items):
@@ -52,7 +47,7 @@ def all_exist(items):
 
 
 def rich_label(body):
-    label = QLabel(STYLE + body)
+    label = QLabel(styled(body))
     label.setTextFormat(Qt.TextFormat.RichText)
     label.setWordWrap(True)
     return label
@@ -72,6 +67,8 @@ class Page(QWizardPage):
     def __init__(self, body):
         super().__init__()
         self.layout = QVBoxLayout(self)
+        self.layout.setContentsMargins(48, 40, 48, 40)
+        self.layout.setSpacing(16)
         self.layout.addWidget(rich_label(body))
 
     def finish_layout(self):
@@ -119,26 +116,13 @@ class CheckedPage(Page):
         html = status_html(self.items)
         if html != self.shown:
             self.shown = html
-            self.status.setText(STYLE + html)
+            self.status.setText(styled(html))
             self.completeChanged.emit()
 
 
 class ClonePage(CheckedPage):
     def __init__(self, setup_command):
-        super().__init__(
-            """
-            <h2>Log in to GitHub and clone</h2>
-            <p>Quit <strong>Sublime Text</strong> if it is open, then click
-            <strong>Log in and clone</strong>. A terminal opens and:</p>
-            <ul>
-            <li>Logs in to GitHub (a code appears: enter it at
-            <code>github.com/login/device</code>)</li>
-            <li>Restores the Sublime Text settings</li>
-            <li>Clones browser-mojo</li>
-            </ul>
-            """,
-            CLONES,
-        )
+        super().__init__(read_page("2-clone.html"), CLONES)
         self.button = QPushButton("Log in and clone")
         self.button.clicked.connect(self.run_setup)
         self.layout.addWidget(self.button, alignment=Qt.AlignmentFlag.AlignLeft)
@@ -177,50 +161,14 @@ class Wizard(QWizard):
         self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
         self.setButtonText(QWizard.WizardButton.CancelButton, "Close")
 
-        self.accounts = ConfirmPage(
-            """
-            <h2>Log in to your accounts</h2>
-            <ul>
-            <li><strong>Firefox</strong>: Bitwarden, Gmail</li>
-            <li><strong>Chromium</strong>: Bitwarden, GitHub, Claude</li>
-            </ul>
-            <p>Do this first. The GitHub login on the next page happens in
-            Chromium, where Bitwarden fills it in.</p>
-            <p>Click <strong>Done</strong> when you are logged in.</p>
-            """
-        )
+        self.accounts = ConfirmPage(read_page("1-accounts.html"))
 
         self.clones = ClonePage(setup_command)
 
-        self.licenses = CheckedPage(
-            """
-            <h2>Enter your licenses</h2>
-            <p>Enter your <strong>Sublime Text</strong> and
-            <strong>Sublime Merge</strong> licenses
-            (Help &gt; Enter License in each).</p>
-            <p><strong>Optional:</strong> For MarkdownPreview</p>
-            <ol>
-            <li>Quit <strong>Sublime Text</strong> if it is open</li>
-            <li>Run <code>sublime-text-online</code></li>
-            <li>Run <code>Package Control: Satisfy Libraries</code></li>
-            <li>Quit Sublime Text, then start it normally</li>
-            </ol>
-            """,
-            LICENSES,
-        )
+        self.licenses = CheckedPage(read_page("3-licenses.html"), LICENSES)
         self.licenses.add_status()
 
-        extension = Page(
-            """
-            <h2>Load browser-mojo in Chromium</h2>
-            <ol>
-            <li>Open <code>chrome://extensions</code></li>
-            <li>Turn on <strong>Developer mode</strong></li>
-            <li>Click <strong>Load unpacked</strong></li>
-            <li>Pick <code>~/.extensions/browser-mojo</code></li>
-            </ol>
-            """
-        )
+        extension = Page(read_page("4-extension.html"))
         extension.finish_layout()
 
         for page in (self.accounts, self.clones, self.licenses, extension):
@@ -232,7 +180,7 @@ class Wizard(QWizard):
         self.timer.timeout.connect(self.licenses.refresh)
         self.timer.start(1000)
 
-        self.resize(560, 460)
+        self.resize(700, 540)
 
     def open_first_unfinished(self):
         """Go to the first unfinished step, so that Back still works.

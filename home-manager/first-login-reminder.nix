@@ -3,6 +3,7 @@
 # Shows a setup wizard at every Plasma login until Sublime Text and Sublime Merge each
 # have a license file. Once both exist, nothing is shown.
 #
+# The text of each page is in first-login-wizard/*.html, styled by style.css there.
 # The wizard (first-login-wizard.py, PySide6 QWizard) covers the manual steps after the
 # first rebuild and reboot:
 #   1. Log in to the browsers' accounts, then click Done (not checked).
@@ -171,7 +172,7 @@ let
             fi
 
             # The wizard runs until it is closed. It starts the setup script in Konsole.
-            exec python3 ${./first-login-wizard.py} ${lib.getExe setup}
+            exec python3 ${./first-login-wizard.py} ${lib.getExe setup} ${./first-login-wizard}
         '';
     };
 in
