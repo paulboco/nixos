@@ -72,15 +72,49 @@ Item {
         }
 
         // Matrix rain over the black background, one per screen (see MatrixRain.qml),
-        // with a soft dark oval over the middle so the clock and login boxes stay readable
+        // with a soft dark oval over the middle so the clock and login boxes stay readable.
+        // Three layers give the rain depth: small, slow and dim far away, large, fast and
+        // bright up close.
         Repeater {
             model: screenModel
 
             Item {
                 x: geometry.x; y: geometry.y; width: geometry.width; height: geometry.height
 
+                // Far
                 MatrixRain {
                     anchors.fill: parent
+                    cell: 9
+                    trail: 28
+                    minSpeed: 45
+                    maxSpeed: 120
+                    maxPause: 3000
+                    flickerInterval: 120
+                    density: 0.4
+                    opacity: 0.45
+                }
+
+                // Middle
+                MatrixRain {
+                    anchors.fill: parent
+                    cell: 14
+                    trail: 24
+                    minSpeed: 90
+                    maxSpeed: 220
+                    density: 0.8
+                    opacity: 0.75
+                }
+
+                // Near
+                MatrixRain {
+                    anchors.fill: parent
+                    cell: 22
+                    trail: 14
+                    minSpeed: 240
+                    maxSpeed: 480
+                    maxPause: 3500
+                    flickerInterval: 60
+                    density: 0.4
                 }
 
                 RadialGradient {

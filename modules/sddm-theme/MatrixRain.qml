@@ -20,6 +20,9 @@ Item {
     // Longest rest between two falls of the same column, in milliseconds
     property int maxPause: 2500
 
+    // Share of the columns that rain, from 0 to 1. Lower is sparser (and cheaper to draw).
+    property real density: 1.0
+
     // How often characters change, in milliseconds. Lower is busier.
     property int flickerInterval: 80
 
@@ -49,6 +52,9 @@ Item {
 
             property real speed: root.minSpeed
 
+            // Decided once per column, so a sparse layer keeps the same columns
+            readonly property bool active: Math.random() < root.density
+
             // 0 means the trail is just above the top edge, 1 just below the bottom edge
             property real pos: 0
             property bool primed: false
@@ -63,6 +69,9 @@ Item {
 
             // Pick a new speed and new characters, then start one fall
             function start() {
+                if (!active) {
+                    return
+                }
                 speed = root.minSpeed + Math.random() * (root.maxSpeed - root.minSpeed)
                 for (var i = 0; i < glyphRepeater.count; ++i) {
                     glyphRepeater.itemAt(i).text = root.randomGlyph()
@@ -111,7 +120,7 @@ Item {
             Repeater {
                 id: glyphRepeater
 
-                model: root.trail
+                model: column.active ? root.trail : 0
 
                 delegate: Text {
                     required property int index

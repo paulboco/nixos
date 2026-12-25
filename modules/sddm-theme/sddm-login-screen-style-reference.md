@@ -13,7 +13,8 @@ All paths are relative to `~/nixos`.
 | Virtual Keyboard button icon and outline | `modules/sddm-theme/Main.qml` | the `virtualKeyboardButton` block |
 | Username and password boxes (text, background, border, placeholder, padding) | `modules/sddm-theme/Login.qml` | `userNameInput` and `passwordBox`: `color`, `placeholderTextColor`, `background`, `*Padding` |
 | Send button ">" (icon, background, outline) | `modules/sddm-theme/Login.qml` | the `loginButton` block |
-| Matrix rain (character size, trail length, speed, pauses, flicker, characters, colors) | `modules/sddm-theme/MatrixRain.qml` | the `property` lines at the top |
+| Matrix rain, defaults (characters, colors, speed, trail, flicker) | `modules/sddm-theme/MatrixRain.qml` | the `property` lines at the top |
+| Matrix rain depth layers (character size, speed, trail, density, brightness) | `modules/sddm-theme/Main.qml` | the three `MatrixRain` blocks (Far, Middle, Near): `cell`, `minSpeed`, `maxSpeed`, `trail`, `density`, `opacity` |
 | Dark oval behind the clock and login boxes (size and strength) | `modules/sddm-theme/Main.qml` | the `RadialGradient` block in the `wallpaper` item |
 | Screen scale (text and widget size) | `modules/sddm.nix` | `QT_SCREEN_SCALE_FACTORS=2.6,QT_FONT_DPI=250` |
 
