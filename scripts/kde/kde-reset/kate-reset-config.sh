@@ -7,7 +7,7 @@
 # This permanently deletes Kate data, so there is nothing to undo afterwards.
 
 # Reset Kate to defaults
-# Permanently deletes config, state, cache, sessions, metadata and trashed copies.
+# Permanently deletes config, state, cache, sessions and metadata.
 # Nothing is backed up.
 
 # Exit on any:
@@ -57,11 +57,6 @@ delete_kate_config_path "$HOME/.local/share/kate"
 
 # Delete: session-restore data KDE keeps for Kate, e.g. ~/.config/session/kate_*
 for f in "$HOME"/.config/session/kate_*; do
-    delete_kate_config_path "$f"
-done
-
-# Delete: Trashed Kate files and their matching `.trashinfo` entries
-for f in "$HOME"/.local/share/Trash/files/kate* "$HOME"/.local/share/Trash/info/kate*; do
     delete_kate_config_path "$f"
 done
 

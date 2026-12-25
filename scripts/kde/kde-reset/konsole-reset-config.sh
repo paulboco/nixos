@@ -8,7 +8,7 @@
 # This permanently deletes Konsole data, so there is nothing to undo afterwards.
 
 # Reset Konsole to defaults
-# Permanently deletes config, state, profiles, color schemes, bookmarks and trashed copies.
+# Permanently deletes config, state, profiles, color schemes and bookmarks.
 # Nothing is backed up.
 
 # Exit on any:
@@ -57,11 +57,6 @@ delete_konsole_config_path "$HOME/.local/share/konsole"
 
 # Delete: session-restore data KDE keeps for Konsole, e.g. ~/.config/session/konsole_*
 for f in "$HOME"/.config/session/konsole_*; do
-    delete_konsole_config_path "$f"
-done
-
-# Delete: Trashed Konsole files and their matching `.trashinfo` entries
-for f in "$HOME"/.local/share/Trash/files/konsole* "$HOME"/.local/share/Trash/info/konsole*; do
     delete_konsole_config_path "$f"
 done
 

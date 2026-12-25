@@ -4,7 +4,7 @@
 `sudo nixos-rebuild switch` and restarts `home-manager-<user>.service`, so Nix re-applies the
 settings it declares. A rebuild alone does not restart the service when nothing changed.
 
-It permanently deletes each app's config, state, cache, sessions and trashed copies.  
+It permanently deletes each app's config, state, cache and sessions. The Trash is left alone.  
 Nothing is backed up.
 
 ## Usage

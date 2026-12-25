@@ -7,7 +7,7 @@
 # This permanently deletes Dolphin data, so there is nothing to undo afterwards.
 
 # Reset Dolphin to defaults
-# Permanently deletes config, state, cache, view settings and trashed copies.
+# Permanently deletes config, state, cache and view settings.
 # Nothing is backed up.
 
 # Exit on any:
@@ -55,11 +55,6 @@ delete_dolphin_config_path "$HOME/.local/share/dolphin"
 
 # Delete: session-restore data KDE keeps for Dolphin, e.g. ~/.config/session/dolphin_*
 for f in "$HOME"/.config/session/dolphin_*; do
-    delete_dolphin_config_path "$f"
-done
-
-# Delete: Trashed Dolphin files and their matching `.trashinfo` entries
-for f in "$HOME"/.local/share/Trash/files/dolphin* "$HOME"/.local/share/Trash/info/dolphin*; do
     delete_dolphin_config_path "$f"
 done
 
