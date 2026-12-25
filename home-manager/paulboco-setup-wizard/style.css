@@ -4,17 +4,14 @@ body {
 
 h2,
 h3,
-h4 {
-    color: #9fb;
+h4,
+strong {
+    color: #59c;
 }
 
 p,
 li {
     line-height: 120%;
-}
-
-strong {
-    color: #9fb;
 }
 
 li {
