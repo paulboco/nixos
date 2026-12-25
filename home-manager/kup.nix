@@ -1,5 +1,15 @@
-{ lib, kde, ... }:
+{ config, lib, kde, ... }:
 
+let
+    # Folders left out of the backup, relative to the home folder:
+    # Kup's state folder, caches, the trash and Baloo's search index.
+    excluded = [
+        ".local/state"
+        ".cache"
+        ".local/share/Trash"
+        ".local/share/baloo"
+    ];
+in
 {
     # The Kup backup plan shown in System Settings > Backups.
     # The package (kdePackages.kup, rsync, bup) is in modules/user-packages.nix and the
@@ -42,10 +52,10 @@
                 #     Show hidden folders only affects the folder tree in System Settings.
                 #     Paths included and excluded are comma-separated folder lists.
                 #     Included: the encrypted Plasma Vault folder, not the unlocked one next to it.
-                #     Excluded: Kup's state folder.
+                #     Excluded: the folders listed at the top of this file.
                 "Show hidden folders" = true;
                 "Paths included" = "/home,/mnt/ext4/vaults/pbc-vault.enc";
-                "Paths excluded" = "/home/paulboco/.local/state";
+                "Paths excluded" = lib.concatMapStringsSep "," (p: "${config.home.homeDirectory}/${p}") excluded;
 
                 # The schedule
                 #     Schedule type:
