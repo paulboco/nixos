@@ -33,6 +33,12 @@ from PySide6.QtWidgets import (
 
 CHECKBOX = re.compile(r"<checkbox>(.*?)</checkbox>", re.DOTALL)
 
+# Status panel text
+DONE_COLOR = "#3f6"
+TODO_COLOR = "#fb4"
+
+STATUS_HEADING = '<h4 style="margin: 0">Status</h4>'
+
 HOME = Path.home()
 PAGES = Path(sys.argv[2])
 PREVIEW = "--preview" in sys.argv[3:]
@@ -98,14 +104,27 @@ def page_widget(source):
     return widget, boxes
 
 
+def status_row(done, text):
+    mark, color = ("&#10003;", DONE_COLOR) if done else ("&#10007;", TODO_COLOR)
+    return f'<span style="color: {color}; font-weight: bold">{mark}&nbsp; {text}</span>'
+
+
 def status_html(items):
     lines = []
     for name, path in items:
-        if path.exists():
-            lines.append(f"<strong>&#10003; {name}: found</strong>")
-        else:
-            lines.append(f"&#10007; {name}: missing")
-    return "<p>" + "<br>".join(lines) + "</p>"
+        done = path.exists()
+        lines.append(status_row(done, f"{name}: {'found' if done else 'missing'}"))
+    return '<p style="margin: 0">' + "<br>".join(lines) + "</p>"
+
+
+def status_panel():
+    """The boxed label at the bottom of a page that shows what is done."""
+    label = rich_label("")
+    label.setStyleSheet(
+        "QLabel { background-color: #181818; border: 1px solid #444;"
+        " border-radius: 6px; padding: 8px 12px; }"
+    )
+    return label
 
 
 def extension_state():
@@ -123,11 +142,9 @@ def extension_state():
 
 
 def extension_html(state):
-    if state == "installed":
-        return "<p><strong>&#10003; browser-mojo: installed</strong></p>"
-    if state == "disabled":
-        return "<p>&#10007; browser-mojo: installed but disabled</p>"
-    return "<p>&#10007; browser-mojo: not found</p>"
+    text = "installed but disabled" if state == "disabled" else state
+    row = status_row(state == "installed", f"browser-mojo: {text}")
+    return f'<p style="margin: 0">{row}</p>'
 
 
 class Page(QWizardPage):
@@ -142,6 +159,18 @@ class Page(QWizardPage):
 
     def finish_layout(self):
         self.layout.addStretch()
+
+    def add_status_section(self):
+        """Add the Status heading and panel at the bottom of the page."""
+        # The stretch comes first, so the section sits at the bottom
+        self.finish_layout()
+        self.heading = rich_label(STATUS_HEADING)
+        self.status = status_panel()
+        section = QVBoxLayout()
+        section.setSpacing(8)
+        section.addWidget(self.heading)
+        section.addWidget(self.status)
+        self.layout.addLayout(section)
 
     def reload(self):
         body, boxes = page_widget(read_page(self.name))
@@ -188,12 +217,10 @@ class CheckedPage(Page):
     def __init__(self, name, items):
         super().__init__(name)
         self.items = items
-        self.status = rich_label("")
         self.shown = None
 
     def add_status(self):
-        self.layout.addWidget(self.status)
-        self.finish_layout()
+        self.add_status_section()
         self.refresh()
 
     def isComplete(self):
@@ -201,6 +228,7 @@ class CheckedPage(Page):
 
     def reload(self):
         super().reload()
+        self.heading.setText(styled(STATUS_HEADING))
         self.shown = None
         self.refresh()
 
@@ -231,6 +259,11 @@ class SetupPage(CheckedPage):
     def running(self):
         return self.process.state() != QProcess.ProcessState.NotRunning
 
+    def refresh(self):
+        super().refresh()
+        # Nothing left to do once every item exists
+        self.button.setEnabled(not self.running() and not all_exist(self.items))
+
     def run_setup(self):
         self.button.setEnabled(False)
         # Closing the wizard would end the service, and the terminal with it
@@ -239,7 +272,6 @@ class SetupPage(CheckedPage):
         self.process.start("konsole", ["--nofork", "-e", *self.command])
 
     def setup_ended(self):
-        self.button.setEnabled(True)
         self.wizard().button(QWizard.WizardButton.CancelButton).setEnabled(True)
         self.refresh()
 
@@ -254,14 +286,13 @@ class ExtensionPage(Page):
 
     def __init__(self, name):
         super().__init__(name)
-        self.status = rich_label("")
         self.shown = None
-        self.layout.addWidget(self.status)
-        self.finish_layout()
+        self.add_status_section()
         self.refresh()
 
     def reload(self):
         super().reload()
+        self.heading.setText(styled(STATUS_HEADING))
         self.shown = None
         self.refresh()
 
@@ -318,7 +349,7 @@ class Wizard(QWizard):
             self.watcher.timeout.connect(self.reload_if_saved)
             self.watcher.start(500)
 
-        self.resize(700, 540)
+        self.resize(700, 580)
 
     def file_times(self):
         return {path.name: path.stat().st_mtime_ns for path in PAGES.iterdir()}

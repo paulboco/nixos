@@ -110,10 +110,22 @@ A wizard titled **PaulboCo Setup** opens a few seconds after each login (after t
     - Clones the private repo `browser-mojo` (the Chrome extension) to `~/.extensions/browser-mojo`.
 
     Press Enter when it says Done. **Next** turns on once both clones exist.
-4. **Set up Sublime Suite.** Enter your Sublime Text and Sublime Merge licenses by hand, in each app. **Next** turns on once both license files exist.
+4. **Set up Sublime Suite.** Enter the two licenses by hand. **Next** turns on once both license files exist.
 
-    For MarkdownPreview: close Sublime Text, run Sublime Text (Online), run Package Control: Satisfy Libraries, then close Sublime Text (Online).
+    Sublime Text:
+    1. Open Sublime Text (Online).
+    2. Wait for it to update libraries. If it doesn't, run Package Control: Satisfy Libraries.
+    3. Enter your license.
+    4. Close Sublime Text (Online).
+
+    Sublime Merge:
+    1. Open Sublime Merge.
+    2. Enter your license.
+    3. Close Sublime Merge.
+
 5. **Load browser-mojo in Chromium by hand.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. The page shows whether the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but the status line only checks Chromium. Then click **Finish**.
+
+The **Status** panel at the bottom of pages 2 to 5 shows what is done. The buttons on pages 2 and 3 are greyed out once their items are found.
 
 **Close** is off while a setup terminal is open.
 
