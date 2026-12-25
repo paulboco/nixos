@@ -6,7 +6,8 @@
     # to write the keys through its scripting D-Bus API (kde.runPlasmaScript).
     #
     # Needs a running Plasma session. If plasmashell is not up (first boot, SSH rebuild),
-    # the step is skipped. Run "sudo nixos-rebuild switch" again from the desktop.
+    # the step is skipped. Then run
+    # "sudo systemctl restart home-manager-paulboco.service" from the desktop.
     home.activation.desktopIconSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${kde.runPlasmaScript ''
             var all = desktops();

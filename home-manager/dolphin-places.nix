@@ -39,7 +39,7 @@ in
     #
     # If Dolphin is open during the rebuild, it keeps showing the old list until it is restarted.
     # If the file does not exist yet (Dolphin never ran), the step does nothing,
-    # start Dolphin once and rebuild again.
+    # start Dolphin once, then run "sudo systemctl restart home-manager-paulboco.service".
     home.activation.dolphinPlaces = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         run ${pkgs.python3}/bin/python3 -I ${./dolphin-places.py} --add ${lib.escapeShellArg (builtins.toJSON addedPlaces)} ${lib.escapeShellArgs hiddenPlaces}
     '';

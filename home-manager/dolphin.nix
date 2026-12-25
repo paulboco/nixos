@@ -32,7 +32,8 @@
     # The common display style and hidden-file setting go in
     # `~/.local/share/dolphin/view_properties/global/.directory`.
     # The listed keys are reapplied on every activation, so changes made to them
-    # in Dolphin's Configure dialog are reset at the next switch.
+    # in Dolphin's Configure dialog are reset at the next reboot, or at
+    # the next rebuild that changes the Home Manager config.
     home.activation.dolphinSettings =
         let
             viewdir = "$HOME/.local/share/dolphin/view_properties/global";

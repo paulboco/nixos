@@ -9,7 +9,8 @@
     # Side effect: X11 apps are upscaled and look soft. Onboard is the only one in use.
     # The key is in kdeglobals, group KScreen. It is not read from kwinrc.
     # It is read when XWayland starts, so a change needs a logout.
-    # The key is reapplied on every activation, so a change on that settings page is reset at the next switch.
+    # The key is reapplied on every activation, so a change on that settings page is reset
+    # at the next reboot, or at the next rebuild that changes the Home Manager config.
     # To go back to sharp X11 apps with the jumpy move handle, set it to true.
     home.activation.xwaylandClientsScale = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${kde.writeConfig "kdeglobals" {

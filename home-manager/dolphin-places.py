@@ -129,7 +129,7 @@ def main(argv):
     if not os.path.exists(XBEL):
         # Dolphin creates the file the first time it runs.
         print(f"dolphin-places: {XBEL} does not exist yet. "
-              "Start Dolphin once, then run the rebuild again.")
+              "Start Dolphin once, then restart the Home Manager service.")
         return
 
     tree = ET.parse(XBEL)

@@ -46,7 +46,7 @@ done
 # Delete:
 #   - window state
 #   - feedback settings
-#   - custom shortcuts (a home-manager symlink, recreated by the next rebuild)
+#   - custom shortcuts (a home-manager symlink, recreated when Home Manager next runs)
 #   - cache
 #   - profiles, color schemes and bookmarks
 delete_konsole_config_path "$HOME/.local/state/konsolestaterc"

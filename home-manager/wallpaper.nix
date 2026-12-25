@@ -31,7 +31,8 @@ in
     # which cannot read KConfig's "R,G,B" form and turns black until plasmashell restarts.
     #
     # This needs a running Plasma session. If plasmashell is not up (first boot, SSH rebuild),
-    # the step is skipped and does nothing. Run "sudo nixos-rebuild switch" again from the desktop.
+    # the step is skipped and does nothing. Then run
+    # "sudo systemctl restart home-manager-paulboco.service" from the desktop.
     home.activation.wallpaperSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         # Wallpaper > Wallpaper type: Plain Color
         ${kde.dbusEnv}

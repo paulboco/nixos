@@ -92,7 +92,8 @@ in
     # Every other KRunner plugin is off, including all web results.
     # Writes only the keys below, other settings in krunnerrc and baloofilerc keep working.
     # The keys are reapplied on every activation, so changes made in System Settings > Search
-    # are reset at the next switch.
+    # are reset at the next reboot, or at
+    # the next rebuild that changes the Home Manager config.
     home.activation.krunnerAndBalooSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${kde.writeConfig "krunnerrc" {
             Plugins = (setEnabled true on) // (setEnabled false off);

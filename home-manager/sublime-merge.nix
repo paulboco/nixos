@@ -5,9 +5,10 @@
 #
 # Import from home-manager.nix: ./home-manager/sublime-merge.nix
 #
-# The files are copied at every rebuild, not linked. They stay normal, writable files, so
-# Sublime Merge can still save to them between rebuilds. A rebuild then resets both files to
-# what is written below, so a setting changed in the app is lost unless it is added here too.
+# The files are copied at every activation, not linked. They stay normal, writable files, so
+# Sublime Merge can still save to them. The next reboot, or the next rebuild that changes the
+# Home Manager config, resets both files to what is written below, so a setting changed in the
+# app is lost unless it is added here too.
 #
 # Sublime Merge reads its settings from ~/.config/sublime-merge/Packages/User/.
 # License and window state live in ~/.config/sublime-merge/Local/ and are not touched.

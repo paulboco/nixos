@@ -18,7 +18,8 @@ in
     # the passphrase (never put it in this repo), and Plasma's last status and error.
     #
     # The keys are reapplied on every activation, so changes made in the vault's settings
-    # are reset at the next switch. To change them, edit this file.
+    # are reset at the next reboot, or at
+    # the next rebuild that changes the Home Manager config. To change them, edit this file.
     home.activation.plasmaVault = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${kde.writeConfig "plasmavaultrc" {
             EncryptedDevices = {

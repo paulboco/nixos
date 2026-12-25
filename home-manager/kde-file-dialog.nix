@@ -8,7 +8,7 @@
     #
     # Only this key is written. The dialog still saves its other settings (sort, view style)
     # there. The dialog rewrites the key when it closes, so toggling hidden files off with
-    # Alt+. lasts until the next rebuild, which turns it back on.
+    # Alt+. lasts until the next reboot, or the next rebuild that changes the Home Manager config.
     home.activation.kdeFileDialogSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${kde.writeConfig "kdeglobals" {
             "KFileDialog Settings" = {

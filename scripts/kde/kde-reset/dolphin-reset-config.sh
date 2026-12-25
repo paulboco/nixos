@@ -44,7 +44,7 @@ done
 # Delete:
 #   - window state
 #   - feedback settings
-#   - toolbar customizations (a home-manager symlink, recreated by the next rebuild)
+#   - toolbar customizations (a home-manager symlink, recreated when Home Manager next runs)
 #   - cache
 #   - view settings, including the common display style and per-folder settings
 delete_dolphin_config_path "$HOME/.local/state/dolphinstaterc"

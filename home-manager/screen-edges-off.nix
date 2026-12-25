@@ -5,7 +5,8 @@
     # The one exception is tiling, so dragging a window to the left or right edge still tiles it.
     # Writes only the keys below, other settings in kwinrc and System Settings keep working.
     # Display & Monitor > Screen Edges.
-    # The keys are reapplied on every activation, so changes made on that page are reset at the next switch.
+    # The keys are reapplied on every activation, so changes made on that page are reset
+    # at the next reboot, or at the next rebuild that changes the Home Manager config.
     home.activation.kwinScreenEdgesOff = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${kde.writeConfig "kwinrc" {
             # The eight edge and corner actions. "None" is KWin's own name for no action.

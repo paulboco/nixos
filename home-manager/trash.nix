@@ -32,7 +32,8 @@ in
     #
     # The containment id differs per machine, so this goes through the plasmashell scripting
     # D-Bus API (kde.runPlasmaScript), like wallpaper.nix. It needs a running Plasma session
-    # and is skipped otherwise. Run "sudo nixos-rebuild switch" again from the desktop.
+    # and is skipped otherwise. Then run
+    # "sudo systemctl restart home-manager-paulboco.service" from the desktop.
     #
     # Only the current resolution is changed, other resolutions are kept. Other icons keep
     # their saved positions. An icon saved in the first slot is placed again by Plasma.

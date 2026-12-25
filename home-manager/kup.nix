@@ -13,7 +13,8 @@
     #
     # Writes only the keys below, other keys in kuprc keep working.
     # The keys are reapplied on every activation, so changes made in System Settings > Backups
-    # are reset at the next switch. To change the plan, edit this file.
+    # are reset at the next reboot, or at
+    # the next rebuild that changes the Home Manager config. To change the plan, edit this file.
     #
     # Each key is the same one Kup writes to ~/.config/kuprc. A second plan would be "Plan/2",
     # with "Number of backups" set to 2.

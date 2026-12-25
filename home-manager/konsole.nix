@@ -24,7 +24,8 @@
 
     # Sets the font of Konsole's default profile to Monospace 11 pt.
     # Only the Font key is written, so other profile settings are kept.
-    # It is reapplied on every activation, so a font picked in Konsole's Edit Profile dialog is reset at the next switch.
+    # It is reapplied on every activation, so a font picked in Konsole's Edit Profile dialog is reset at the
+    # next reboot, or at the next rebuild that changes the Home Manager config.
     # On a fresh install with no default profile, it first creates a minimal one and makes it the default.
     home.activation.konsoleSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         profile_dir="$HOME/.local/share/konsole"

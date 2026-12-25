@@ -19,7 +19,8 @@
             wrap-mode = "none";
         };
 
-        # Meld rewrites this on every close, so a rebuild resets the window to this size.
+        # Meld rewrites this on every close, so each activation (a reboot, or a rebuild that
+        # changes the Home Manager config) resets the window to this size.
         "org/gnome/meld/window-state" = {
             height = 300;
             width = 600;

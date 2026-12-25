@@ -9,7 +9,8 @@
     # Compare with the live values using: dconf dump /org/onboard/
     #
     # The keys are reapplied on every activation, so changes made in Onboard's Preferences
-    # dialog to the keys below are reset at the next switch.
+    # dialog to the keys below are reset at the next reboot, or at
+    # the next rebuild that changes the Home Manager config.
     dconf.settings = {
         "org/onboard" = {
             # Layout > Full Keyboard (Onboard 1.4.1 ships it as "Full Keyboard.onboard")
