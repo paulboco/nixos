@@ -1,6 +1,6 @@
 { pkgs, lib, ... }:
 
-# Plasma Activities: "Default" (daily driver) and "Dev" (code development).
+# Plasma Activities: "Default" (daily driver) and "Code" (development).
 #
 # Activity ids are random and differ per machine, so other modules look them up by name
 # through `activities.id`, which prints the id of the activity with that name.

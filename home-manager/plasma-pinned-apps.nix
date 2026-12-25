@@ -2,20 +2,20 @@
 
 let
     # Core apps, in order. These always sit left-most.
-    # "on" is "all", "default" or "dev": the activity whose task manager shows the pin.
+    # "on" is "all", "default" or "code": the activity whose task manager shows the pin.
     # Anything pinned manually is kept and appended to the right of these.
     pinnedApps = [
         { app = "systemsettings";      on = "all"; }
         { app = "org.kde.dolphin";     on = "all"; }
-        { app = "sublime_text";        on = "dev"; }
-        { app = "sublime_merge";       on = "dev"; }
+        { app = "sublime_text";        on = "code"; }
+        { app = "sublime_merge";       on = "code"; }
         { app = "chromium-browser";    on = "all"; }
         { app = "firefox";             on = "all"; }
-        { app = "org.kde.konsole";     on = "dev"; }
+        { app = "org.kde.konsole";     on = "code"; }
         { app = "claude-web";          on = "all"; }
         { app = "calc";                on = "default"; }
         { app = "writer";              on = "default"; }
-        { app = "org.gnome.Meld";      on = "dev"; }
+        { app = "org.gnome.Meld";      on = "code"; }
     ];
 
     # Apps that must not stay pinned. Without this list, an app taken out of pinnedApps above
@@ -75,10 +75,10 @@ let
         text = ''
             for _ in $(seq 1 30); do
                 if default=$(${activities.id} Default) \
-                    && dev=$(${activities.id} --create Dev) \
+                    && code=$(${activities.id} --create Code) \
                     && qdbus org.kde.plasmashell /PlasmaShell \
                         org.kde.PlasmaShell.evaluateScript \
-                        "const ids = { default: \"$default\", dev: \"$dev\" }; $(cat ${pinScript})"; then
+                        "const ids = { default: \"$default\", code: \"$code\" }; $(cat ${pinScript})"; then
                     exit 0
                 fi
                 sleep 2

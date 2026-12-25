@@ -1,8 +1,8 @@
 { lib, pkgs, kde, activities, ... }:
 
 let
-    # Default: #001600 on every desktop. Then Dev's desktops get #201000.
-    # The activation script below defines `devId` in front of this.
+    # Default: #001600 on every desktop. Then Code's desktops get #201000.
+    # The activation script below defines `codeId` in front of this.
     wallpaperScript = ''
         function paint(list, color) {
             for (var i = 0; i < list.length; i++) {
@@ -14,8 +14,8 @@ let
         }
 
         paint(desktops(), "0,22,0");
-        if (devId) {
-            paint(desktopsForActivity(devId), "32,16,0");
+        if (codeId) {
+            paint(desktopsForActivity(codeId), "32,16,0");
         }
     '';
 in
@@ -34,9 +34,9 @@ in
     home.activation.wallpaperSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         # Wallpaper > Wallpaper type: Plain Color
         ${kde.dbusEnv}
-        dev=$(${activities.id} --create Dev 2>/dev/null) || dev=""
+        code=$(${activities.id} --create Code 2>/dev/null) || code=""
         run ${pkgs.kdePackages.qttools}/bin/qdbus org.kde.plasmashell /PlasmaShell \
             org.kde.PlasmaShell.evaluateScript \
-            "var devId = \"$dev\";"${lib.escapeShellArg wallpaperScript} || true
+            "var codeId = \"$code\";"${lib.escapeShellArg wallpaperScript} || true
     '';
 }
