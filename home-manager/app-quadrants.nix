@@ -91,23 +91,13 @@ in
         workspace.windowAdded.connect(place);
     '';
 
-    # After the links exist: switch the script on, turn off the three window rules it replaces,
-    # and tell the running KWin to (re)load its scripts.
+    # After the links exist: switch the script on and tell the running KWin to (re)load its scripts.
     home.activation.appQuadrants = lib.hm.dag.entryAfter [ "writeBoundary" "linkGeneration" ] ''
         ${kde.writeConfig "kwinrc" {
             Plugins = {
                 "${scriptId}Enabled" = true;
             };
         }}
-
-        # The window rules this script replaces. They are only switched off, not deleted,
-        # because kwriteconfig6 cannot delete a group. Delete them in System Settings >
-        # Window Management > Window Rules if you like. They do nothing while off.
-        for id in kate-lower-left dolphin-lower-right konsole-upper-right; do
-            if [ -n "$(${kde.kreadconfig} --file kwinrulesrc --group "$id" --key wmclass)" ]; then
-                run ${kde.kwriteconfig} --file kwinrulesrc --group "$id" --key Enabled false
-            fi
-        done
 
         # A running KWin keeps the old script, so unload it first, then reconfigure loads the new one.
         ${kde.dbusEnv}
