@@ -14,7 +14,7 @@ let
     gap = 4;            # space between windows, logical pixels (like CSS `gap`)
     margin = 4;         # space around the grid: screen edges and above the panel, logical pixels (like CSS `padding`)
 
-    # KWin rules use logical pixels: physical pixels divided by the scale, rounded to nearest.
+    # KWin uses logical pixels: physical pixels divided by the scale, rounded to nearest.
     # Nix integer division truncates, so half the divisor is added first.
     # 3840x2160 at 260% -> 1477x831
     logicalWidth = (pixelWidth * 100 + scale / 2) / scale;

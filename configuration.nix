@@ -74,8 +74,8 @@
         LC_TIME = "en_US.UTF-8";
     };
 
-    # Enable the X11 windowing system.
-    # You can disable this if you're only using the Wayland session.
+    # Enable the X11 windowing system. Keep it on: the desktop session is Wayland, but the
+    # SDDM login screen runs under X11 (modules/sddm.nix).
     services.xserver.enable = true;
 
     # Enable the KDE Plasma Desktop Environment.

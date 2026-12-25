@@ -34,8 +34,8 @@ in
     # D-Bus API (kde.runPlasmaScript), like wallpaper.nix. It needs a running Plasma session
     # and is skipped otherwise. Run "sudo nixos-rebuild switch" again from the desktop.
     #
-    # Only the entry for the current resolution is replaced, other resolutions are kept.
-    # Other icons on the Desktop are placed by Plasma in the free slots.
+    # Only the current resolution is changed, other resolutions are kept. Other icons keep
+    # their saved positions. An icon saved in the first slot is placed again by Plasma.
     home.activation.trashDesktopIcon = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         run mkdir -p "${desktopDir}"
         run install -m 644 ${trashLink} "${linkFile}"
@@ -59,7 +59,20 @@ in
                 } catch (e) {
                     data = {};
                 }
-                data[res] = ["1", "1", "file://${linkFile}", "0", "0"];
+
+                // Keep the other icons where they are. Put Trash in the first slot, and drop
+                // any old Trash entry and whatever else was saved in that slot.
+                var old = Array.isArray(data[res]) ? data[res] : [];
+                var entry = old.length >= 2 ? old.slice(0, 2) : ["1", "1"];
+                entry.push("file://${linkFile}", "0", "0");
+                for (var j = 2; j + 2 < old.length; j += 3) {
+                    var isTrash = /\/trash\.desktop$/.test(old[j]);
+                    var inFirstSlot = String(old[j + 1]) === "0" && String(old[j + 2]) === "0";
+                    if (!isTrash && !inFirstSlot) {
+                        entry.push(old[j], old[j + 1], old[j + 2]);
+                    }
+                }
+                data[res] = entry;
 
                 d.writeConfig("sortMode", -1);
                 d.writeConfig("positions", JSON.stringify(data));

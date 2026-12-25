@@ -7,7 +7,7 @@
         rar
         unrar
         p7zip
-        # Plasma Vault with an orange icon (modules/vault-open.svg) while a vault is open,
+        # Plasma Vault with a red icon (modules/vault-open.svg) while a vault is open,
         # as a warning that the vault has turned networking off. --replace-fail stops the
         # build if upstream changes the patched line.
         (kdePackages.plasma-vault.overrideAttrs (old: {

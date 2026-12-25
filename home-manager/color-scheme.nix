@@ -1,14 +1,17 @@
-{ lib, kde, pkgs, ... }:
+{ config, lib, kde, pkgs, ... }:
 
+let
+    schemeFile = ".local/share/color-schemes/PBCDark.colors";
+in
 {
-    # Custom color scheme "PBC Dark": Breeze Dark with a brown Header background, which the
+    # Custom color scheme "PBC Dark": Breeze Dark with a green Header background, which the
     # Breeze window decoration uses for the ACTIVE titlebar. Inactive windows keep the plain
     # dark Header, so the focused window stands out.
     #
     # The scheme file is installed read-only from the Nix store. To change a color, edit it
     # here and rebuild, since the System Settings editor cannot save over it.
     # The active titlebar color is [Colors:Header] BackgroundNormal.
-    home.file.".local/share/color-schemes/PBCDark.colors".text = ''
+    home.file.${schemeFile}.text = ''
         [ColorEffects:Disabled]
         Color=56,56,56
         ColorAmount=0
@@ -160,15 +163,32 @@
 
     # Runs after the file is linked (linkGeneration) and after the global theme step in
     # theme.nix, so Breeze Dark cannot override this scheme on the same rebuild.
-    # Only applies when the scheme differs, so later color changes in System Settings stick.
-    # Needs a running Plasma session and is skipped otherwise.
-    home.activation.colorScheme = lib.hm.dag.entryAfter [ "linkGeneration" "themeSettings" ] ''
-        ${kde.dbusEnv}
+    # Applies when another scheme is selected, or when the colors above have changed since
+    # they were last applied. Otherwise later color changes in System Settings stick.
+    home.activation.colorScheme =
+        let
+            apply = "${pkgs.kdePackages.plasma-workspace}/bin/plasma-apply-colorscheme";
 
-        # Colors & Themes > Colors: PBC Dark
-        current="$(${kde.kreadconfig} --file kdeglobals --group General --key ColorScheme)"
-        if [ "$current" != "PBCDark" ]; then
-            run ${pkgs.kdePackages.plasma-workspace}/bin/plasma-apply-colorscheme PBCDark || true
-        fi
-    '';
+            # A hash of the colors, saved after applying them, to notice edits
+            stamp = pkgs.writeText "pbcdark-stamp"
+                (builtins.hashString "sha256" config.home.file.${schemeFile}.text);
+        in
+        lib.hm.dag.entryAfter [ "linkGeneration" "themeSettings" ] ''
+            ${kde.dbusEnv}
+
+            # Colors & Themes > Colors: PBC Dark
+            current="$(${kde.kreadconfig} --file kdeglobals --group General --key ColorScheme)"
+            applied="$HOME/.local/state/pbc-color-scheme"
+            if [ "$current" != "PBCDark" ] || ! ${pkgs.diffutils}/bin/cmp -s ${stamp} "$applied"; then
+                # plasma-apply-colorscheme skips the scheme that is already selected,
+                # so switch away first
+                if [ "$current" = "PBCDark" ]; then
+                    run ${apply} BreezeDark || true
+                fi
+                if run ${apply} PBCDark; then
+                    run mkdir -p "$HOME/.local/state"
+                    run install -m 644 ${stamp} "$applied"
+                fi
+            fi
+        '';
 }

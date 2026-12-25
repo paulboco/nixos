@@ -8,7 +8,7 @@
 # Takes no arguments.
 # See kde-reset/README.md for more details.
 
-# Reset Kate, Dolphin and Konsole to defaults, then rebuild so Nix re-applies its settings.
+# Reset Kate, Dolphin and Konsole to defaults, then rebuild and restart Home Manager so Nix re-applies its settings.
 # Permanently deletes app data. Nothing is backed up.
 
 # Exit on any:
@@ -38,8 +38,10 @@ esac
 "$script_dir/kde-reset/dolphin-reset-config.sh"
 "$script_dir/kde-reset/konsole-reset-config.sh"
 
-# Rebuild, which re-applies the settings declared in Nix
+# Rebuild, then re-apply the settings declared in Nix. A rebuild alone does not restart
+# Home Manager when its config is unchanged, so restart its service too.
 sudo nixos-rebuild switch
+sudo systemctl restart "home-manager-$(id -un).service"
 
 # Tell the user how to get back to the graphical session
 echo

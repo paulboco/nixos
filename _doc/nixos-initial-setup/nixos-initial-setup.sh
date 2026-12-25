@@ -39,28 +39,6 @@ nix-shell -p git --run '
 
 cd ~/nixos
 
-# The release the config is written for is its system.stateVersion.
-# Read it from configuration.nix, e.g. system.stateVersion = "26.11"
-version_re='[0-9]{2}\.[0-9]{2}'
-wanted=$(
-    grep -oE "system\.stateVersion = \"$version_re\"" configuration.nix \
-        | grep -oE "$version_re" \
-        || true
-)
-if [ -z "$wanted" ]; then
-    echo "Could not read system.stateVersion from ~/nixos/configuration.nix." >&2
-    echo "Stopping." >&2
-    exit 1
-fi
-if [ "$wanted" != "$installed" ]; then
-    echo >&2
-    echo "This config is written for NixOS $wanted." >&2
-    echo "This system is NixOS $installed." >&2
-    echo "Install again from a $wanted image." >&2
-    echo "~/nixos was cloned but /etc/nixos is untouched." >&2
-    exit 1
-fi
-
 # Hand the clone over to the system as its config:
 #     1. keep this machine's generated hardware config (the repo has none)
 #     2. move the stock /etc/nixos aside as a backup (/etc/nixos.bak)

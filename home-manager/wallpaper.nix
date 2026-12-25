@@ -13,9 +13,9 @@ let
             }
         }
 
-        paint(desktops(), "0,22,0");
+        paint(desktops(), "#001600");
         if (codeId) {
-            paint(desktopsForActivity(codeId), "32,16,0");
+            paint(desktopsForActivity(codeId), "#201000");
         }
     '';
 in
@@ -27,7 +27,8 @@ in
     # scripting D-Bus API (kde.runPlasmaScript), which writes the right containment on every desktop.
     #
     # Plain Color is the org.kde.color plugin, with the color in [Wallpaper][org.kde.color][General].
-    # The color is stored as "R,G,B", so #001600 is 0,22,0 and #201000 is 32,16,0.
+    # Write the color as "#rrggbb". writeConfig also hands the text straight to the live wallpaper,
+    # which cannot read KConfig's "R,G,B" form and turns black until plasmashell restarts.
     #
     # This needs a running Plasma session. If plasmashell is not up (first boot, SSH rebuild),
     # the step is skipped and does nothing. Run "sudo nixos-rebuild switch" again from the desktop.

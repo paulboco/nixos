@@ -20,7 +20,7 @@
     bash nixos-initial-setup.sh
     ```
 
-    It checks that the installed NixOS release is the one this config is written for, and stops if it is not. Then it sets your global git name and email, clones `main` to `~/nixos`, and checks that the config's `system.stateVersion` matches the installed release. Then it copies this machine's `hardware-configuration.nix`, replaces `/etc/nixos` with a symlink to `~/nixos`, and offers to run the first rebuild.
+    It checks that the installed NixOS release is the one this config is written for, and stops if it is not. Then it sets your global git name and email, and clones `main` to `~/nixos`. Then it copies this machine's `hardware-configuration.nix`, replaces `/etc/nixos` with a symlink to `~/nixos`, and offers to run the first rebuild.
 
 3. **Reboot** when the rebuild finishes. A dialog titled **Reboot to finish the setup** opens at the end of the rebuild. Click **Reboot now**. Click **Later** and reboot yourself if you prefer.
 
@@ -54,21 +54,13 @@
     cd ~/nixos
     ```
 
-5. **Check the config's release:**
-
-    ```bash
-    grep 'system.stateVersion' configuration.nix
-    ```
-
-    It must show `26.11`, the same as `nixos-version`. If not, install again from the matching image.
-
-6. **Copy the hardware config of this machine.** `hardware-configuration.nix` is ignored by git, so the clone has none, and a fresh install has new filesystem UUIDs anyway:
+5. **Copy the hardware config of this machine.** `hardware-configuration.nix` is ignored by git, so the clone has none, and a fresh install has new filesystem UUIDs anyway:
 
     ```bash
     cp /etc/nixos/hardware-configuration.nix hardware-configuration.nix
     ```
 
-7. **Move the generated config aside and symlink yours:**
+6. **Move the generated config aside and symlink yours:**
 
     ```bash
     sudo mv /etc/nixos /etc/nixos.bak
@@ -78,13 +70,13 @@
     sudo ln -s ~/nixos /etc/nixos
     ```
 
-8. **Rebuild:**
+7. **Rebuild:**
 
     ```bash
     sudo nixos-rebuild switch
     ```
 
-9. **Reboot** when the rebuild finishes. A dialog titled **Reboot to finish the setup** opens at the end of the rebuild. Click **Reboot now**.
+8. **Reboot** when the rebuild finishes. A dialog titled **Reboot to finish the setup** opens at the end of the rebuild. Click **Reboot now**.
 
 The hardware config is never committed, so there is nothing to commit after the rebuild.
 
@@ -143,7 +135,7 @@ systemctl --user restart paulboco-setup-wizard.service
 
 - **Username:** Create your user as `paulboco` during install. The config and Home Manager both expect that name.
 - **Password:** The config sets none. Run `passwd paulboco` if the installer didn't set one.
-- **`stateVersion`:** Leave both `"26.11"` values alone. If the installed NixOS release differs from 26.11, check that Home Manager's `release-26.11` still matches your nixpkgs.
+- **`stateVersion`:** Leave both `"26.11"` values alone, also after an upgrade. They do not name the running release. When the config moves to a new release, change `wanted_release` in the setup script, the assertion in `configuration.nix` and Home Manager's `release-26.11` URL.
 - **Home Manager conflicts:** `backupFileExtension = "backup"` renames existing dotfiles (e.g. KDE configs from a Calamares install) to `*.backup` instead of failing the rebuild.
 - **Fetch failure:** If the rebuild fails on `fetchTarball`, it's a network problem. Fix the connection and rerun.
 - **Data drives:** `modules/shared-drive.nix` and `modules/backup-drive.nix` are on by default. Don't format these partitions during a reinstall.

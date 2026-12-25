@@ -28,7 +28,7 @@
     '';
 
     # Most keys go in the [General] group of `~/.config/dolphinrc`.
-    # One is in [DetailsMode]).
+    # The others are in [DetailsMode] and [MainWindow][Toolbar mainToolBar].
     # The common display style and hidden-file setting go in
     # `~/.local/share/dolphin/view_properties/global/.directory`.
     # The listed keys are reapplied on every activation, so changes made to them

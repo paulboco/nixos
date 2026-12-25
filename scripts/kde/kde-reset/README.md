@@ -1,7 +1,8 @@
 # kde-reset
 
 `../kde-reset.sh` resets Kate, Dolphin and Konsole to their defaults, then runs
-`sudo nixos-rebuild switch` so Nix re-applies the settings it declares.
+`sudo nixos-rebuild switch` and restarts `home-manager-<user>.service`, so Nix re-applies the
+settings it declares. A rebuild alone does not restart the service when nothing changed.
 
 It permanently deletes each app's config, state, cache, sessions and trashed copies.  
 Nothing is backed up.

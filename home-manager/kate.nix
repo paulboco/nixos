@@ -18,7 +18,7 @@
 
                 # Qt font description (QFont::toString(), Qt 6), comma-separated and positional:
                 #  1 family            Noto Sans Mono
-                #  2 pointSize         13
+                #  2 pointSize         11
                 #  3 pixelSize         -1 (unset, so pointSize is used)
                 #  4 styleHint         5 (AnyStyle, the fallback if the family is missing)
                 #  5 weight            400 (Normal; 1-1000 scale, 700 is Bold)
