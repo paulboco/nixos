@@ -5,7 +5,6 @@
 # xdg-desktop-portal-kde comes with services.desktopManager.plasma6.enable in configuration.nix.
 # Takes effect after the next login.
 # Import from configuration.nix: imports = [ ./modules/gtk-portal.nix ];
-# Does not conflict with qt-portal.nix, which only affects Qt apps.
 
 {
     environment.sessionVariables = {
