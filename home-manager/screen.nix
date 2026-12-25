@@ -5,6 +5,7 @@
 #   plasma-scale.nix      sets the display scale
 #   plasma-panel.nix      sets the panel height
 #   app-quadrants.nix     places Dolphin, Kate and Konsole in a 2x2 grid with a gap
+#   ../modules/sddm.nix   sets the login screen scale
 let
     # Edit these.
     scale = 260;        # display scale in percent
