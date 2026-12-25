@@ -1,22 +1,23 @@
-# Puts the Volume Scroll Area and Toolbox widgets in the bottom panel, directly left of the
-# system tray, at every Plasma login:
+# Puts the Volume Scroll Area, Activities button and Toolbox widgets in the bottom panel, directly
+# left of the system tray, at every Plasma login:
 #
-#     [ task manager ... ] [ Volume Scroll Area ] [ Toolbox ] [ tray ] [ clock ] [ minimize all ]
+#     [ task manager ... ] [ Volume Scroll Area ] [ Activities button ] [ Toolbox ] [ tray ] [ clock ] [ minimize all ]
 #
-# The widgets themselves are installed by volume-scroll-area.nix and toolbox-widget.nix.
+# The Activities button comes with Plasma and is set to show only the icon, no activity name. The other two are installed by volume-scroll-area.nix
+# and toolbox-widget.nix.
 #
 # Why this is more than "add the widget": the scripting "index" of a widget reads the saved
 # order, which lags the live panel (it was also dead before Plasma 6.8, KDE bug 523675), and
 # addWidget always appends at the right end. So the order is built the other way round: add the
-# two widgets, then remove everything that belongs to their right (the tray and the widgets after it) and add
+# three widgets, then remove everything that belongs to their right (the tray and the widgets after it) and add
 # those back in the same order. Plasmashell is never stopped, so there is no restart and no wait.
 #
 # What is "to the right": panel.widgetIds is sorted by widget id, not by position, so the script
 # cannot tell the order. The wrapper reads it from AppletOrder in
 # plasma-org.kde.plasma.desktop-appletsrc and passes the ids from the tray onwards to the script.
 #
-# It changes nothing when both widgets exist, the saved order is already
-# "...;volumearea;toolbox;tray;..." and there is at most one Minimize All widget, last on the
+# It changes nothing when all three widgets exist, the saved order is already
+# "...;volumearea;activities;toolbox;tray;..." and there is at most one Minimize All widget, last on the
 # panel, so a normal login is a no-op.
 #
 # Minimize All (or Peek at Desktop, Plasma's default) is handled by type, not by saved position:
@@ -38,6 +39,7 @@
 
 let
     volumeType = "local.volumescrollarea";
+    activitiesType = "org.kde.plasma.showActivityManager";
     toolboxType = "local.toolbox";
     trayType = "org.kde.plasma.systemtray";
 
@@ -46,10 +48,11 @@ let
     minimizeTypes = [ minimizeType "org.kde.plasma.showdesktop" ];
 
     # Runs inside plasmashell. Finds the bottom panel and prints one line for the wrapper below:
-    #   PANELW_STATE <panel> <volume area> <toolbox> <tray> <minimize count> <newest minimize>
+    #   PANELW_STATE <panel> <volume area> <activities> <toolbox> <tray> <minimize count> <newest minimize>
     # Each id is -1 when it is not there. "minimize" counts Minimize All and Peek at Desktop.
     inspectScript = pkgs.writeText "panel-widgets-inspect.js" ''
         var volumeType = "${volumeType}";
+        var activitiesType = "${activitiesType}";
         var toolboxType = "${toolboxType}";
         var trayType = "${trayType}";
         var minimizeTypes = ${builtins.toJSON minimizeTypes};
@@ -63,6 +66,7 @@ let
             }
 
             var volumeId = -1;
+            var activitiesId = -1;
             var toolboxId = -1;
             var trayId = -1;
             var minimizeCount = 0;
@@ -75,13 +79,17 @@ let
                     minimizeId = Math.max(minimizeId, Number(ids[j]));
                 } else if (w.type === volumeType) {
                     volumeId = ids[j];
+                } else if (w.type === activitiesType) {
+                    w.currentConfigGroup = ["General"];
+                    w.writeConfig("showActivityName", false);
+                    activitiesId = ids[j];
                 } else if (w.type === toolboxType) {
                     toolboxId = ids[j];
                 } else if (w.type === trayType) {
                     trayId = ids[j];
                 }
             }
-            result = "PANELW_STATE " + panel.id + " " + volumeId + " " + toolboxId + " " + trayId
+            result = "PANELW_STATE " + panel.id + " " + volumeId + " " + activitiesId + " " + toolboxId + " " + trayId
                 + " " + minimizeCount + " " + minimizeId;
         }
         if (result !== "") {
@@ -91,13 +99,14 @@ let
 
     # Runs inside plasmashell, after the wrapper has put "var panelId = N; var tailIds = [...];"
     # in front of it. tailIds are the widgets from the tray onwards, in their saved order.
-    #   1. Add the two new widgets first. If plasmashell does not know one yet, undo and report
+    #   1. Add the three widgets first. If plasmashell does not know one yet, undo and report
     #      PANELW_RETRY before anything else was touched, so a retry starts from the same state.
-    #   2. Remove the old copies of the two widgets, if there were any.
+    #   2. Remove the old copies of the three widgets, if there were any.
     #   3. Remember the types of the tail widgets, remove them, and add them back in order.
-    # The two new widgets were appended last, so they now sit in front of the re-added tail.
+    # The three new widgets were appended last, so they now sit in front of the re-added tail.
     fixScript = pkgs.writeText "panel-widgets-fix.js" ''
         var volumeType = "${volumeType}";
+        var activitiesType = "${activitiesType}";
         var toolboxType = "${toolboxType}";
         var minimizeType = "${minimizeType}";
         var minimizeTypes = ${builtins.toJSON minimizeTypes};
@@ -113,24 +122,37 @@ let
         if (target === null) {
             print("PANELW_RETRY");
         } else {
-            var volume = target.addWidget(volumeType);
-            var toolbox = volume ? target.addWidget(toolboxType) : null;
+            // Added in panel order, left to right
+            var ownTypes = [volumeType, activitiesType, toolboxType];
+            var added = [];
+            for (var a = 0; a < ownTypes.length; a++) {
+                var w = target.addWidget(ownTypes[a]);
+                if (!w) {
+                    break;
+                }
+                if (ownTypes[a] === activitiesType) {
+                    w.currentConfigGroup = ["General"];
+                    w.writeConfig("showActivityName", false);
+                }
+                added.push(w);
+            }
 
-            if (!volume || !toolbox) {
-                // plasmashell does not know the widgets yet. Undo, then the wrapper tries again.
-                if (volume) {
-                    volume.remove();
+            if (added.length < ownTypes.length) {
+                // plasmashell does not know a widget yet. Undo, then the wrapper tries again.
+                for (var u = 0; u < added.length; u++) {
+                    added[u].remove();
                 }
                 print("PANELW_RETRY");
             } else {
-                // Old copies of the two widgets (a second one would be a duplicate)
+                // Old copies of the three widgets (a second one would be a duplicate)
+                var newIds = added.map(function (x) { return x.id; });
                 var ids = target.widgetIds;
                 for (var j = 0; j < ids.length; j++) {
-                    if (ids[j] === volume.id || ids[j] === toolbox.id) {
+                    if (newIds.indexOf(ids[j]) !== -1) {
                         continue;
                     }
                     var old = target.widgetById(ids[j]);
-                    if (old && (old.type === volumeType || old.type === toolboxType)) {
+                    if (old && ownTypes.indexOf(old.type) !== -1) {
                         old.remove();
                     }
                 }
@@ -153,7 +175,7 @@ let
                 var tailWidgets = [];
                 for (var k = 0; k < tailIds.length; k++) {
                     var t = target.widgetById(tailIds[k]);
-                    if (t && t.type !== volumeType && t.type !== toolboxType
+                    if (t && ownTypes.indexOf(t.type) === -1
                             && minimizeTypes.indexOf(t.type) === -1) {
                         tailTypes.push(t.type);
                         tailWidgets.push(t);
@@ -188,23 +210,23 @@ let
             for _ in $(seq 1 30); do
                 out=$(busctl --user call org.kde.plasmashell /PlasmaShell \
                     org.kde.PlasmaShell evaluateScript s "$inspect" 2>/dev/null || true)
-                state=$(printf '%s' "$out" | grep -oE 'PANELW_STATE [0-9]+ -?[0-9]+ -?[0-9]+ -?[0-9]+ [0-9]+ -?[0-9]+' || true)
+                state=$(printf '%s' "$out" | grep -oE 'PANELW_STATE [0-9]+ -?[0-9]+ -?[0-9]+ -?[0-9]+ -?[0-9]+ [0-9]+ -?[0-9]+' || true)
                 if [ -z "$state" ]; then
                     sleep 2
                     continue
                 fi
-                read -r _ panel volume toolbox tray minimize_count minimize_id <<< "$state"
+                read -r _ panel volume activities_button toolbox tray minimize_count minimize_id <<< "$state"
 
                 order=$(kreadconfig6 --file "$file" --group Containments --group "$panel" \
                     --group General --key AppletOrder)
 
-                # A normal login: both widgets exist, the saved order is right, and the panel has
+                # A normal login: all three widgets exist, the saved order is right, and the panel has
                 # at most one Minimize All, which is the last widget.
-                if [ "$volume" != "-1" ] && [ "$toolbox" != "-1" ]; then
+                if [ "$volume" != "-1" ] && [ "$activities_button" != "-1" ] && [ "$toolbox" != "-1" ]; then
                     if [ "$tray" = "-1" ]; then
                         exit 0
                     fi
-                    if [[ ";$order;" == *";$volume;$toolbox;$tray;"* ]]; then
+                    if [[ ";$order;" == *";$volume;$activities_button;$toolbox;$tray;"* ]]; then
                         if [ "$minimize_count" = "0" ] \
                             || { [ "$minimize_count" = "1" ] && [ "''${order##*;}" = "$minimize_id" ]; }; then
                             exit 0
@@ -213,7 +235,7 @@ let
                 fi
 
                 # The widgets from the tray onwards, in saved order. Empty when there is no
-                # tray, or when the saved list does not know it (the two widgets then simply
+                # tray, or when the saved list does not know it (the three widgets then simply
                 # go to the right end).
                 tail_ids=""
                 if [ "$tray" != "-1" ]; then
@@ -258,7 +280,7 @@ in
     # that stay. It is ordering only: if this service fails, they still run.
     systemd.user.services.plasma-panel-widgets = {
         Unit = {
-            Description = "Place the Volume Scroll Area and Toolbox widgets left of the system tray";
+            Description = "Place the Volume Scroll Area, Activities button and Toolbox left of the system tray";
             After = [ "plasma-workspace.target" ];
             Before = [ "plasma-systray.service" "plasma-clock.service" "plasma-minimize-all.service" ];
             PartOf = [ "graphical-session.target" ];

@@ -1,6 +1,6 @@
 # A Plasma panel widget called Volume Scroll Area. It is invisible: it is an empty stretch of the
-# bottom panel where the mouse wheel changes the volume. It sits directly left of the Toolbox
-# widget and takes the free space the task manager does not need.
+# bottom panel where the mouse wheel changes the volume. It sits left of the Activities button
+# and Toolbox widgets and takes the free space the task manager does not need.
 #
 # This is NOT volume-scroll-widget.nix. That one is a tray icon. This one has no icon at all.
 # The two have different widget ids (local.volumescroll and local.volumescrollarea).
@@ -16,7 +16,7 @@
 # activation instead of being linked with home.file. Plasma refuses a widget whose files
 # are symlinks into the Nix store ("Path traversal attempt detected").
 #
-# Adding the widget to the bottom panel, and keeping it directly left of the Toolbox widget, is
+# Adding the widget to the bottom panel, and keeping it left of the Activities button, is
 # done at every Plasma login by plasma-panel-widgets.nix.
 # Import from home-manager.nix: ./home-manager/volume-scroll-area.nix
 { pkgs, lib, ... }:

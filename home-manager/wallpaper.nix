@@ -1,7 +1,7 @@
 { lib, pkgs, kde, activities, ... }:
 
 let
-    # Default: #001600 on every desktop. Then Code's desktops get #201000.
+    # Daily: #001600 on every desktop. Then Code's desktops get #201000.
     # The activation script below defines `codeId` in front of this.
     wallpaperScript = ''
         function paint(list, color) {

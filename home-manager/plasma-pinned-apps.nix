@@ -2,7 +2,7 @@
 
 let
     # Core apps, in order. These always sit left-most.
-    # "on" is "all", "default" or "code": the activity whose task manager shows the pin.
+    # "on" is "all", "daily" or "code": the activity whose task manager shows the pin.
     # Anything pinned manually is kept and appended to the right of these.
     pinnedApps = [
         { app = "systemsettings";      on = "all"; }
@@ -13,8 +13,8 @@ let
         { app = "firefox";             on = "all"; }
         { app = "org.kde.konsole";     on = "code"; }
         { app = "claude-web";          on = "all"; }
-        { app = "calc";                on = "default"; }
-        { app = "writer";              on = "default"; }
+        { app = "calc";                on = "daily"; }
+        { app = "writer";              on = "daily"; }
         { app = "org.gnome.Meld";      on = "code"; }
     ];
 
@@ -74,11 +74,11 @@ let
         runtimeInputs = [ pkgs.kdePackages.qttools pkgs.coreutils ];
         text = ''
             for _ in $(seq 1 30); do
-                if default=$(${activities.id} Default) \
+                if daily=$(${activities.id} Daily) \
                     && code=$(${activities.id} --create Code) \
                     && qdbus org.kde.plasmashell /PlasmaShell \
                         org.kde.PlasmaShell.evaluateScript \
-                        "const ids = { default: \"$default\", code: \"$code\" }; $(cat ${pinScript})"; then
+                        "const ids = { daily: \"$daily\", code: \"$code\" }; $(cat ${pinScript})"; then
                     exit 0
                 fi
                 sleep 2
