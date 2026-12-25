@@ -1,4 +1,24 @@
-{ lib, kde, ... }:
+{ lib, pkgs, kde, activities, ... }:
+
+let
+    # Default: #001600 on every desktop. Then Dev's desktops get #201000.
+    # The activation script below defines `devId` in front of this.
+    wallpaperScript = ''
+        function paint(list, color) {
+            for (var i = 0; i < list.length; i++) {
+                var d = list[i];
+                d.wallpaperPlugin = "org.kde.color";
+                d.currentConfigGroup = ["Wallpaper", "org.kde.color", "General"];
+                d.writeConfig("Color", color);
+            }
+        }
+
+        paint(desktops(), "0,22,0");
+        if (devId) {
+            paint(desktopsForActivity(devId), "32,16,0");
+        }
+    '';
+in
 
 {
     # The wallpaper lives in plasma-org.kde.plasma.desktop-appletsrc under
@@ -7,20 +27,16 @@
     # scripting D-Bus API (kde.runPlasmaScript), which writes the right containment on every desktop.
     #
     # Plain Color is the org.kde.color plugin, with the color in [Wallpaper][org.kde.color][General].
-    # The color is stored as "R,G,B", so #001600 is 0,22,0.
+    # The color is stored as "R,G,B", so #001600 is 0,22,0 and #201000 is 32,16,0.
     #
     # This needs a running Plasma session. If plasmashell is not up (first boot, SSH rebuild),
     # the step is skipped and does nothing. Run "sudo nixos-rebuild switch" again from the desktop.
     home.activation.wallpaperSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        # Wallpaper > Wallpaper type: Plain Color, #001600
-        ${kde.runPlasmaScript ''
-            var all = desktops();
-            for (var i = 0; i < all.length; i++) {
-                var d = all[i];
-                d.wallpaperPlugin = "org.kde.color";
-                d.currentConfigGroup = ["Wallpaper", "org.kde.color", "General"];
-                d.writeConfig("Color", "0,22,0");
-            }
-        ''}
+        # Wallpaper > Wallpaper type: Plain Color
+        ${kde.dbusEnv}
+        dev=$(${activities.id} --create Dev 2>/dev/null) || dev=""
+        run ${pkgs.kdePackages.qttools}/bin/qdbus org.kde.plasmashell /PlasmaShell \
+            org.kde.PlasmaShell.evaluateScript \
+            "var devId = \"$dev\";"${lib.escapeShellArg wallpaperScript} || true
     '';
 }

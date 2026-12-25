@@ -21,6 +21,7 @@
             _module.args.kde = import ./home-manager/kde-helpers.nix { inherit lib pkgs; };
 
             imports = [
+                ./home-manager/activities.nix
                 ./home-manager/app-quadrants.nix
                 ./home-manager/audio-default-sink.nix
                 ./home-manager/breeze-decoration.nix

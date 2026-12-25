@@ -1,17 +1,21 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, activities, ... }:
 
 let
     # Core apps, in order. These always sit left-most.
+    # "on" is "all", "default" or "dev": the activity whose task manager shows the pin.
     # Anything pinned manually is kept and appended to the right of these.
     pinnedApps = [
-        "applications:systemsettings.desktop"
-        "applications:org.kde.dolphin.desktop"
-        "applications:sublime_text.desktop"
-        "applications:chromium-browser.desktop"
-        "applications:firefox.desktop"
-        "applications:claude-web.desktop"
-        "applications:org.kde.konsole.desktop"
-        # "applications:sublime_merge.desktop"
+        { app = "systemsettings";      on = "all"; }
+        { app = "org.kde.dolphin";     on = "all"; }
+        { app = "sublime_text";        on = "dev"; }
+        { app = "sublime_merge";       on = "dev"; }
+        { app = "chromium-browser";    on = "all"; }
+        { app = "firefox";             on = "all"; }
+        { app = "org.kde.konsole";     on = "dev"; }
+        { app = "claude-web";          on = "all"; }
+        { app = "calc";                on = "default"; }
+        { app = "writer";              on = "default"; }
+        { app = "org.gnome.Meld";      on = "dev"; }
     ];
 
     # Apps that must not stay pinned. Without this list, an app taken out of pinnedApps above
@@ -19,13 +23,18 @@ let
     removedApps = [
         "applications:org.kde.kate.desktop"
         "applications:onboard.desktop"
-        "applications:org.gnome.Meld.desktop"
     ];
 
-    # Plasma script: declared apps first, then any manual pins after them
+    # Plasma script: declared apps first, then any manual pins after them.
+    # The service below defines `ids` (the activity ids) in front of it.
+    # A pin for one activity is stored as "[<activity id>]\n<url>", a pin for all as "<url>".
     pinScript = pkgs.writeText "pin-launchers.js" ''
-        const declared = ${builtins.toJSON pinnedApps};
+        const apps = ${builtins.toJSON pinnedApps};
         const removed = ${builtins.toJSON removedApps};
+        const urlOf = (entry) => entry.startsWith("[") ? entry.slice(entry.indexOf("]\n") + 2) : entry;
+        const declaredUrls = apps.map((a) => "applications:" + a.app + ".desktop");
+        const declared = apps.map((a, i) =>
+            a.on === "all" ? declaredUrls[i] : "[" + ids[a.on] + "]\n" + declaredUrls[i]);
         for (const panel of panels()) {
             for (const widget of panel.widgets()) {
                 if (widget.type === "org.kde.plasma.icontasks"
@@ -38,13 +47,15 @@ let
                         current = current === "" ? [] : current.split(",");
                     }
 
-                    // Collect manual pins: current launchers that aren't core apps or removed apps.
+                    // Collect manual pins: current launchers that aren't core apps or removed apps,
+                    // whichever activity they are pinned to.
                     // The last check drops duplicates within the current list.
                     const manual = [];
                     for (let i = 0; i < current.length; i++) {
                         const entry = String(current[i]);
-                        if (declared.indexOf(entry) === -1
-                            && removed.indexOf(entry) === -1
+                        const url = urlOf(entry);
+                        if (declaredUrls.indexOf(url) === -1
+                            && removed.indexOf(url) === -1
                             && manual.indexOf(entry) === -1) {
                             manual.push(entry);
                         }
@@ -63,8 +74,11 @@ let
         runtimeInputs = [ pkgs.kdePackages.qttools pkgs.coreutils ];
         text = ''
             for _ in $(seq 1 30); do
-                if qdbus org.kde.plasmashell /PlasmaShell \
-                    org.kde.PlasmaShell.evaluateScript "$(cat ${pinScript})"; then
+                if default=$(${activities.id} Default) \
+                    && dev=$(${activities.id} --create Dev) \
+                    && qdbus org.kde.plasmashell /PlasmaShell \
+                        org.kde.PlasmaShell.evaluateScript \
+                        "const ids = { default: \"$default\", dev: \"$dev\" }; $(cat ${pinScript})"; then
                     exit 0
                 fi
                 sleep 2
