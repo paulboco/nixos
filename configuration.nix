@@ -15,6 +15,7 @@
             ./modules/sddm.nix
             ./modules/sddm-theme.nix
             ./modules/boot.nix
+            ./modules/nix-gc.nix
             ./modules/no-sleep.nix
             ./modules/swap-pgup-end.nix
             ./modules/gtk-portal.nix
