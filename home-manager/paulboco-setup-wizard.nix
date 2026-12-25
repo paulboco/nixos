@@ -6,17 +6,20 @@
 # The text of each page is in paulboco-setup-wizard/*.html, styled by style.css there.
 # The wizard (paulboco-setup-wizard.py, PySide6 QWizard) covers the manual steps after the
 # first rebuild and reboot:
-#   1. Log in to the browsers' accounts, then click Done (not checked).
-#   2. "Log in and clone": opens a terminal and runs the setup script below, which
-#       a. logs in to GitHub (gh device login: a one-time code, entered in a browser)
-#       b. restores the Sublime Text settings with install-sublime-text-config.sh
+#   1. Log in to the browsers' accounts and tick each one (not checked).
+#   2. "Log in to GitHub": opens a terminal and runs the setup script below, which logs
+#      in to GitHub (gh device login: a one-time code, entered in a browser).
+#   3. "Clone repos": runs the setup script again, which
+#       a. restores the Sublime Text settings with install-sublime-text-config.sh
 #          (from a temporary clone of nixos-sublime-text-config, deleted afterward)
-#       c. clones browser-mojo (the Chrome extension) to ~/.extensions/browser-mojo
-#   3. Enter the two licenses (with the optional MarkdownPreview steps).
-#   4. Load browser-mojo in Chromium.
-# Next stays disabled on page 1 until Done is clicked, on page 2 until both clones exist, and on page 3 until both
-# licenses exist. The wizard opens on page 1 until the clones exist, then on page 3.
-# "Close" dismisses it. It returns at the next login while a license is missing.
+#       b. clones browser-mojo (the Chrome extension) to ~/.extensions/browser-mojo
+#   4. Enter the two licenses (with the MarkdownPreview steps).
+#   5. Load browser-mojo in Chromium. The page shows whether it is installed.
+# Next stays disabled on page 1 until every box is ticked, on page 2 until gh is logged
+# in, on page 3 until both clones exist, and on page 4 until both licenses exist. The
+# wizard opens on page 1 until gh is logged in, then on page 3 until both clones exist,
+# then on page 4. "Close" dismisses it. It returns at the next login while a license is
+# missing.
 #
 # The packages come from modules/sublime.nix. Sublime Merge's settings come from
 # home-manager/sublime-merge.nix. The licenses are entered by hand.
