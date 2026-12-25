@@ -67,13 +67,15 @@ let
     home = config.home.homeDirectory;
 
     # Hidden folders are indexed (that is where the dotfiles are), so the noisy ones are left out:
-    # caches, the trash, Baloo's own index, the browser profile and Sublime Text's generated folders.
+    # caches, the trash, Baloo's own index, the browser profiles and Sublime Text's generated folders.
     # Paths are relative to the home folder.
     excludedHiddenFolders = [
         ".cache"
         ".local/share/Trash"
         ".local/share/baloo"
         ".config/chromium"
+        ".config/mozilla"
+        ".mozilla"
         ".config/sublime-text/Backup"
         ".config/sublime-text/Cache"
         ".config/sublime-text/Index"
