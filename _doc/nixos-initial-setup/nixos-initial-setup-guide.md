@@ -101,7 +101,7 @@ The setup wizard waits for the reboot. The rebuild runs inside your live session
 
 ### Setup wizard
 
-A wizard titled **First Login Setup** opens a few seconds after each login (after the reboot) until both Sublime license files exist. Move through it with **Back** and **Next**:
+A wizard titled **PaulboCo Setup** opens a few seconds after each login (after the reboot) until both Sublime license files exist. Move through it with **Back** and **Next**:
 
 1. **Log in to your accounts.** Firefox: Bitwarden, Gmail. Chromium: Bitwarden, GitHub, Claude. Do this first: the GitHub login on the next page happens in Chromium, and Bitwarden fills it in. Click **Done** when you are logged in. **Next** turns on then.
 2. **Quit Sublime Text** if it is open, then **click Log in and clone.** A terminal opens and:
@@ -118,11 +118,11 @@ A wizard titled **First Login Setup** opens a few seconds after each login (afte
 The wizard opens on page 1 until both clones exist, then on page 3. Click **Close** to dismiss it. It returns at the next login until both licenses exist, so do page 4 before you log out. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one:
 
 ```bash
-echo reset > ~/.local/state/first-login-reminder/boot-id
+echo reset > ~/.local/state/paulboco-setup-wizard/boot-id
 ```
 
 ```bash
-systemctl --user restart first-login-reminder.service
+systemctl --user restart paulboco-setup-wizard.service
 ```
 
 ## Notes

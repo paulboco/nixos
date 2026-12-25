@@ -3,8 +3,8 @@
 # Shows a setup wizard at every Plasma login until Sublime Text and Sublime Merge each
 # have a license file. Once both exist, nothing is shown.
 #
-# The text of each page is in first-login-wizard/*.html, styled by style.css there.
-# The wizard (first-login-wizard.py, PySide6 QWizard) covers the manual steps after the
+# The text of each page is in paulboco-setup-wizard/*.html, styled by style.css there.
+# The wizard (paulboco-setup-wizard.py, PySide6 QWizard) covers the manual steps after the
 # first rebuild and reboot:
 #   1. Log in to the browsers' accounts, then click Done (not checked).
 #   2. "Log in and clone": opens a terminal and runs the setup script below, which
@@ -27,7 +27,7 @@
 # service right away, so it fires at the end of the rebuild, before any reboot. The
 # wizard would be premature then (the session predates the rebuild). So a start in the
 # same boot as the first run only shows a "Reboot now" dialog. The boot id of that first
-# run is kept in ~/.local/state/first-login-reminder/boot-id. Once a login happens in a
+# run is kept in ~/.local/state/paulboco-setup-wizard/boot-id. Once a login happens in a
 # different boot, the wizard below shows.
 # The service is Type=simple, not oneshot. Home Manager starts new units in the middle
 # of its activation and waits for each start to finish. With a oneshot, the rebuild
@@ -38,7 +38,7 @@
 # start the service (command below).
 #
 # The reboot dialog is a kdialog warning box. Its text is Qt rich text.
-# Show it again without logging out: systemctl --user restart first-login-reminder.service
+# Show it again without logging out: systemctl --user restart paulboco-setup-wizard.service
 # ("start" does nothing while the dialog or wizard is open)
 #
 # The two GitHub clones are private, so the login comes first. gh stores the token in
@@ -46,7 +46,7 @@
 # so it keeps working after nixpkgs updates. gh and git come from
 # modules/user-packages.nix.
 #
-# Import from home-manager.nix: ./home-manager/first-login-reminder.nix
+# Import from home-manager.nix: ./home-manager/paulboco-setup-wizard.nix
 
 let
     textLicense = "$HOME/.config/sublime-text/Local/License.sublime_license";
@@ -54,7 +54,7 @@ let
 
     # Runs in a terminal window (konsole) when a setup button is clicked
     setup = pkgs.writeShellApplication {
-        name = "first-login-setup";
+        name = "paulboco-setup";
         # wl-clipboard lets gh copy the one-time login code to the clipboard (Wayland)
         runtimeInputs = [
             pkgs.git
@@ -129,7 +129,7 @@ let
     python = pkgs.python3.withPackages (ps: [ ps.pyside6 ]);
 
     remind = pkgs.writeShellApplication {
-        name = "first-login-reminder";
+        name = "paulboco-setup-wizard";
         runtimeInputs = [
             pkgs.kdePackages.kdialog
             pkgs.kdePackages.konsole
@@ -154,7 +154,7 @@ let
             # session): ask for a reboot instead of showing the wizard. Record the
             # boot id so the first login after the reboot shows the wizard.
             boot_id=$(cat /proc/sys/kernel/random/boot_id)
-            state_dir="$HOME/.local/state/first-login-reminder"
+            state_dir="$HOME/.local/state/paulboco-setup-wizard"
             recorded=$(cat "$state_dir/boot-id" 2>/dev/null || true)
             if [ -z "$recorded" ] || [ "$recorded" = "$boot_id" ]; then
                 mkdir -p "$state_dir"
@@ -170,7 +170,7 @@ let
                     sleep 1
                 done
 
-                if kdialog --title "First Login Setup" \
+                if kdialog --title "PaulboCo Setup" \
                     --yes-label "Reboot now" --no-label "Later" \
                     --warningyesno "<h3>Reboot to finish the setup</h3>\
             <p>The first rebuild is done. Reboot now, then log in.<br>\
@@ -182,15 +182,15 @@ let
             fi
 
             # The wizard runs until it is closed. It starts the setup script in Konsole.
-            exec python3 ${./first-login-wizard.py} ${lib.getExe setup} ${./first-login-wizard}
+            exec python3 ${./paulboco-setup-wizard}/paulboco-setup-wizard.py ${lib.getExe setup} ${./paulboco-setup-wizard}
         '';
     };
 in
 {
     # User service, run at each Plasma login
-    systemd.user.services.first-login-reminder = {
+    systemd.user.services.paulboco-setup-wizard = {
         Unit = {
-            Description = "Remind to finish the first-login setup (accounts, Sublime)";
+            Description = "Remind to finish the PaulboCo setup (accounts, Sublime)";
             After = [ "plasma-workspace.target" ];
             PartOf = [ "graphical-session.target" ];
         };

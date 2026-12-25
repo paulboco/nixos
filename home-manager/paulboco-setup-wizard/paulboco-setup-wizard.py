@@ -1,6 +1,6 @@
-"""First-login setup wizard, started by first-login-reminder.nix.
+"""PaulboCo setup wizard, started by paulboco-setup-wizard.nix.
 
-Usage: first-login-wizard.py SETUP_COMMAND PAGES_DIR [--preview]
+Usage: paulboco-setup-wizard.py SETUP_COMMAND PAGES_DIR [--preview]
 
 SETUP_COMMAND is run in Konsole with the argument "login" (the "Log in to GitHub"
 button) or "clone" (the "Clone repos" button).
@@ -275,7 +275,7 @@ class ExtensionPage(Page):
 class Wizard(QWizard):
     def __init__(self, setup_command):
         super().__init__()
-        self.setWindowTitle("First Login Setup" + (" (preview)" if PREVIEW else ""))
+        self.setWindowTitle("PaulboCo Setup" + (" (preview)" if PREVIEW else ""))
         self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
         self.setButtonText(QWizard.WizardButton.CancelButton, "Close")
 
