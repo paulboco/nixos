@@ -87,6 +87,12 @@
             # Dark website appearance. The value is 0, so Type is needed:
             # without it Firefox reads 0 as false. programs.firefox.preferences cannot set a Type.
             Preferences = {
+                # Spark theme. "default" leaves it changeable in Firefox.
+                "extensions.activeThemeID" = {
+                    Value = "nova-spark@mozilla.org";
+                    Status = "default";
+                    Type = "string";
+                };
                 "layout.css.prefers-color-scheme.content-override" = {
                     Value = 0;
                     Status = "locked";
