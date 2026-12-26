@@ -28,7 +28,7 @@
     '';
 
     # Most keys go in the [General] group of `~/.config/dolphinrc`.
-    # The others are in [DetailsMode] and [MainWindow][Toolbar mainToolBar].
+    # The others are in [ContextMenu], [DetailsMode] and [MainWindow][Toolbar mainToolBar].
     # The common display style and hidden-file setting go in
     # `~/.local/share/dolphin/view_properties/global/.directory`.
     # The listed keys are reapplied on every activation, so changes made to them
@@ -72,6 +72,11 @@
 
                     # Show filter bar: off (the key is FilterBar, not ShowFilterBar)
                     FilterBar = false;
+                };
+
+                ContextMenu = {
+                    # Context Menu: show the "Copy To" and "Move To" entries
+                    ShowCopyMoveMenu = true;
                 };
 
                 DetailsMode = {
