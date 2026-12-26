@@ -8,10 +8,10 @@
 #     ------------------------
 #     [ Onboard ]  [ KCalc ]
 #     ------------------------
-#     [ Meld ]
+#     [ Kdenlive ]
 #
 # The launchers are icon only (the name shows as a tooltip). A click starts the app and closes the popup.
-# The office and graphics apps, KCalc and Meld are installed in modules/user-packages.nix, Kate in
+# The office and graphics apps, KCalc and Kdenlive are installed in modules/user-packages.nix, Kate in
 # configuration.nix, Sublime Merge in modules/sublime.nix (the stock sublime-merge package) and
 # Onboard in modules/onboard.nix (onboard-x11 is the launcher that works under Wayland).
 #
@@ -36,7 +36,7 @@ let
         KPlugin = {
             Id = widgetId;
             Name = "Toolbox";
-            Description = "Launchers for Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, KCalc and Meld";
+            Description = "Launchers for Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, KCalc and Kdenlive";
             Icon = "applications-utilities";
             Category = "Utilities";
             Authors = [ { Name = "paulboco"; } ];
@@ -79,15 +79,15 @@ let
                 { name: "Onboard", icon: "input-keyboard", command: "onboard-x11" },
                 { name: "KCalc",   icon: "accessories-calculator", command: "kcalc" }
             ]
-            readonly property var meldRow: [
-                { name: "Meld", icon: "org.gnome.Meld", command: "meld" }
+            readonly property var videoRow: [
+                { name: "Kdenlive", icon: "kdenlive", command: "kdenlive" }
             ]
 
             // The widget has a full representation only, so in the panel Plasma shows this icon
             // and opens the popup when it is clicked.
             Plasmoid.icon: "applications-utilities-symbolic"
             toolTipMainText: "Toolbox"
-            toolTipSubText: "Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, KCalc, Meld"
+            toolTipSubText: "Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, KCalc, Kdenlive"
 
             // Runs one command. The counter keeps repeated commands unique.
             P5Support.DataSource {
@@ -205,13 +205,13 @@ let
                     Layout.fillWidth: true
                 }
 
-                // Meld row. The empty item keeps the button the same size as the others.
+                // Kdenlive row. The empty item keeps the button the same size as the others.
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.smallSpacing
 
                     Repeater {
-                        model: root.meldRow
+                        model: root.videoRow
                         delegate: launcherButton
                     }
 
