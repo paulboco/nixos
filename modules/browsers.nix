@@ -113,6 +113,11 @@
                     installation_mode = "force_installed";
                     install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
                 };
+                "{1585f20b-4ee0-4f94-b48a-3719b091df78}" = {
+                    # YouTube Shorts Normal Player
+                    installation_mode = "force_installed";
+                    install_url = "https://addons.mozilla.org/firefox/downloads/latest/youtube-shorts-normal-player/latest.xpi";
+                };
             };
         };
     };
