@@ -19,6 +19,9 @@
             # No drag-to-group for tabs
             "browser.tabs.dragDrop.createGroup.enabled" = false;
 
+            # Ctrl+Tab cycles through tabs in recently used order
+            "browser.ctrlTab.sortByRecentlyUsed" = true;
+
             # Show the full URL, including https://, in the address bar
             "browser.urlbar.trimURLs" = false;
 
