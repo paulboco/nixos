@@ -20,14 +20,15 @@ in
     # Puts a Trash icon in the top-left slot of the Desktop (Folder View).
     #
     # The link is copied in as a real file, not a home.file symlink, so Plasma does not
-    # draw a symlink arrow on the icon. It is rewritten at each activation.
+    # draw a symlink arrow on the icon. It is removed and copied in again at each activation.
     #
     # Placement is done through the Folder View config in plasma-org.kde.plasma.desktop-appletsrc,
     # [Containments][<id>][General]:
     #   sortMode  -1 = unsorted, which turns off auto-arranging so stored positions are used.
     #   positions JSON object keyed by logical screen resolution, e.g. "1600x900".
     #             Each value is a flat string list: number of stripes, icons per stripe,
-    #             then per icon its file URL, its stripe (column) and position in the stripe (row).
+    #             then per icon its URL (desktop:/<file name>, not file://), its stripe (column)
+    #             and its position in the stripe (row).
     #             "1","1",<url>,"0","0" puts the icon in the first slot, which is the top-left.
     #
     # The containment id differs per machine, so this goes through the plasmashell scripting
@@ -39,7 +40,12 @@ in
     # their saved positions. An icon saved in the first slot is placed again by Plasma.
     home.activation.trashDesktopIcon = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         run mkdir -p "${desktopDir}"
-        run install -m 644 ${trashLink} "${linkFile}"
+
+        # The order matters. A running desktop keeps its own copy of the positions and saves it
+        # over ours, but it reads the saved ones again when an icon appears. So take the icon
+        # away, write the position, then put the icon back. The pauses let Plasma catch up.
+        run rm -f "${linkFile}"
+        run sleep 2
 
         ${kde.runPlasmaScript ''
             var all = desktops();
@@ -65,7 +71,7 @@ in
                 // any old Trash entry and whatever else was saved in that slot.
                 var old = Array.isArray(data[res]) ? data[res] : [];
                 var entry = old.length >= 2 ? old.slice(0, 2) : ["1", "1"];
-                entry.push("file://${linkFile}", "0", "0");
+                entry.push("desktop:/trash.desktop", "0", "0");
                 for (var j = 2; j + 2 < old.length; j += 3) {
                     var isTrash = /\/trash\.desktop$/.test(old[j]);
                     var inFirstSlot = String(old[j + 1]) === "0" && String(old[j + 2]) === "0";
@@ -79,5 +85,8 @@ in
                 d.writeConfig("positions", JSON.stringify(data));
             }
         ''}
+
+        run sleep 1
+        run install -m 644 ${trashLink} "${linkFile}"
     '';
 }
