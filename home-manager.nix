@@ -31,6 +31,7 @@
                 ./home-manager/dim-inactive.nix
                 ./home-manager/dolphin.nix
                 ./home-manager/dolphin-places.nix
+                ./home-manager/gimp-no-dim.nix
                 ./home-manager/kate.nix
                 ./home-manager/kde-file-dialog.nix
                 ./home-manager/konsole.nix
