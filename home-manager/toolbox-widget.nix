@@ -1,4 +1,4 @@
-# A Plasma panel widget called Toolbox, with one icon. Click it and a popup shows eight launchers:
+# A Plasma panel widget called Toolbox, with one icon. Click it and a popup shows nine launchers:
 #
 #     [ Calc ]  [ Writer ]
 #     ------------------------
@@ -6,12 +6,12 @@
 #     ------------------------
 #     [ Kate ]  [ Sublime Merge ]
 #     ------------------------
-#     [ Onboard ]
+#     [ Onboard ]  [ KCalc ]
 #     ------------------------
 #     [ Meld ]
 #
 # The launchers are icon only (the name shows as a tooltip). A click starts the app and closes the popup.
-# The office and graphics apps and Meld are installed in modules/user-packages.nix, Kate in
+# The office and graphics apps, KCalc and Meld are installed in modules/user-packages.nix, Kate in
 # configuration.nix, Sublime Merge in modules/sublime.nix (the stock sublime-merge package) and
 # Onboard in modules/onboard.nix (onboard-x11 is the launcher that works under Wayland).
 #
@@ -36,7 +36,7 @@ let
         KPlugin = {
             Id = widgetId;
             Name = "Toolbox";
-            Description = "Launchers for Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard and Meld";
+            Description = "Launchers for Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, KCalc and Meld";
             Icon = "applications-utilities";
             Category = "Utilities";
             Authors = [ { Name = "paulboco"; } ];
@@ -76,7 +76,8 @@ let
             ]
             // onboard-x11 runs Onboard under XWayland, see modules/onboard.nix.
             readonly property var keyboardRow: [
-                { name: "Onboard", icon: "input-keyboard", command: "onboard-x11" }
+                { name: "Onboard", icon: "input-keyboard", command: "onboard-x11" },
+                { name: "KCalc",   icon: "accessories-calculator", command: "kcalc" }
             ]
             readonly property var meldRow: [
                 { name: "Meld", icon: "org.gnome.Meld", command: "meld" }
@@ -86,7 +87,7 @@ let
             // and opens the popup when it is clicked.
             Plasmoid.icon: "applications-utilities-symbolic"
             toolTipMainText: "Toolbox"
-            toolTipSubText: "Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, Meld"
+            toolTipSubText: "Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, KCalc, Meld"
 
             // Runs one command. The counter keeps repeated commands unique.
             P5Support.DataSource {
@@ -188,7 +189,7 @@ let
                     Layout.fillWidth: true
                 }
 
-                // Onboard row. The empty item keeps the button the same size as the others.
+                // Onboard and KCalc row
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.smallSpacing
@@ -196,12 +197,6 @@ let
                     Repeater {
                         model: root.keyboardRow
                         delegate: launcherButton
-                    }
-
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: root.buttonSize
-                        Layout.preferredHeight: root.buttonSize
                     }
                 }
 

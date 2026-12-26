@@ -48,6 +48,7 @@
         # The Qt build uses KDE's own file dialogs and look.
         # Use plain `libreoffice` for the GTK build.
         libreoffice-qt
+        kdePackages.kcalc
 
         # --- Backup ---
         # Kup adds a Backups page to System Settings and a tray applet.
