@@ -3,7 +3,8 @@
 Usage: paulboco-setup-wizard.py SETUP_COMMAND PAGES_DIR [--preview]
 
 SETUP_COMMAND is run in Konsole with the argument "login" (the "Log in to GitHub"
-button) or "clone" (the "Clone repos" button).
+button), "clone" (the "Clone repos" button) or "wallpapers" (the "Install
+wallpapers" button).
 PAGES_DIR holds the text of each page (*.html) and the shared style.css.
 The HTML and CSS are limited to Qt's rich text subset. One addition: a line
 holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked.
@@ -14,7 +15,7 @@ fulfilled, the Finished page with "Reboot to finish" can be reached, and the
 wizard no longer opens at login.
 
 --preview is for editing the pages (see scripts/wizard-preview.sh): every page is
-reachable, the two setup buttons do nothing, "Reboot to finish" does not
+reachable, the three setup buttons do nothing, "Reboot to finish" does not
 reboot, and saved files are reloaded.
 """
 
@@ -321,17 +322,6 @@ class CheckedPage(Page):
             self.completeChanged.emit()
 
 
-class WallpaperPage(CheckedPage):
-    """Fulfilled once a desktop shows each of the two pictures."""
-
-    def states(self):
-        images = shown_wallpapers()
-        return [
-            (name, any(image.endswith(path) for image in images))
-            for name, path in self.items
-        ]
-
-
 class SetupPage(CheckedPage):
     """A page with a button that runs one part of the setup in a terminal."""
 
@@ -371,6 +361,17 @@ class SetupPage(CheckedPage):
         # "finished" is not emitted when the program cannot start
         if error == QProcess.ProcessError.FailedToStart:
             self.setup_ended()
+
+
+class WallpaperPage(SetupPage):
+    """Fulfilled once a desktop shows each of the two pictures."""
+
+    def states(self):
+        images = shown_wallpapers()
+        return [
+            (name, any(image.endswith(path) for image in images))
+            for name, path in self.items
+        ]
 
 
 class ExtensionPage(Page):
@@ -423,8 +424,12 @@ class Wizard(QWizard):
 
         self.extension = ExtensionPage("5-extension.html")
 
-        self.wallpapers = WallpaperPage("6-wallpapers.html", WALLPAPERS)
-        self.wallpapers.add_status()
+        self.wallpapers = WallpaperPage(
+            "6-wallpapers.html",
+            WALLPAPERS,
+            "Install wallpapers",
+            [setup_command, "wallpapers"],
+        )
 
         self.finished = Page("7-finished.html")
         self.finished.finish_layout()
@@ -453,7 +458,7 @@ class Wizard(QWizard):
             self.watcher.timeout.connect(self.reload_if_saved)
             self.watcher.start(500)
 
-        self.resize(700, 580)
+        self.resize(700, 680)
 
     def file_times(self):
         return {path.name: path.stat().st_mtime_ns for path in PAGES.iterdir()}
@@ -486,7 +491,9 @@ class Wizard(QWizard):
             self.next()
 
     def running(self):
-        return self.github.running() or self.clones.running()
+        return any(
+            page.running() for page in (self.github, self.clones, self.wallpapers)
+        )
 
     def accept(self):
         # The last page's button. execute() waits for the request to be sent, so

@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, activities, ... }:
 
 # Shows a setup wizard at every Plasma login until all six of its steps are done.
 #
@@ -14,7 +14,8 @@
 #       b. clones browser-mojo (the Chrome extension) to ~/.extensions/browser-mojo
 #   4. Enter the two licenses (with the MarkdownPreview steps).
 #   5. Load browser-mojo in Chromium.
-#   6. Set the desktop wallpaper of each activity by hand (home-manager/wallpaper.nix).
+#   6. "Install wallpapers": runs the setup script again, which sets the desktop picture
+#      of each activity (copied there by home-manager/wallpaper.nix).
 # Each step is checked on the machine every time. Only a click on page 1's Next is saved
 # (~/.local/state/paulboco-setup-wizard/accounts-done). Next stays
 # disabled until the step is done: page 1 every box ticked (or gh logged in), page 2
@@ -54,6 +55,27 @@
 # Import from home-manager.nix: ./home-manager/paulboco-setup-wizard.nix
 
 let
+    # Runs inside plasmashell, after the setup script has put `dailyId`, `codeId` and
+    # `folder` in front of it. It sets the picture on each activity's desktops.
+    wallpaperScript = pkgs.writeText "install-wallpapers.js" ''
+        function show(activityId, file) {
+            var list = desktopsForActivity(activityId);
+            for (var i = 0; i < list.length; i++) {
+                var d = list[i];
+                d.wallpaperPlugin = "org.kde.image";
+                d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+                d.writeConfig("Image", folder + file);
+            }
+            return list.length;
+        }
+
+        var daily = show(dailyId, "daily-wallpaper.png");
+        var code = show(codeId, "coding-wallpaper.png");
+        if (daily > 0 && code > 0) {
+            print("WALLPAPERS_DONE");
+        }
+    '';
+
     # Runs in a terminal window (konsole) when a setup button is clicked
     setup = pkgs.writeShellApplication {
         name = "paulboco-setup";
@@ -64,6 +86,7 @@ let
             pkgs.procps
             pkgs.coreutils
             pkgs.wl-clipboard
+            pkgs.kdePackages.qttools
         ];
         text = ''
             # Clone a repo, or update it if it is already there (so a rerun is safe)
@@ -77,7 +100,7 @@ let
                 fi
             }
 
-            # The wizard passes "login" or "clone"
+            # The wizard passes "login", "clone" or "wallpapers"
             case "$1" in
             login)
                 # GitHub login. Skipped when gh is already logged in.
@@ -115,6 +138,30 @@ let
                 # The Chrome extension. It is only cloned here. Load it by hand in
                 # Chromium: chrome://extensions, Developer mode, Load unpacked, this folder.
                 clone_or_update paulboco/browser-mojo "$HOME/.extensions/browser-mojo"
+                ;;
+            wallpapers)
+                # wallpaper.nix copies the pictures here
+                folder="$HOME/.local/share/wallpapers/paulboco"
+                for file in daily-wallpaper.png coding-wallpaper.png; do
+                    if [ ! -f "$folder/$file" ]; then
+                        echo "Missing: $folder/$file. Press Enter to close this window."
+                        read -r _
+                        exit 1
+                    fi
+                done
+
+                if daily=$(${activities.id} Daily) \
+                    && code=$(${activities.id} --create Code) \
+                    && out=$(qdbus org.kde.plasmashell /PlasmaShell \
+                        org.kde.PlasmaShell.evaluateScript \
+                        "var dailyId = \"$daily\", codeId = \"$code\", folder = \"file://$folder/\"; $(cat ${wallpaperScript})") \
+                    && [[ "$out" == *WALLPAPERS_DONE* ]]; then
+                    echo "Both wallpapers are set."
+                else
+                    echo "Could not set the wallpapers. Press Enter to close this window."
+                    read -r _
+                    exit 1
+                fi
                 ;;
             *)
                 echo "Unknown step: $1" >&2

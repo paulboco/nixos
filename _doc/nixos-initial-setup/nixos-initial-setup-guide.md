@@ -117,11 +117,11 @@ A wizard titled **PaulboCo Setup** opens a few seconds after each login (after t
 
 5. **Load browser-mojo in Chromium by hand.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. **Next** turns on once the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but this page only checks Chromium.
 
-6. **Set the desktop wallpapers by hand.** Switch to each activity with the Activities button, right-click the desktop, choose Desktop and Wallpaper, set the type to Image and pick `daily-wallpaper` (Daily) or `coding-wallpaper` (Code). **Next** turns on once both pictures are set.
+6. **Set the desktop wallpapers.** Click **Install wallpapers**. A terminal opens and sets `daily-wallpaper` on Daily and `coding-wallpaper` on Code. Press Enter when it says Done. **Next** turns on once both pictures are set.
 
 After step 6 comes the **Finished** page. Click **Reboot to finish**, which restarts the computer.
 
-The **Status** panel at the bottom of pages 2 to 6 shows what is done. The buttons on pages 2 and 3 are greyed out once their items are found.
+The **Status** panel at the bottom of pages 2 to 6 shows what is done. The buttons on pages 2, 3 and 6 are greyed out once their items are found.
 
 **Close** is off while a setup terminal is open.
 
