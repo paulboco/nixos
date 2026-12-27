@@ -22,6 +22,7 @@
 
             imports = [
                 ./home-manager/activities.nix
+                ./home-manager/activity-sidebar-right.nix
                 ./home-manager/app-quadrants.nix
                 ./home-manager/audio-default-sink.nix
                 ./home-manager/breeze-decoration.nix
