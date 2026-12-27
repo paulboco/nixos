@@ -93,7 +93,7 @@ The setup wizard waits for the reboot. The rebuild runs inside your live session
 
 ### Setup wizard
 
-A wizard titled **PaulboCo Setup** opens a few seconds after each login (after the reboot) until both Sublime license files exist. Move through it with **Back** and **Next**:
+A wizard titled **PaulboCo Setup** opens a few seconds after each login (after the reboot) until all six steps are done. Each step is checked on the machine, and **Next** turns on once it is done. Move through it with **Back** and **Next**:
 
 1. **Log in to these accounts.** Firefox: Bitwarden, Gmail. Chromium: Bitwarden, GitHub, Claude, NordVPN. Do this first: the GitHub login on the next page happens in Chromium, and Bitwarden fills it in. Tick each account after logging in. **Next** turns on once all are ticked.
 2. **Log in to GitHub.** Click **Log in to GitHub**. A terminal opens and `gh` prints a one-time code, which is also copied to the clipboard. Press Enter, paste the code at `github.com/login/device` in Chromium, and click Authorize. Press Enter when the terminal says Done. **Next** turns on once you are logged in.
@@ -115,15 +115,17 @@ A wizard titled **PaulboCo Setup** opens a few seconds after each login (after t
     2. Enter your license.
     3. Close Sublime Merge.
 
-5. **Load browser-mojo in Chromium by hand.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. The page shows whether the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but the status line only checks Chromium.
+5. **Load browser-mojo in Chromium by hand.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. **Next** turns on once the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but this page only checks Chromium.
 
-6. **Set the desktop wallpapers by hand.** Switch to each activity with the Activities button, right-click the desktop, choose Desktop and Wallpaper, set the type to Image and pick `daily-wallpaper` (Daily) or `coding-wallpaper` (Code). Then click **Reboot to finish**, which restarts the computer.
+6. **Set the desktop wallpapers by hand.** Switch to each activity with the Activities button, right-click the desktop, choose Desktop and Wallpaper, set the type to Image and pick `daily-wallpaper` (Daily) or `coding-wallpaper` (Code). **Next** turns on once both pictures are set.
 
-The **Status** panel at the bottom of pages 2 to 5 shows what is done. The buttons on pages 2 and 3 are greyed out once their items are found.
+After step 6 comes the **Finished** page. Click **Reboot to finish**, which restarts the computer.
+
+The **Status** panel at the bottom of pages 2 to 6 shows what is done. The buttons on pages 2 and 3 are greyed out once their items are found.
 
 **Close** is off while a setup terminal is open.
 
-The wizard opens on page 1 until GitHub is logged in. After that it opens on page 3, or on page 4 once both clones exist. Click **Close** to dismiss it. It returns at the next login until both licenses exist, so do pages 5 and 6 before you log out. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one:
+The wizard opens on the first step that is not done. Click **Close** to dismiss it. It returns at the next login until all six steps are done. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one. Once every step is done the wizard does not open. To read its pages then, run `bash ~/nixos/scripts/wizard-preview.sh`.
 
 ```bash
 echo reset > ~/.local/state/paulboco-setup-wizard/boot-id

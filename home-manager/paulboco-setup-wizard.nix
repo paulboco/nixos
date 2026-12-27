@@ -1,7 +1,6 @@
 { pkgs, lib, ... }:
 
-# Shows a setup wizard at every Plasma login until Sublime Text and Sublime Merge each
-# have a license file. Once both exist, nothing is shown.
+# Shows a setup wizard at every Plasma login until all six of its steps are done.
 #
 # The text of each page is in paulboco-setup-wizard/*.html, styled by style.css there.
 # The wizard (paulboco-setup-wizard.py, PySide6 QWizard) covers the manual steps after the
@@ -14,13 +13,15 @@
 #          (from a temporary clone of nixos-sublime-text-config, deleted afterward)
 #       b. clones browser-mojo (the Chrome extension) to ~/.extensions/browser-mojo
 #   4. Enter the two licenses (with the MarkdownPreview steps).
-#   5. Load browser-mojo in Chromium. The page shows whether it is installed.
+#   5. Load browser-mojo in Chromium.
 #   6. Set the desktop wallpaper of each activity by hand (home-manager/wallpaper.nix).
-# Next stays disabled on page 1 until every box is ticked, on page 2 until gh is logged
-# in, on page 3 until both clones exist, and on page 4 until both licenses exist. The
-# wizard opens on page 1 until gh is logged in, then on page 3 until both clones exist,
-# then on page 4. "Close" dismisses it. It returns at the next login while a license is
-# missing. The last page's button, "Reboot to finish", restarts the computer.
+# Each step is checked on the machine every time. Only a click on page 1's Next is saved
+# (~/.local/state/paulboco-setup-wizard/accounts-done). Next stays
+# disabled until the step is done: page 1 every box ticked (or gh logged in), page 2
+# gh logged in, page 3 both clones, page 4 both licenses, page 5 the extension loaded,
+# page 6 both wallpapers set. The wizard opens on the first step not done. After all six
+# comes a Finished page, whose button "Reboot to finish" restarts the computer. "Close"
+# dismisses the wizard. It returns at the next login while a step is not done.
 #
 # The packages come from modules/sublime.nix. Sublime Merge's settings come from
 # home-manager/sublime-merge.nix. The licenses are entered by hand.
@@ -53,9 +54,6 @@
 # Import from home-manager.nix: ./home-manager/paulboco-setup-wizard.nix
 
 let
-    textLicense = "$HOME/.config/sublime-text/Local/License.sublime_license";
-    mergeLicense = "$HOME/.config/sublime-merge/Local/License.sublime_license";
-
     # Runs in a terminal window (konsole) when a setup button is clicked
     setup = pkgs.writeShellApplication {
         name = "paulboco-setup";
@@ -142,14 +140,6 @@ let
             python
         ];
         text = ''
-            # Both licenses exist: setup is done, stay quiet
-            licenses_done() {
-                [ -f "${textLicense}" ] && [ -f "${mergeLicense}" ]
-            }
-            if licenses_done; then
-                exit 0
-            fi
-
             # Let the desktop finish loading, so the dialog does not appear behind the
             # login screen
             sleep 7
@@ -185,7 +175,7 @@ let
                 exit 0
             fi
 
-            # The wizard runs until it is closed. It starts the setup script in Konsole.
+            # The wizard exits at once when every step is done. It starts the setup script in Konsole.
             exec python3 ${./paulboco-setup-wizard}/paulboco-setup-wizard.py ${lib.getExe setup} ${./paulboco-setup-wizard}
         '';
     };

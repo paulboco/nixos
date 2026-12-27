@@ -6,8 +6,12 @@ SETUP_COMMAND is run in Konsole with the argument "login" (the "Log in to GitHub
 button) or "clone" (the "Clone repos" button).
 PAGES_DIR holds the text of each page (*.html) and the shared style.css.
 The HTML and CSS are limited to Qt's rich text subset. One addition: a line
-holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked. On page
-1, Next stays disabled until every checkbox is ticked.
+holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked.
+
+Each step page has a `fulfilled` boolean, worked out from the machine each time
+(only a Next click on page 1 is saved). Next stays disabled until it is true. Once all six steps are
+fulfilled, the Finished page with "Reboot to finish" can be reached, and the
+wizard no longer opens at login.
 
 --preview is for editing the pages (see scripts/wizard-preview.sh): every page is
 reachable, the two setup buttons do nothing, "Reboot to finish" does not
@@ -64,9 +68,23 @@ LICENSES = [
     ("Sublime Merge license", CONFIG / "sublime-merge/Local/License.sublime_license"),
 ]
 
-# Chromium's record of each extension, keyed by ID. It is saved with a short delay.
-CHROMIUM_PREFS = CONFIG / "chromium/Default/Preferences"
+# Chromium's record of each extension, keyed by ID, in one of these two files. It
+# is saved with a short delay.
+CHROMIUM_PREFS = [
+    CONFIG / "chromium/Default/Preferences",
+    CONFIG / "chromium/Default/Secure Preferences",
+]
 EXTENSION = HOME / ".extensions/browser-mojo"
+
+# The pictures wallpaper.nix copies, and where Plasma records each desktop's choice
+WALLPAPERS = [
+    ("Daily wallpaper", "/.local/share/wallpapers/paulboco/daily-wallpaper.png"),
+    ("Code wallpaper", "/.local/share/wallpapers/paulboco/coding-wallpaper.png"),
+]
+APPLETSRC = CONFIG / "plasma-org.kde.plasma.desktop-appletsrc"
+
+# Written when Next is clicked on page 1, the one step that cannot be checked
+ACCOUNTS_DONE = HOME / ".local/state/paulboco-setup-wizard/accounts-done"
 
 
 def read_page(name):
@@ -117,12 +135,36 @@ def status_row(done, text):
     return f'<span style="color: {color}; font-weight: bold">{mark}&nbsp; {text}</span>'
 
 
-def status_html(items):
+def path_states(items):
+    return [(name, path.exists()) for name, path in items]
+
+
+def status_html(states):
     lines = []
-    for name, path in items:
-        done = path.exists()
+    for name, done in states:
         lines.append(status_row(done, f"{name}: {'found' if done else 'missing'}"))
     return '<p style="margin: 0">' + "<br>".join(lines) + "</p>"
+
+
+def shown_wallpapers():
+    """The pictures that desktops are showing now, from Plasma's settings."""
+    try:
+        lines = APPLETSRC.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    image_desktops = set()
+    images = {}
+    group = ""
+    for line in lines:
+        if line.startswith("["):
+            group = line
+        elif line == "wallpaperplugin=org.kde.image":
+            image_desktops.add(group)
+        elif line.startswith("Image=") and group.endswith(
+            "[Wallpaper][org.kde.image][General]"
+        ):
+            images[group.split("[Wallpaper]")[0]] = line.removeprefix("Image=")
+    return [image for desktop, image in images.items() if desktop in image_desktops]
 
 
 def status_panel():
@@ -137,15 +179,16 @@ def status_panel():
 
 def extension_state():
     """Return "installed", "disabled" or "not found" for browser-mojo."""
-    try:
-        prefs = json.loads(CHROMIUM_PREFS.read_text(encoding="utf-8"))
-        entries = prefs["extensions"]["settings"].values()
-    except (OSError, ValueError, KeyError):
-        # Chromium has not run yet, or has no extensions
-        return "not found"
-    for entry in entries:
-        if entry.get("path") == str(EXTENSION):
-            return "disabled" if entry.get("disable_reasons") else "installed"
+    for file in CHROMIUM_PREFS:
+        try:
+            prefs = json.loads(file.read_text(encoding="utf-8"))
+            entries = prefs["extensions"]["settings"].values()
+        except (OSError, ValueError, KeyError):
+            # Chromium has not run yet, or has no extensions
+            continue
+        for entry in entries:
+            if entry.get("path") == str(EXTENSION):
+                return "disabled" if entry.get("disable_reasons") else "installed"
     return "not found"
 
 
@@ -164,6 +207,16 @@ class Page(QWizardPage):
         self.layout.setSpacing(16)
         self.body, self.boxes = page_widget(read_page(name))
         self.layout.addWidget(self.body)
+
+    @property
+    def fulfilled(self):
+        return True
+
+    def isComplete(self):
+        return PREVIEW or self.fulfilled
+
+    def refresh(self):
+        """Look again at what the page depends on."""
 
     def finish_layout(self):
         self.layout.addStretch()
@@ -192,9 +245,10 @@ class Page(QWizardPage):
 
 
 class ChecklistPage(Page):
-    """A page that keeps Next disabled until every checkbox is ticked.
+    """A page of checkboxes to tick.
 
-    Nothing else is checked.
+    Nothing else is checked. It is fulfilled once Next was clicked here before, or
+    once GitHub is logged in, since that login needs the accounts.
     """
 
     def __init__(self, name):
@@ -206,6 +260,16 @@ class ChecklistPage(Page):
         for box in self.boxes:
             box.toggled.connect(self.completeChanged)
 
+    def validatePage(self):
+        # Runs when Next is clicked
+        if not PREVIEW:
+            try:
+                ACCOUNTS_DONE.parent.mkdir(parents=True, exist_ok=True)
+                ACCOUNTS_DONE.touch()
+            except OSError as error:
+                print(f"Could not save page 1: {error}", file=sys.stderr)
+        return True
+
     def reload(self):
         super().reload()
         self.watch_boxes()
@@ -215,12 +279,17 @@ class ChecklistPage(Page):
         for box in self.boxes:
             box.setChecked(True)
 
-    def isComplete(self):
-        return PREVIEW or all(box.isChecked() for box in self.boxes)
+    @property
+    def fulfilled(self):
+        return (
+            ACCOUNTS_DONE.exists()
+            or all_exist(GITHUB)
+            or all(box.isChecked() for box in self.boxes)
+        )
 
 
 class CheckedPage(Page):
-    """A page that keeps Next disabled until all its items exist."""
+    """A page fulfilled once all its items exist, listed in a status panel."""
 
     def __init__(self, name, items):
         super().__init__(name)
@@ -231,8 +300,12 @@ class CheckedPage(Page):
         self.add_status_section()
         self.refresh()
 
-    def isComplete(self):
-        return PREVIEW or all_exist(self.items)
+    def states(self):
+        return path_states(self.items)
+
+    @property
+    def fulfilled(self):
+        return all(done for _, done in self.states())
 
     def reload(self):
         super().reload()
@@ -241,11 +314,22 @@ class CheckedPage(Page):
         self.refresh()
 
     def refresh(self):
-        html = status_html(self.items)
+        html = status_html(self.states())
         if html != self.shown:
             self.shown = html
             self.status.setText(styled(html))
             self.completeChanged.emit()
+
+
+class WallpaperPage(CheckedPage):
+    """Fulfilled once a desktop shows each of the two pictures."""
+
+    def states(self):
+        images = shown_wallpapers()
+        return [
+            (name, any(image.endswith(path) for image in images))
+            for name, path in self.items
+        ]
 
 
 class SetupPage(CheckedPage):
@@ -270,7 +354,7 @@ class SetupPage(CheckedPage):
     def refresh(self):
         super().refresh()
         # Nothing left to do once every item exists
-        self.button.setEnabled(not self.running() and not all_exist(self.items))
+        self.button.setEnabled(not self.running() and not self.fulfilled)
 
     def run_setup(self):
         self.button.setEnabled(False)
@@ -290,13 +374,17 @@ class SetupPage(CheckedPage):
 
 
 class ExtensionPage(Page):
-    """A page that reports whether browser-mojo is loaded. Nothing is blocked."""
+    """A page fulfilled once browser-mojo is loaded in Chromium."""
 
     def __init__(self, name):
         super().__init__(name)
         self.shown = None
         self.add_status_section()
         self.refresh()
+
+    @property
+    def fulfilled(self):
+        return extension_state() == "installed"
 
     def reload(self):
         super().reload()
@@ -309,6 +397,7 @@ class ExtensionPage(Page):
         if html != self.shown:
             self.shown = html
             self.status.setText(styled(html))
+            self.completeChanged.emit()
 
 
 class Wizard(QWizard):
@@ -334,10 +423,13 @@ class Wizard(QWizard):
 
         self.extension = ExtensionPage("5-extension.html")
 
-        self.wallpapers = Page("6-wallpapers.html")
-        self.wallpapers.finish_layout()
+        self.wallpapers = WallpaperPage("6-wallpapers.html", WALLPAPERS)
+        self.wallpapers.add_status()
 
-        pages = (
+        self.finished = Page("7-finished.html")
+        self.finished.finish_layout()
+
+        self.steps = (
             self.accounts,
             self.github,
             self.clones,
@@ -345,15 +437,14 @@ class Wizard(QWizard):
             self.extension,
             self.wallpapers,
         )
-        for page in pages:
+
+        for page in (*self.steps, self.finished):
             self.addPage(page)
 
         # Notice files that appear or change while the wizard is open
         self.timer = QTimer(self)
-        self.timer.timeout.connect(self.github.refresh)
-        self.timer.timeout.connect(self.clones.refresh)
-        self.timer.timeout.connect(self.licenses.refresh)
-        self.timer.timeout.connect(self.extension.refresh)
+        for page in self.steps:
+            self.timer.timeout.connect(page.refresh)
         self.timer.start(1000)
 
         if PREVIEW:
@@ -379,19 +470,19 @@ class Wizard(QWizard):
             # An editor may be in the middle of replacing a file; try again
             pass
 
-    def open_first_unfinished(self):
-        """Go to the first unfinished step, so that Back still works.
+    def all_fulfilled(self):
+        return all(page.fulfilled for page in self.steps)
 
-        The account logins cannot be detected, so page 1 shows until GitHub is
-        logged in. After that it counts as done.
-        """
+    def open_first_unfulfilled(self):
+        """Go to the first unfulfilled step, so that Back still works."""
         self.restart()
-        if PREVIEW or not all_exist(GITHUB):
+        if PREVIEW:
             return
-        self.accounts.tick_all()
-        self.next()
-        self.next()
-        if all_exist(CLONES):
+        if ACCOUNTS_DONE.exists() or all_exist(GITHUB):
+            self.accounts.tick_all()
+        for page in self.steps:
+            if not page.fulfilled:
+                break
             self.next()
 
     def running(self):
@@ -421,7 +512,10 @@ class Wizard(QWizard):
 def main():
     app = QApplication(sys.argv)
     wizard = Wizard(sys.argv[1])
-    wizard.open_first_unfinished()
+    # Every step done: nothing to show at this login
+    if not PREVIEW and wizard.all_fulfilled():
+        return
+    wizard.open_first_unfulfilled()
     wizard.show()
     app.exec()
 
