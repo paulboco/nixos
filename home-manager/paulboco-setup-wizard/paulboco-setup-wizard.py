@@ -325,12 +325,16 @@ class Wizard(QWizard):
 
         self.extension = ExtensionPage("5-extension.html")
 
+        self.wallpapers = Page("6-wallpapers.html")
+        self.wallpapers.finish_layout()
+
         pages = (
             self.accounts,
             self.github,
             self.clones,
             self.licenses,
             self.extension,
+            self.wallpapers,
         )
         for page in pages:
             self.addPage(page)

@@ -115,13 +115,15 @@ A wizard titled **PaulboCo Setup** opens a few seconds after each login (after t
     2. Enter your license.
     3. Close Sublime Merge.
 
-5. **Load browser-mojo in Chromium by hand.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. The page shows whether the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but the status line only checks Chromium. Then click **Finish**.
+5. **Load browser-mojo in Chromium by hand.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. The page shows whether the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but the status line only checks Chromium.
+
+6. **Set the desktop wallpapers by hand.** Switch to each activity with the Activities button, right-click the desktop, choose Desktop and Wallpaper, set the type to Image and pick `daily-wallpaper` (Daily) or `coding-wallpaper` (Code). Then click **Finish**.
 
 The **Status** panel at the bottom of pages 2 to 5 shows what is done. The buttons on pages 2 and 3 are greyed out once their items are found.
 
 **Close** is off while a setup terminal is open.
 
-The wizard opens on page 1 until GitHub is logged in. After that it opens on page 3, or on page 4 once both clones exist. Click **Close** to dismiss it. It returns at the next login until both licenses exist, so do page 5 before you log out. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one:
+The wizard opens on page 1 until GitHub is logged in. After that it opens on page 3, or on page 4 once both clones exist. Click **Close** to dismiss it. It returns at the next login until both licenses exist, so do pages 5 and 6 before you log out. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one:
 
 ```bash
 echo reset > ~/.local/state/paulboco-setup-wizard/boot-id

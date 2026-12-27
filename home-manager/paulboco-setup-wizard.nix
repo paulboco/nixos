@@ -15,6 +15,7 @@
 #       b. clones browser-mojo (the Chrome extension) to ~/.extensions/browser-mojo
 #   4. Enter the two licenses (with the MarkdownPreview steps).
 #   5. Load browser-mojo in Chromium. The page shows whether it is installed.
+#   6. Set the desktop wallpaper of each activity by hand (home-manager/wallpaper.nix).
 # Next stays disabled on page 1 until every box is ticked, on page 2 until gh is logged
 # in, on page 3 until both clones exist, and on page 4 until both licenses exist. The
 # wizard opens on page 1 until gh is logged in, then on page 3 until both clones exist,
