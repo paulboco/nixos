@@ -20,7 +20,7 @@
 # in, on page 3 until both clones exist, and on page 4 until both licenses exist. The
 # wizard opens on page 1 until gh is logged in, then on page 3 until both clones exist,
 # then on page 4. "Close" dismisses it. It returns at the next login while a license is
-# missing.
+# missing. The last page's button, "Reboot to finish", restarts the computer.
 #
 # The packages come from modules/sublime.nix. Sublime Merge's settings come from
 # home-manager/sublime-merge.nix. The licenses are entered by hand.

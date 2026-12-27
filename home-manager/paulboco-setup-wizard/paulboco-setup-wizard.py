@@ -10,7 +10,8 @@ holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked. On pa
 1, Next stays disabled until every checkbox is ticked.
 
 --preview is for editing the pages (see scripts/wizard-preview.sh): every page is
-reachable, the two setup buttons do nothing, and saved files are reloaded.
+reachable, the two setup buttons do nothing, "Reboot to finish" does not
+reboot, and saved files are reloaded.
 """
 
 import html
@@ -24,6 +25,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QLabel,
+    QMessageBox,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -38,6 +40,12 @@ DONE_COLOR = "#3f6"
 TODO_COLOR = "#fb4"
 
 STATUS_HEADING = '<h4 style="margin: 0">Status</h4>'
+
+# Plasma's own restart: it ends the session first, so open apps can close cleanly
+REBOOT = [
+    "busctl", "--user", "call", "org.kde.Shutdown", "/Shutdown",
+    "org.kde.Shutdown", "logoutAndReboot",
+]
 
 HOME = Path.home()
 PAGES = Path(sys.argv[2])
@@ -309,6 +317,7 @@ class Wizard(QWizard):
         self.setWindowTitle("PaulboCo Setup" + (" (preview)" if PREVIEW else ""))
         self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
         self.setButtonText(QWizard.WizardButton.CancelButton, "Close")
+        self.setButtonText(QWizard.WizardButton.FinishButton, "Reboot to finish")
 
         self.accounts = ChecklistPage("1-accounts.html")
 
@@ -387,6 +396,15 @@ class Wizard(QWizard):
 
     def running(self):
         return self.github.running() or self.clones.running()
+
+    def accept(self):
+        # The last page's button. execute() waits for the request to be sent, so
+        # the service does not end (and take busctl with it) before then.
+        if not PREVIEW and QProcess.execute(REBOOT[0], REBOOT[1:]) != 0:
+            QMessageBox.critical(
+                self, self.windowTitle(), "Reboot failed. Reboot from the menu."
+            )
+        super().accept()
 
     def reject(self):
         # Close button and Escape
