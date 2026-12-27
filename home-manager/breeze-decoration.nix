@@ -5,12 +5,12 @@
     # so other Breeze settings keep working.
     #
     # The shadow doubles as the "glow" that marks the active window. ShadowColor is the glow color,
-    # given as R,G,B. It matches the green titlebar from color-scheme.nix.
+    # given as R,G,B. It matches the cyan titlebar from color-scheme.nix.
     home.activation.breezeDecoration = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         ${kde.writeConfig "breezerc" {
             Common = {
                 OutlineCloseButton = true;
-                ShadowColor = "50,70,0";
+                ShadowColor = "0,53,53";
                 ShadowSize = "ShadowSmall";
             };
         }}

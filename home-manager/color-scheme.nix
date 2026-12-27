@@ -4,7 +4,7 @@ let
     schemeFile = ".local/share/color-schemes/PBCDark.colors";
 in
 {
-    # Custom color scheme "PBC Dark": Breeze Dark with a green Header background, which the
+    # Custom color scheme "PBC Dark": Breeze Dark with a cyan Header background, which the
     # Breeze window decoration uses for the ACTIVE titlebar. Inactive windows keep the plain
     # dark Header, so the focused window stands out.
     #
@@ -62,7 +62,7 @@ in
 
         [Colors:Header]
         BackgroundAlternate=32,35,38
-        BackgroundNormal=45,65,0
+        BackgroundNormal=0,53,53
         DecorationFocus=61,174,233
         DecorationHover=61,174,233
         ForegroundActive=61,174,233
