@@ -131,7 +131,7 @@
     programs.chromium = {
         enable = true;
 
-        # Extensions are installed and pinned through ExtensionSettings below,
+        # Extensions are installed through ExtensionSettings below and pinned by hand,
         # so programs.chromium.extensions is left unset to avoid two policies for one extension.
         extraOpts = {
             # Password managers off
@@ -164,25 +164,21 @@
                     # Bitwarden
                     installation_mode = "force_installed";
                     update_url = "https://clients2.google.com/service/update2/crx";
-                    toolbar_pin = "force_pinned";
                 };
                 # uBlock Origin Lite. Chromium no longer runs the full uBlock Origin.
                 "ddkjiahejlhfcafbddmgiahcphecmpfh" = {
                     installation_mode = "force_installed";
                     update_url = "https://clients2.google.com/service/update2/crx";
-                    toolbar_pin = "force_pinned";
                 };
                 # NordVPN. It is a proxy for Chromium's traffic only. Log in by hand.
                 "fjoaledfpmneenckfbpdfhkmimnjocfa" = {
                     installation_mode = "force_installed";
                     update_url = "https://clients2.google.com/service/update2/crx";
-                    toolbar_pin = "force_pinned";
                 };
                 # Dark Reader. Set it up by hand: "Enabled by Default" off, then list sites.
                 "eimadpbcbfnmbkopoojfekhnkhdbieeh" = {
                     installation_mode = "force_installed";
                     update_url = "https://clients2.google.com/service/update2/crx";
-                    toolbar_pin = "force_pinned";
                 };
             };
         };
