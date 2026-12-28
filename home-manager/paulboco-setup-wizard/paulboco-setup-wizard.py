@@ -10,7 +10,7 @@ The HTML and CSS are limited to Qt's rich text subset. One addition: a line
 holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked.
 
 Each step page has a `fulfilled` boolean, worked out from the machine each time
-(only a Next click on page 1 is saved). Next stays disabled until it is true. Once all six steps are
+(only a Next click on pages 1 and 4 is saved). Next stays disabled until it is true. Once all seven steps are
 fulfilled, the Finished page with "Reboot to finish" can be reached, and the
 wizard no longer opens at login.
 
@@ -63,6 +63,7 @@ GITHUB = [("GitHub login", CONFIG / "gh/hosts.yml")]
 CLONES = [
     ("Sublime Text settings", CONFIG / "sublime-text/.git"),
     ("browser-mojo", HOME / ".extensions/browser-mojo/.git"),
+    ("nixos-settings", HOME / "nixos-settings/.git"),
 ]
 LICENSES = [
     ("Sublime Text license", CONFIG / "sublime-text/Local/License.sublime_license"),
@@ -84,8 +85,10 @@ WALLPAPERS = [
 ]
 APPLETSRC = CONFIG / "plasma-org.kde.plasma.desktop-appletsrc"
 
-# Written when Next is clicked on page 1, the one step that cannot be checked
-ACCOUNTS_DONE = HOME / ".local/state/paulboco-setup-wizard/accounts-done"
+# Written when Next is clicked on pages 1 and 4, the steps that cannot be checked
+STATE = HOME / ".local/state/paulboco-setup-wizard"
+ACCOUNTS_DONE = STATE / "accounts-done"
+DARK_READER_DONE = STATE / "dark-reader-done"
 
 
 def read_page(name):
@@ -248,12 +251,15 @@ class Page(QWizardPage):
 class ChecklistPage(Page):
     """A page of checkboxes to tick.
 
-    Nothing else is checked. It is fulfilled once Next was clicked here before, or
-    once GitHub is logged in, since that login needs the accounts.
+    Nothing else is checked. It is fulfilled once every box is ticked, once Next
+    was clicked here before (saved in the marker file), or once all the proof
+    items exist.
     """
 
-    def __init__(self, name):
+    def __init__(self, name, marker, proof=()):
         super().__init__(name)
+        self.marker = marker
+        self.proof = proof
         self.finish_layout()
         self.watch_boxes()
 
@@ -265,10 +271,10 @@ class ChecklistPage(Page):
         # Runs when Next is clicked
         if not PREVIEW:
             try:
-                ACCOUNTS_DONE.parent.mkdir(parents=True, exist_ok=True)
-                ACCOUNTS_DONE.touch()
+                self.marker.parent.mkdir(parents=True, exist_ok=True)
+                self.marker.touch()
             except OSError as error:
-                print(f"Could not save page 1: {error}", file=sys.stderr)
+                print(f"Could not save {self.name}: {error}", file=sys.stderr)
         return True
 
     def reload(self):
@@ -280,13 +286,13 @@ class ChecklistPage(Page):
         for box in self.boxes:
             box.setChecked(True)
 
+    def done_before(self):
+        # all() of an empty list is true, so an empty proof must not count
+        return self.marker.exists() or bool(self.proof) and all_exist(self.proof)
+
     @property
     def fulfilled(self):
-        return (
-            ACCOUNTS_DONE.exists()
-            or all_exist(GITHUB)
-            or all(box.isChecked() for box in self.boxes)
-        )
+        return self.done_before() or all(box.isChecked() for box in self.boxes)
 
 
 class CheckedPage(Page):
@@ -409,7 +415,8 @@ class Wizard(QWizard):
         self.setButtonText(QWizard.WizardButton.CancelButton, "Close")
         self.setButtonText(QWizard.WizardButton.FinishButton, "Reboot to finish")
 
-        self.accounts = ChecklistPage("1-accounts.html")
+        # A GitHub login shows the accounts were set up, since that login needs them
+        self.accounts = ChecklistPage("1-accounts.html", ACCOUNTS_DONE, GITHUB)
 
         self.github = SetupPage(
             "2-github.html", GITHUB, "Log in to GitHub", [setup_command, "login"]
@@ -419,25 +426,28 @@ class Wizard(QWizard):
             "3-clone.html", CLONES, "Clone repos", [setup_command, "clone"]
         )
 
-        self.licenses = CheckedPage("4-licenses.html", LICENSES)
+        self.dark_reader = ChecklistPage("4-dark-reader.html", DARK_READER_DONE)
+
+        self.licenses = CheckedPage("5-licenses.html", LICENSES)
         self.licenses.add_status()
 
-        self.extension = ExtensionPage("5-extension.html")
+        self.extension = ExtensionPage("6-extension.html")
 
         self.wallpapers = WallpaperPage(
-            "6-wallpapers.html",
+            "7-wallpapers.html",
             WALLPAPERS,
             "Install wallpapers",
             [setup_command, "wallpapers"],
         )
 
-        self.finished = Page("7-finished.html")
+        self.finished = Page("8-finished.html")
         self.finished.finish_layout()
 
         self.steps = (
             self.accounts,
             self.github,
             self.clones,
+            self.dark_reader,
             self.licenses,
             self.extension,
             self.wallpapers,
@@ -483,8 +493,9 @@ class Wizard(QWizard):
         self.restart()
         if PREVIEW:
             return
-        if ACCOUNTS_DONE.exists() or all_exist(GITHUB):
-            self.accounts.tick_all()
+        for page in (self.accounts, self.dark_reader):
+            if page.done_before():
+                page.tick_all()
         for page in self.steps:
             if not page.fulfilled:
                 break

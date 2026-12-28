@@ -1,6 +1,6 @@
 { pkgs, lib, activities, ... }:
 
-# Shows a setup wizard at every Plasma login until all six of its steps are done.
+# Shows a setup wizard at every Plasma login until all seven of its steps are done.
 #
 # The text of each page is in paulboco-setup-wizard/*.html, styled by style.css there.
 # The wizard (paulboco-setup-wizard.py, PySide6 QWizard) covers the manual steps after the
@@ -12,15 +12,20 @@
 #       a. restores the Sublime Text settings with install-sublime-text-config.sh
 #          (from a temporary clone of nixos-sublime-text-config, deleted afterward)
 #       b. clones browser-mojo (the Chrome extension) to ~/.extensions/browser-mojo
-#   4. Enter the two licenses (with the MarkdownPreview steps).
-#   5. Load browser-mojo in Chromium.
-#   6. "Install wallpapers": runs the setup script again, which sets the desktop picture
+#       c. clones nixos-settings (private) to ~/nixos-settings
+#   4. In each browser, import the Dark Reader settings from nixos-settings, activate
+#      the license and tick both (not checked). The license code is in no repo.
+#   5. Enter the two Sublime licenses (with the MarkdownPreview steps).
+#   6. Load browser-mojo in Chromium.
+#   7. "Install wallpapers": runs the setup script again, which sets the desktop picture
 #      of each activity (copied there by home-manager/wallpaper.nix).
-# Each step is checked on the machine every time. Only a click on page 1's Next is saved
-# (~/.local/state/paulboco-setup-wizard/accounts-done). Next stays
+# Each step is checked on the machine every time, except pages 1 and 4: a click on their
+# Next is saved (accounts-done and dark-reader-done in
+# ~/.local/state/paulboco-setup-wizard). Next stays
 # disabled until the step is done: page 1 every box ticked (or gh logged in), page 2
-# gh logged in, page 3 both clones, page 4 both licenses, page 5 the extension loaded,
-# page 6 both wallpapers set. The wizard opens on the first step not done. After all six
+# gh logged in, page 3 all three clones, page 4 every box ticked, page 5 both licenses,
+# page 6 the extension loaded, page 7 both wallpapers set. The wizard opens on the first
+# step not done. After all seven
 # comes a Finished page, whose button "Reboot to finish" restarts the computer. "Close"
 # dismisses the wizard. It returns at the next login while a step is not done.
 #
@@ -47,7 +52,7 @@
 # Show it again without logging out: systemctl --user restart paulboco-setup-wizard.service
 # ("start" does nothing while the dialog or wizard is open)
 #
-# The two GitHub clones are private, so the login comes first. gh stores the token in
+# The GitHub clones are private, so the login comes first. gh stores the token in
 # ~/.config/gh. git is pointed at "gh auth git-credential" by name (not by store path),
 # so it keeps working after nixpkgs updates. gh and git come from
 # modules/user-packages.nix.
@@ -138,6 +143,9 @@ let
                 # The Chrome extension. It is only cloned here. Load it by hand in
                 # Chromium: chrome://extensions, Developer mode, Load unpacked, this folder.
                 clone_or_update paulboco/browser-mojo "$HOME/.extensions/browser-mojo"
+
+                # Settings that are imported by hand, such as Dark Reader's (wizard step 4)
+                clone_or_update paulboco/nixos-settings "$HOME/nixos-settings"
                 ;;
             wallpapers)
                 # wallpaper.nix copies the pictures here

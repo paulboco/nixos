@@ -3,7 +3,7 @@
 let
     # One picture per activity, kept in ./wallpapers. They are only copied to
     # ~/.local/share/wallpapers/paulboco, where Plasma's wallpaper settings list them.
-    # Set them with "Install wallpapers" on step 6 of the PaulboCo Setup wizard. Loading them
+    # Set them with "Install wallpapers" on step 7 of the PaulboCo Setup wizard. Loading them
     # at the first login after a fresh install seemed to leave the panel and Trash
     # icon missing (2026-12-26).
     wallpaperDir = ".local/share/wallpapers/paulboco";
