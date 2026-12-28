@@ -118,6 +118,12 @@
                     installation_mode = "force_installed";
                     install_url = "https://addons.mozilla.org/firefox/downloads/latest/youtube-shorts-normal-player/latest.xpi";
                 };
+                "addon@darkreader.org" = {
+                    # Dark Reader, placed on the toolbar when first installed
+                    installation_mode = "force_installed";
+                    install_url = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi";
+                    default_area = "navbar";
+                };
             };
         };
     };
@@ -168,6 +174,12 @@
                 };
                 # NordVPN. It is a proxy for Chromium's traffic only. Log in by hand.
                 "fjoaledfpmneenckfbpdfhkmimnjocfa" = {
+                    installation_mode = "force_installed";
+                    update_url = "https://clients2.google.com/service/update2/crx";
+                    toolbar_pin = "force_pinned";
+                };
+                # Dark Reader. Set it up by hand: "Enabled by Default" off, then list sites.
+                "eimadpbcbfnmbkopoojfekhnkhdbieeh" = {
                     installation_mode = "force_installed";
                     update_url = "https://clients2.google.com/service/update2/crx";
                     toolbar_pin = "force_pinned";
