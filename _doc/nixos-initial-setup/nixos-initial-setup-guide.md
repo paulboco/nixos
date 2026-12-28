@@ -121,7 +121,9 @@ A wizard titled **PaulboCo Setup** opens a few seconds after each login (after t
     2. Enter your license.
     3. Close Sublime Merge.
 
-6. **Load browser-mojo in Chromium by hand.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. **Next** turns on once the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but this page only checks Chromium.
+6. **Set up Chromium.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. **Next** turns on once the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but this page only checks Chromium.
+
+    Then open the puzzle-piece menu, pin your preferred extensions and reorder them as desired. The wizard does not check the pins.
 
 7. **Set the desktop wallpapers.** Click **Install wallpapers**. A terminal opens and sets `daily-wallpaper` on Daily and `coding-wallpaper` on Code. Press Enter when it says Done. **Next** turns on once both pictures are set.
 

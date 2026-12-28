@@ -16,7 +16,7 @@
 #   4. In each browser, import the Dark Reader settings from nixos-settings, activate
 #      the license and tick both (not checked). The license code is in no repo.
 #   5. Enter the two Sublime licenses (with the MarkdownPreview steps).
-#   6. Load browser-mojo in Chromium.
+#   6. Load browser-mojo in Chromium, then pin the extensions by hand (not checked).
 #   7. "Install wallpapers": runs the setup script again, which sets the desktop picture
 #      of each activity (copied there by home-manager/wallpaper.nix).
 # Each step is checked on the machine every time, except pages 1 and 4: a click on their
