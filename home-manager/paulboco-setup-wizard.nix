@@ -5,9 +5,9 @@
 # The text of each page is in paulboco-setup-wizard/*.html, styled by style.css there.
 # The wizard (paulboco-setup-wizard.py, PySide6 QWizard) covers the manual steps after the
 # first rebuild and reboot:
-#   1. Set up Firefox: log in to its accounts, customize the toolbar and tick each box
+#   1. Set up Firefox: customize the toolbar, log in to its accounts and tick each box
 #      (not checked).
-#   2. Set up Chromium: log in to its accounts and tick each one (not checked).
+#   2. Set up Chromium: the same, for Chromium (not checked).
 #   3. "Log in to GitHub": opens a terminal and runs the setup script below, which logs
 #      in to GitHub (gh device login: a one-time code, entered in a browser).
 #   4. "Clone repos": runs the setup script again, which

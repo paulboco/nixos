@@ -95,8 +95,8 @@ The setup wizard waits for the reboot. The rebuild runs inside your live session
 
 A wizard titled **PaulboCo Setup** opens a few seconds after each login (after the reboot) until all eight steps are done. Each step is checked on the machine, and **Next** turns on once it is done. Move through it with **Back** and **Next**:
 
-1. **Firefox setup.** Log in to Bitwarden and Gmail. Then customize the toolbar (Home button, extension pins, order and so on). Tick each box when done. **Next** turns on once all are ticked.
-2. **Chromium setup.** Log in to Bitwarden, GitHub, Claude and NordVPN. Do this before the next page: the GitHub login there happens in Chromium, and Bitwarden fills it in. Tick each account after logging in. **Next** turns on once all are ticked.
+1. **Firefox setup.** Customize the toolbar: pin and reorder extensions, add the Home and Developer buttons, and remove the Show sidebar button. Then log in to Bitwarden and Gmail. Tick each box when done. **Next** turns on once all are ticked.
+2. **Chromium setup.** Customize the toolbar: pin and reorder extensions, and add the Developer tools button. Then log in to Bitwarden, GitHub, Claude and NordVPN. Do this before the next page: the GitHub login there happens in Chromium, and Bitwarden fills it in. Tick each box when done. **Next** turns on once all are ticked.
 3. **Log in to GitHub.** Click **Log in to GitHub**. A terminal opens and `gh` prints a one-time code, which is also copied to the clipboard. Press Enter, paste the code at `github.com/login/device` in Chromium, and click Authorize. Press Enter when the terminal says Done. **Next** turns on once you are logged in.
 4. **Clone repos.** Close Sublime Text if it is open, then click **Clone repos**. A terminal opens and:
     - Restores the Sublime Text settings from the private repo `nixos-sublime-text-config`. If `~/.config/sublime-text` is already a clone it is updated in place. Otherwise it is moved aside to a timestamped `.bak-` folder first, so nothing is deleted.
