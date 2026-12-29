@@ -10,7 +10,7 @@ The HTML and CSS are limited to Qt's rich text subset. One addition: a line
 holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked.
 
 Each step page has a `fulfilled` boolean, worked out from the machine each time
-(only a Next click on pages 1 and 4 is saved). Next stays disabled until it is true. Once all seven steps are
+(only a Next click on pages 1, 2 and 5 is saved). Next stays disabled until it is true. Once all eight steps are
 fulfilled, the Finished page with "Reboot to finish" can be reached, and the
 wizard no longer opens at login.
 
@@ -85,9 +85,10 @@ WALLPAPERS = [
 ]
 APPLETSRC = CONFIG / "plasma-org.kde.plasma.desktop-appletsrc"
 
-# Written when Next is clicked on pages 1 and 4, the steps that cannot be checked
+# Written when Next is clicked on pages 1, 2 and 5, the steps that cannot be checked
 STATE = HOME / ".local/state/paulboco-setup-wizard"
-ACCOUNTS_DONE = STATE / "accounts-done"
+FIREFOX_DONE = STATE / "firefox-done"
+CHROMIUM_DONE = STATE / "chromium-done"
 DARK_READER_DONE = STATE / "dark-reader-done"
 
 
@@ -416,35 +417,37 @@ class Wizard(QWizard):
         self.setButtonText(QWizard.WizardButton.FinishButton, "Reboot to finish")
 
         # A GitHub login shows the accounts were set up, since that login needs them
-        self.accounts = ChecklistPage("1-accounts.html", ACCOUNTS_DONE, GITHUB)
+        self.firefox = ChecklistPage("1-firefox.html", FIREFOX_DONE, GITHUB)
+        self.chromium = ChecklistPage("2-chromium.html", CHROMIUM_DONE, GITHUB)
 
         self.github = SetupPage(
-            "2-github.html", GITHUB, "Log in to GitHub", [setup_command, "login"]
+            "3-github.html", GITHUB, "Log in to GitHub", [setup_command, "login"]
         )
 
         self.clones = SetupPage(
-            "3-clone.html", CLONES, "Clone repos", [setup_command, "clone"]
+            "4-clone.html", CLONES, "Clone repos", [setup_command, "clone"]
         )
 
-        self.dark_reader = ChecklistPage("4-dark-reader.html", DARK_READER_DONE)
+        self.dark_reader = ChecklistPage("5-dark-reader.html", DARK_READER_DONE)
 
-        self.licenses = CheckedPage("5-licenses.html", LICENSES)
+        self.licenses = CheckedPage("6-licenses.html", LICENSES)
         self.licenses.add_status()
 
-        self.extension = ExtensionPage("6-extension.html")
+        self.extension = ExtensionPage("7-browser-mojo.html")
 
         self.wallpapers = WallpaperPage(
-            "7-wallpapers.html",
+            "8-wallpapers.html",
             WALLPAPERS,
             "Install wallpapers",
             [setup_command, "wallpapers"],
         )
 
-        self.finished = Page("8-finished.html")
+        self.finished = Page("9-finished.html")
         self.finished.finish_layout()
 
         self.steps = (
-            self.accounts,
+            self.firefox,
+            self.chromium,
             self.github,
             self.clones,
             self.dark_reader,
@@ -493,7 +496,7 @@ class Wizard(QWizard):
         self.restart()
         if PREVIEW:
             return
-        for page in (self.accounts, self.dark_reader):
+        for page in (self.firefox, self.chromium, self.dark_reader):
             if page.done_before():
                 page.tick_all()
         for page in self.steps:

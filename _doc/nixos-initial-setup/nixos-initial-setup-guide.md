@@ -93,22 +93,23 @@ The setup wizard waits for the reboot. The rebuild runs inside your live session
 
 ### Setup wizard
 
-A wizard titled **PaulboCo Setup** opens a few seconds after each login (after the reboot) until all seven steps are done. Each step is checked on the machine, and **Next** turns on once it is done. Move through it with **Back** and **Next**:
+A wizard titled **PaulboCo Setup** opens a few seconds after each login (after the reboot) until all eight steps are done. Each step is checked on the machine, and **Next** turns on once it is done. Move through it with **Back** and **Next**:
 
-1. **Log in to these accounts.** Firefox: Bitwarden, Gmail. Chromium: Bitwarden, GitHub, Claude, NordVPN. Do this first: the GitHub login on the next page happens in Chromium, and Bitwarden fills it in. Tick each account after logging in. **Next** turns on once all are ticked.
-2. **Log in to GitHub.** Click **Log in to GitHub**. A terminal opens and `gh` prints a one-time code, which is also copied to the clipboard. Press Enter, paste the code at `github.com/login/device` in Chromium, and click Authorize. Press Enter when the terminal says Done. **Next** turns on once you are logged in.
-3. **Clone repos.** Close Sublime Text if it is open, then click **Clone repos**. A terminal opens and:
+1. **Firefox setup.** Log in to Bitwarden and Gmail. Then customize the toolbar (Home button, extension pins, order and so on). Tick each box when done. **Next** turns on once all are ticked.
+2. **Chromium setup.** Log in to Bitwarden, GitHub, Claude and NordVPN. Do this before the next page: the GitHub login there happens in Chromium, and Bitwarden fills it in. Tick each account after logging in. **Next** turns on once all are ticked.
+3. **Log in to GitHub.** Click **Log in to GitHub**. A terminal opens and `gh` prints a one-time code, which is also copied to the clipboard. Press Enter, paste the code at `github.com/login/device` in Chromium, and click Authorize. Press Enter when the terminal says Done. **Next** turns on once you are logged in.
+4. **Clone repos.** Close Sublime Text if it is open, then click **Clone repos**. A terminal opens and:
     - Restores the Sublime Text settings from the private repo `nixos-sublime-text-config`. If `~/.config/sublime-text` is already a clone it is updated in place. Otherwise it is moved aside to a timestamped `.bak-` folder first, so nothing is deleted.
     - Clones the private repo `browser-mojo` (the Chrome extension) to `~/.extensions/browser-mojo`.
     - Clones the private repo `nixos-settings` to `~/nixos-settings`.
 
     Press Enter when it says Done. **Next** turns on once all three clones exist.
-4. **Set up Dark Reader.** In Firefox and again in Chromium, open Dark Reader, then **More** > **All settings**:
+5. **Set up Dark Reader.** In Firefox and again in Chromium, open Dark Reader, then **More** > **All settings**:
     1. **Advanced** > **Import Settings**, and pick `~/nixos-settings/dark-reader/Dark-Reader-Settings.json`.
     2. **Activation**: enter your email and license code, then click **Activate**. The code is in neither repo.
 
     Tick the boxes as you go. **Next** turns on once all four are ticked. To keep later changes to the site list, export over that file, then commit and push in `~/nixos-settings`.
-5. **Set up Sublime Suite.** Enter the two licenses by hand. **Next** turns on once both license files exist.
+6. **Set up Sublime Suite.** Enter the two licenses by hand. **Next** turns on once both license files exist.
 
     Sublime Text:
     1. Open Sublime Text (Online).
@@ -121,19 +122,19 @@ A wizard titled **PaulboCo Setup** opens a few seconds after each login (after t
     2. Enter your license.
     3. Close Sublime Merge.
 
-6. **Set up Chromium.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. **Next** turns on once the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but this page only checks Chromium.
+7. **Set up Browser Mojo.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. **Next** turns on once the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but this page only checks Chromium.
 
     Then open the puzzle-piece menu, pin your preferred extensions and reorder them as desired. The wizard does not check the pins.
 
-7. **Set the desktop wallpapers.** Click **Install wallpapers**. A terminal opens and sets `daily-wallpaper` on Daily and `coding-wallpaper` on Code. Press Enter when it says Done. **Next** turns on once both pictures are set.
+8. **Set the desktop wallpapers.** Click **Install wallpapers**. A terminal opens and sets `daily-wallpaper` on Daily and `coding-wallpaper` on Code. Press Enter when it says Done. **Next** turns on once both pictures are set.
 
-After step 7 comes the **Finished** page. Click **Reboot to finish**, which restarts the computer.
+After step 8 comes the **Finished** page. Click **Reboot to finish**, which restarts the computer.
 
-The **Status** panel at the bottom of pages 2, 3, 5, 6 and 7 shows what is done. The buttons on pages 2, 3 and 7 are greyed out once their items are found.
+The **Status** panel at the bottom of pages 3, 4, 6, 7 and 8 shows what is done. The buttons on pages 3, 4 and 8 are greyed out once their items are found.
 
 **Close** is off while a setup terminal is open.
 
-The wizard opens on the first step that is not done. Click **Close** to dismiss it. It returns at the next login until all seven steps are done. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one. Once every step is done the wizard does not open. To read its pages then, run `bash ~/nixos/scripts/wizard-preview.sh`.
+The wizard opens on the first step that is not done. Click **Close** to dismiss it. It returns at the next login until all eight steps are done. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one. Once every step is done the wizard does not open. To read its pages then, run `bash ~/nixos/scripts/wizard-preview.sh`.
 
 ```bash
 echo reset > ~/.local/state/paulboco-setup-wizard/boot-id

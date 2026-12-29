@@ -1,33 +1,34 @@
 { pkgs, lib, activities, ... }:
 
-# Shows a setup wizard at every Plasma login until all seven of its steps are done.
+# Shows a setup wizard at every Plasma login until all eight of its steps are done.
 #
 # The text of each page is in paulboco-setup-wizard/*.html, styled by style.css there.
 # The wizard (paulboco-setup-wizard.py, PySide6 QWizard) covers the manual steps after the
 # first rebuild and reboot:
-#   1. Log in to the browsers' accounts and tick each one (not checked).
-#   2. "Log in to GitHub": opens a terminal and runs the setup script below, which logs
+#   1. Set up Firefox: log in to its accounts, customize the toolbar and tick each box
+#      (not checked).
+#   2. Set up Chromium: log in to its accounts and tick each one (not checked).
+#   3. "Log in to GitHub": opens a terminal and runs the setup script below, which logs
 #      in to GitHub (gh device login: a one-time code, entered in a browser).
-#   3. "Clone repos": runs the setup script again, which
+#   4. "Clone repos": runs the setup script again, which
 #       a. restores the Sublime Text settings with install-sublime-text-config.sh
 #          (from a temporary clone of nixos-sublime-text-config, deleted afterward)
 #       b. clones browser-mojo (the Chrome extension) to ~/.extensions/browser-mojo
 #       c. clones nixos-settings (private) to ~/nixos-settings
-#   4. In each browser, import the Dark Reader settings from nixos-settings, activate
+#   5. In each browser, import the Dark Reader settings from nixos-settings, activate
 #      the license and tick both (not checked). The license code is in no repo.
-#   5. Enter the two Sublime licenses (with the MarkdownPreview steps).
-#   6. Load browser-mojo in Chromium, then pin the extensions by hand (not checked).
-#   7. "Install wallpapers": runs the setup script again, which sets the desktop picture
+#   6. Enter the two Sublime licenses (with the MarkdownPreview steps).
+#   7. Load browser-mojo in Chromium, then pin the extensions by hand (not checked).
+#   8. "Install wallpapers": runs the setup script again, which sets the desktop picture
 #      of each activity (copied there by home-manager/wallpaper.nix).
-# Each step is checked on the machine every time, except pages 1 and 4: a click on their
-# Next is saved (accounts-done and dark-reader-done in
-# ~/.local/state/paulboco-setup-wizard). Next stays
-# disabled until the step is done: page 1 every box ticked (or gh logged in), page 2
-# gh logged in, page 3 all three clones, page 4 every box ticked, page 5 both licenses,
-# page 6 the extension loaded, page 7 both wallpapers set. The wizard opens on the first
-# step not done. After all seven
-# comes a Finished page, whose button "Reboot to finish" restarts the computer. "Close"
-# dismisses the wizard. It returns at the next login while a step is not done.
+# Each step is checked on the machine every time, except pages 1, 2 and 5: a click on
+# their Next is saved (firefox-done, chromium-done and dark-reader-done in
+# ~/.local/state/paulboco-setup-wizard). Next stays disabled until the step is done:
+# pages 1 and 2 every box ticked (or gh logged in), page 3 gh logged in, page 4 all
+# three clones, page 5 every box ticked, page 6 both licenses, page 7 the extension
+# loaded, page 8 both wallpapers set. The wizard opens on the first step not done. After
+# all eight comes a Finished page, whose button "Reboot to finish" restarts the computer.
+# "Close" dismisses the wizard. It returns at the next login while a step is not done.
 #
 # The packages come from modules/sublime.nix. Sublime Merge's settings come from
 # home-manager/sublime-merge.nix. The licenses are entered by hand.
@@ -144,7 +145,7 @@ let
                 # Chromium: chrome://extensions, Developer mode, Load unpacked, this folder.
                 clone_or_update paulboco/browser-mojo "$HOME/.extensions/browser-mojo"
 
-                # Settings that are imported by hand, such as Dark Reader's (wizard step 4)
+                # Settings that are imported by hand, such as Dark Reader's (wizard step 5)
                 clone_or_update paulboco/nixos-settings "$HOME/nixos-settings"
                 ;;
             wallpapers)
