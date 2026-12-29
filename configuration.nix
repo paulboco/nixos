@@ -25,6 +25,7 @@
             ./modules/shared-drive.nix
             ./modules/wifi-off.nix
             ./modules/printer.nix
+            ./modules/scanner.nix
 
             # --- home-manager ---
             ./home-manager.nix
