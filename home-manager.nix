@@ -41,6 +41,7 @@
                 ./home-manager/meld.nix
                 ./home-manager/mimeapps.nix
                 ./home-manager/mouse.nix
+                ./home-manager/night-light.nix
                 ./home-manager/onboard-launcher.nix
                 ./home-manager/onboard-rule.nix
                 ./home-manager/onboard-settings.nix

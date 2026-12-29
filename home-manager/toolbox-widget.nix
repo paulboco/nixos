@@ -1,4 +1,4 @@
-# A Plasma panel widget called Toolbox, with one icon. Click it and a popup shows nine launchers:
+# A Plasma panel widget called Toolbox, with one icon. Click it and a popup shows ten launchers:
 #
 #     [ Calc ]  [ Writer ]
 #     ------------------------
@@ -9,11 +9,14 @@
 #     [ Onboard ]  [ KCalc ]
 #     ------------------------
 #     [ Kdenlive ]
+#     ------------------------
+#     [ Night Light ]
 #
 # The launchers are icon only (the name shows as a tooltip). A click starts the app and closes the popup.
 # The office and graphics apps, KCalc and Kdenlive are installed in modules/user-packages.nix, Kate in
 # configuration.nix, Sublime Merge in modules/sublime.nix (the stock sublime-merge package) and
 # Onboard in modules/onboard.nix (onboard-x11 is the launcher that works under Wayland).
+# The night-light command comes from night-light.nix.
 #
 # The widget (a "plasmoid") is COPIED into ~/.local/share/plasma/plasmoids/ on every
 # activation instead of being linked with home.file. Plasma refuses a widget whose files
@@ -36,7 +39,7 @@ let
         KPlugin = {
             Id = widgetId;
             Name = "Toolbox";
-            Description = "Launchers for Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, KCalc and Kdenlive";
+            Description = "Launchers for Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, KCalc, Kdenlive and Night Light";
             Icon = "applications-utilities";
             Category = "Utilities";
             Authors = [ { Name = "paulboco"; } ];
@@ -82,12 +85,16 @@ let
             readonly property var videoRow: [
                 { name: "Kdenlive", icon: "kdenlive", command: "kdenlive" }
             ]
+            // Toggles, see night-light.nix.
+            readonly property var nightRow: [
+                { name: "Night Light", icon: "redshift-status-on", command: "night-light" }
+            ]
 
             // The widget has a full representation only, so in the panel Plasma shows this icon
             // and opens the popup when it is clicked.
             Plasmoid.icon: "applications-utilities-symbolic"
             toolTipMainText: "Toolbox"
-            toolTipSubText: "Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, KCalc, Kdenlive"
+            toolTipSubText: "Calc, Writer, GIMP, Inkscape, Kate, Sublime Merge, Onboard, KCalc, Kdenlive, Night Light"
 
             // Runs one command. The counter keeps repeated commands unique.
             P5Support.DataSource {
@@ -212,6 +219,28 @@ let
 
                     Repeater {
                         model: root.videoRow
+                        delegate: launcherButton
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: root.buttonSize
+                        Layout.preferredHeight: root.buttonSize
+                    }
+                }
+
+                // Horizontal line
+                Kirigami.Separator {
+                    Layout.fillWidth: true
+                }
+
+                // Night Light row. The empty item keeps the button the same size as the others.
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.smallSpacing
+
+                    Repeater {
+                        model: root.nightRow
                         delegate: launcherButton
                     }
 
