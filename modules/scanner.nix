@@ -1,14 +1,22 @@
 # Scanning with the Lexmark MB2200 Series over USB, using Lexmark's own SANE driver (unfree).
-{ pkgs, ... }:
+#
+# The driver is read from a copy in the private nixos-settings repo, as in printer.nix.
+{ config, lib, pkgs, ... }:
 
 let
+    file = "lexmark_network-scan-linux-glibc2_07262023_x86_64.deb";
+    path = "${config.users.users.paulboco.home}/nixos-settings/lexmark/${file}";
+    present = builtins.pathExists path;
+
     lexmarkScan = pkgs.stdenv.mkDerivation {
         pname = "lexmark-network-scan";
         version = "3.16.0";
 
-        src = pkgs.fetchurl {
-            url = "https://downloads.lexmark.com/downloads/drivers/lexmark_network-scan-linux-glibc2_07262023_x86_64.deb";
-            hash = "sha256-0vwQoJRUhmffbgjb7mwunMxnbaEY19jeL9EyyQra8pw=";
+        src = builtins.path {
+            inherit path;
+            name = file;
+            recursive = false;
+            sha256 = "sha256-0vwQoJRUhmffbgjb7mwunMxnbaEY19jeL9EyyQra8pw=";
         };
 
         nativeBuildInputs = [ pkgs.autoPatchelfHook pkgs.dpkg ];
@@ -48,20 +56,28 @@ let
         };
     };
 in
-{
-    hardware.sane = {
-        enable = true;
-        extraBackends = [ lexmarkScan ];
-    };
+lib.mkMerge [
+    {
+        warnings = lib.optional (!present) "Scanner left out: ${path} is missing.";
+    }
+    (lib.mkIf present {
+        # Tells the setup wizard that the scanner is installed.
+        environment.etc."paulboco/lexmark-scanner".text = "";
 
-    # The driver has these paths built in.
-    systemd.tmpfiles.rules = [
-        "L+ /usr/lexscan - - - - ${lexmarkScan}/share/lexscan"
-        "L+ /usr/lib64/libusb-1.0.so.0 - - - - ${pkgs.libusb1}/lib/libusb-1.0.so.0"
-        "L+ /usr/lib64/libusb-0.1.so.4 - - - - ${pkgs.libusb-compat-0_1}/lib/libusb-0.1.so.4"
-    ];
-    environment.etc."sane.d/lexmark_nscan.conf".source = "${lexmarkScan}/etc/sane.d/lexmark_nscan.conf";
+        hardware.sane = {
+            enable = true;
+            extraBackends = [ lexmarkScan ];
+        };
 
-    # Scanning app. Skanpage crashed on this scanner when Flatbed was selected.
-    environment.systemPackages = [ pkgs.simple-scan ];
-}
+        # The driver has these paths built in.
+        systemd.tmpfiles.rules = [
+            "L+ /usr/lexscan - - - - ${lexmarkScan}/share/lexscan"
+            "L+ /usr/lib64/libusb-1.0.so.0 - - - - ${pkgs.libusb1}/lib/libusb-1.0.so.0"
+            "L+ /usr/lib64/libusb-0.1.so.4 - - - - ${pkgs.libusb-compat-0_1}/lib/libusb-0.1.so.4"
+        ];
+        environment.etc."sane.d/lexmark_nscan.conf".source = "${lexmarkScan}/etc/sane.d/lexmark_nscan.conf";
+
+        # Scanning app. Skanpage crashed on this scanner when Flatbed was selected.
+        environment.systemPackages = [ pkgs.simple-scan ];
+    })
+]

@@ -3,19 +3,19 @@
 Usage: paulboco-setup-wizard.py SETUP_COMMAND PAGES_DIR [--preview]
 
 SETUP_COMMAND is run in Konsole with the argument "login" (the "Log in to GitHub"
-button), "clone" (the "Clone repos" button) or "wallpapers" (the "Install
-wallpapers" button).
+button), "clone" (the "Clone repos" button), "wallpapers" (the "Install
+wallpapers" button) or "printer" (the "Install printer and scanner" button).
 PAGES_DIR holds the text of each page (*.html) and the shared style.css.
 The HTML and CSS are limited to Qt's rich text subset. One addition: a line
 holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked.
 
 Each step page has a `fulfilled` boolean, worked out from the machine each time
-(only a Next click on pages 1, 2 and 5 is saved). Next stays disabled until it is true. Once all eight steps are
+(only a Next click on pages 1, 2 and 5, and Skip on page 9, are saved). Next stays disabled until it is true. Once all nine steps are
 fulfilled, the Finished page with "Reboot to finish" can be reached, and the
 wizard no longer opens at login.
 
 --preview is for editing the pages (see scripts/wizard-preview.sh): every page is
-reachable, the three setup buttons do nothing, "Reboot to finish" does not
+reachable, the setup buttons do nothing, "Reboot to finish" does not
 reboot, and saved files are reloaded.
 """
 
@@ -85,11 +85,18 @@ WALLPAPERS = [
 ]
 APPLETSRC = CONFIG / "plasma-org.kde.plasma.desktop-appletsrc"
 
+# Written by modules/printer.nix and modules/scanner.nix once their driver is installed
+DRIVERS = [
+    ("Printer driver", Path("/etc/paulboco/lexmark-printer")),
+    ("Scanner driver", Path("/etc/paulboco/lexmark-scanner")),
+]
+
 # Written when Next is clicked on pages 1, 2 and 5, the steps that cannot be checked
 STATE = HOME / ".local/state/paulboco-setup-wizard"
 FIREFOX_DONE = STATE / "firefox-done"
 CHROMIUM_DONE = STATE / "chromium-done"
 DARK_READER_DONE = STATE / "dark-reader-done"
+PRINTER_SKIPPED = STATE / "printer-skipped"
 
 
 def read_page(name):
@@ -381,6 +388,49 @@ class WallpaperPage(SetupPage):
         ]
 
 
+class PrinterPage(SetupPage):
+    """Fulfilled once both drivers are installed, or the step was skipped."""
+
+    def __init__(self, name, items, label, command):
+        self.skip_button = None
+        super().__init__(name, items, label, command)
+        self.skip_button = QPushButton("Skip on this install")
+        if not PREVIEW:
+            self.skip_button.clicked.connect(self.skip)
+        # Under the install button
+        self.layout.insertWidget(
+            self.layout.indexOf(self.button) + 1,
+            self.skip_button,
+            alignment=Qt.AlignmentFlag.AlignLeft,
+        )
+        self.refresh()
+
+    def installed(self):
+        return all_exist(self.items)
+
+    @property
+    def fulfilled(self):
+        return self.installed() or PRINTER_SKIPPED.exists()
+
+    def refresh(self):
+        super().refresh()
+        # A skipped step can still be installed later
+        self.button.setEnabled(not self.running() and not self.installed())
+        if self.skip_button:
+            self.skip_button.setEnabled(not self.running() and not self.fulfilled)
+
+    def skip(self):
+        try:
+            PRINTER_SKIPPED.parent.mkdir(parents=True, exist_ok=True)
+            PRINTER_SKIPPED.touch()
+        except OSError as error:
+            print(f"Could not save the skip: {error}", file=sys.stderr)
+            return
+        self.refresh()
+        self.completeChanged.emit()
+        self.wizard().next()
+
+
 class ExtensionPage(Page):
     """A page fulfilled once browser-mojo is loaded in Chromium."""
 
@@ -442,7 +492,14 @@ class Wizard(QWizard):
             [setup_command, "wallpapers"],
         )
 
-        self.finished = Page("9-finished.html")
+        self.printer = PrinterPage(
+            "9-printer.html",
+            DRIVERS,
+            "Install printer and scanner",
+            [setup_command, "printer"],
+        )
+
+        self.finished = Page("10-finished.html")
         self.finished.finish_layout()
 
         self.steps = (
@@ -454,6 +511,7 @@ class Wizard(QWizard):
             self.licenses,
             self.extension,
             self.wallpapers,
+            self.printer,
         )
 
         for page in (*self.steps, self.finished):
@@ -506,7 +564,8 @@ class Wizard(QWizard):
 
     def running(self):
         return any(
-            page.running() for page in (self.github, self.clones, self.wallpapers)
+            page.running()
+            for page in (self.github, self.clones, self.wallpapers, self.printer)
         )
 
     def accept(self):

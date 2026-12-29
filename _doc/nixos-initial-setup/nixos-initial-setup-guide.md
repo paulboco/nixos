@@ -93,7 +93,7 @@ The setup wizard waits for the reboot. The rebuild runs inside your live session
 
 ### Setup wizard
 
-A wizard titled **PaulboCo Setup** opens a few seconds after each login (after the reboot) until all eight steps are done. Each step is checked on the machine, and **Next** turns on once it is done. Move through it with **Back** and **Next**:
+A wizard titled **PaulboCo Setup** opens a few seconds after each login (after the reboot) until all nine steps are done. Each step is checked on the machine, and **Next** turns on once it is done. Move through it with **Back** and **Next**:
 
 1. **Firefox setup.** Customize the toolbar: pin and reorder extensions, add the Home and Developer buttons, and remove the Show sidebar button. Then log in to Bitwarden and Gmail. Tick each box when done. **Next** turns on once all are ticked.
 2. **Chromium setup.** Customize the toolbar: pin and reorder extensions, and add the Developer tools button. Then log in to Bitwarden, GitHub, Claude and NordVPN. Do this before the next page: the GitHub login there happens in Chromium, and Bitwarden fills it in. Tick each box when done. **Next** turns on once all are ticked.
@@ -128,13 +128,15 @@ A wizard titled **PaulboCo Setup** opens a few seconds after each login (after t
 
 8. **Set the desktop wallpapers.** Click **Install wallpapers**. A terminal opens and sets `daily-wallpaper` on Daily and `coding-wallpaper` on Code. Press Enter when it says Done. **Next** turns on once both pictures are set.
 
-After step 8 comes the **Finished** page. Click **Reboot to finish**, which restarts the computer.
+9. **Printer and scanner.** Click **Install printer and scanner**. A terminal opens and rebuilds with the Lexmark drivers from `~/nixos-settings/lexmark/`. Enter your login password, and press Enter when it says Done. If you do not need them on this install, click **Skip on this install**. Until this step is run, a rebuild warns that the printer and scanner were left out.
 
-The **Status** panel at the bottom of pages 3, 4, 6, 7 and 8 shows what is done. The buttons on pages 3, 4 and 8 are greyed out once their items are found.
+After step 9 comes the **Finished** page. Click **Reboot to finish**, which restarts the computer.
+
+The **Status** panel at the bottom of pages 3, 4, 6, 7, 8 and 9 shows what is done. The buttons on pages 3, 4, 8 and 9 are greyed out once their items are found.
 
 **Close** is off while a setup terminal is open.
 
-The wizard opens on the first step that is not done. Click **Close** to dismiss it. It returns at the next login until all eight steps are done. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one. Once every step is done the wizard does not open. To read its pages then, run `bash ~/nixos/scripts/wizard-preview.sh`.
+The wizard opens on the first step that is not done. Click **Close** to dismiss it. It returns at the next login until all nine steps are done. To open it without logging out, run these two commands, one at a time. The first makes the service treat this boot as a new one. Once every step is done the wizard does not open. To read its pages then, run `bash ~/nixos/scripts/wizard-preview.sh`.
 
 ```bash
 echo reset > ~/.local/state/paulboco-setup-wizard/boot-id

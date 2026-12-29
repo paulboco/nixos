@@ -1,6 +1,6 @@
 { pkgs, lib, activities, ... }:
 
-# Shows a setup wizard at every Plasma login until all eight of its steps are done.
+# Shows a setup wizard at every Plasma login until all nine of its steps are done.
 #
 # The text of each page is in paulboco-setup-wizard/*.html, styled by style.css there.
 # The wizard (paulboco-setup-wizard.py, PySide6 QWizard) covers the manual steps after the
@@ -21,14 +21,18 @@
 #   7. Load browser-mojo in Chromium, then pin the extensions by hand (not checked).
 #   8. "Install wallpapers": runs the setup script again, which sets the desktop picture
 #      of each activity (copied there by home-manager/wallpaper.nix).
+#   9. "Install printer and scanner": rebuilds, so that modules/printer.nix and
+#      modules/scanner.nix pick up the drivers cloned in step 4. Can be skipped.
 # Each step is checked on the machine every time, except pages 1, 2 and 5: a click on
 # their Next is saved (firefox-done, chromium-done and dark-reader-done in
-# ~/.local/state/paulboco-setup-wizard). Next stays disabled until the step is done:
-# pages 1 and 2 every box ticked (or gh logged in), page 3 gh logged in, page 4 all
-# three clones, page 5 every box ticked, page 6 both licenses, page 7 the extension
-# loaded, page 8 both wallpapers set. The wizard opens on the first step not done. After
-# all eight comes a Finished page, whose button "Reboot to finish" restarts the computer.
-# "Close" dismisses the wizard. It returns at the next login while a step is not done.
+# ~/.local/state/paulboco-setup-wizard). Skip on page 9 is saved there too
+# (printer-skipped). Next stays disabled until the step is done: pages 1 and 2 every box
+# ticked (or gh logged in), page 3 gh logged in, page 4 all three clones, page 5 every box
+# ticked, page 6 both licenses, page 7 the extension loaded, page 8 both wallpapers set,
+# page 9 both drivers installed or the step skipped. The wizard opens on the first step
+# not done. After all nine comes a Finished page, whose button "Reboot to finish" restarts
+# the computer. "Close" dismisses the wizard. It returns at the next login while a step
+# is not done.
 #
 # The packages come from modules/sublime.nix. Sublime Merge's settings come from
 # home-manager/sublime-merge.nix. The licenses are entered by hand.
@@ -106,7 +110,7 @@ let
                 fi
             }
 
-            # The wizard passes "login", "clone" or "wallpapers"
+            # The wizard passes "login", "clone", "wallpapers" or "printer"
             case "$1" in
             login)
                 # GitHub login. Skipped when gh is already logged in.
@@ -168,6 +172,15 @@ let
                     echo "Both wallpapers are set."
                 else
                     echo "Could not set the wallpapers. Press Enter to close this window."
+                    read -r _
+                    exit 1
+                fi
+                ;;
+            printer)
+                # A second rebuild, now that nixos-settings holds the driver files.
+                # sudo asks for the login password.
+                if ! /run/wrappers/bin/sudo /run/current-system/sw/bin/nixos-rebuild switch; then
+                    echo "The rebuild failed. Press Enter to close this window."
                     read -r _
                     exit 1
                 fi
@@ -243,6 +256,8 @@ in
             Description = "Remind to finish the PaulboCo setup (accounts, Sublime)";
             After = [ "plasma-workspace.target" ];
             PartOf = [ "graphical-session.target" ];
+            # Step 9 rebuilds from inside the wizard. Restarting it then would end the rebuild.
+            X-SwitchMethod = "keep-old";
         };
         Service = {
             # simple, so the Home Manager activation does not wait for the dialog
