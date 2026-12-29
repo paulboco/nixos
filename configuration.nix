@@ -24,6 +24,7 @@
             ./modules/sublime.nix
             ./modules/shared-drive.nix
             ./modules/wifi-off.nix
+            ./modules/printer.nix
 
             # --- home-manager ---
             ./home-manager.nix
