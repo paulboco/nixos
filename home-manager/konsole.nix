@@ -8,7 +8,8 @@
     # shortcuts added, so the version number always matches the installed Konsole.
     # The version must match: a higher one is not merged, and a lower one is discarded.
     # The build fails if the file is not found, is not the "session" gui, or already has shortcuts.
-    # Side effect: Ctrl+C no longer sends SIGINT. Bind the "sigint-signal" action here to get an interrupt key back.
+    # Konsole enables Copy only while text is selected. With no selection, Ctrl+C still reaches the
+    # running program and interrupts it.
     home.file.".local/share/kxmlgui5/konsole/sessionui.rc".source =
         pkgs.runCommand "konsole-sessionui.rc" { } ''
             tar -xOf ${pkgs.kdePackages.konsole.src} --wildcards '*/desktop/sessionui.rc' > shipped.rc

@@ -22,8 +22,7 @@
 #
 # Minimize All (or Peek at Desktop, Plasma's default) is handled by type, not by saved position:
 # every copy on the panel is removed and one Minimize All is added at the right end, after the
-# tail. plasma-minimize-all.nix can run before this service and leave a copy left of the tray,
-# outside the saved tail.
+# tail. This also catches a copy left of the tray, outside the saved tail.
 #
 # The order is rebuilt on the first login, and when a widget was removed or moved by hand.
 #

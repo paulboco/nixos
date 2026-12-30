@@ -86,8 +86,8 @@ The setup wizard waits for the reboot. The rebuild runs inside your live session
 
 ### Panel widgets
 
-- The Volume Scroll Area and Toolbox widgets appear in the bottom panel, just left of the system tray, within a few seconds of the desktop loading.
-- Nothing is restarted and there is no wait. The panel briefly redraws the tray, clock and Minimize All widgets, which are re-added after the two new widgets.
+- The Volume Scroll Area, Activities button and Toolbox widgets appear in the bottom panel, just left of the system tray, within a few seconds of the desktop loading.
+- Nothing is restarted and there is no wait. The panel briefly redraws the tray, clock and Minimize All widgets, which are re-added after those three.
 - If the widgets do not appear, log out and in. Plasma may not have known the new widgets when the rebuild ran inside a live session.
 - Normal logins change nothing.
 

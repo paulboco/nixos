@@ -12,11 +12,14 @@
 # tray), which hides the tint even when Active is true. "on" lifts that suspension, and
 # "toggle" counts a suspended Night Light as off.
 #
-# The color temperature is left alone (KWin's default is 4500 K).
+# The color temperature is 1800 K (KWin's default is 4500 K). It is written each time the command
+# runs, including at login, so change "temperature" below rather than in System Settings.
 # Import from home-manager.nix: ./home-manager/night-light.nix
 { pkgs, lib, kde, ... }:
 
 let
+    temperature = 1800;  # kelvin, lower is warmer
+
     nightLight = pkgs.writeShellApplication {
         name = "night-light";
         runtimeInputs = [ pkgs.systemd ];
@@ -28,6 +31,7 @@ let
 
             set_active() {
                 "${kde.kwriteconfig}" --file kwinrc --group NightColor --key Mode --notify Constant
+                "${kde.kwriteconfig}" --file kwinrc --group NightColor --key NightTemperature --notify ${toString temperature}
                 "${kde.kwriteconfig}" --file kwinrc --group NightColor --key Active --type bool --notify "$1"
             }
 
