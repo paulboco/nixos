@@ -1,4 +1,4 @@
-# nixos-release-notify [check|test|upgrade|dry-run|commit]
+# nixos-release-notify [check|test|test-update|upgrade|dry-run|update|update-dry-run|commit]
 # Run through writeShellApplication (release-notify.nix), which adds "set -euo pipefail".
 
 repo="$HOME/nixos"
@@ -75,27 +75,84 @@ offer() {
     fi
 }
 
+# True when the notification recorded in $1 has not been shown today.
+due() {
+    [ "$(cat "$state/$1" 2> /dev/null)" != "$today" ]
+}
+
+# True when the channel is ahead of the system that will run after the next boot.
+# The version ends in the commit it was built from, such as 26.11.2421.93e159b2eb45.
+update_available() {
+    local installed latest
+    installed="$(cat /nix/var/nix/profiles/system/nixos-version)"
+    installed="${installed##*.}"
+    latest="$(curl --silent --fail --location --max-time 30 \
+        "https://channels.nixos.org/nixos-$current/git-revision")" || return 1
+    [ -n "$latest" ] && [[ "$latest" != "$installed"* ]]
+}
+
+# The version of $1 in the system that will run after the next boot.
+installed_version() {
+    local bin
+    for bin in "/nix/var/nix/profiles/system/sw/bin/$1" \
+        "/nix/var/nix/profiles/system/etc/profiles/per-user/$(id -un)/bin/$1"; do
+        if [ -x "$bin" ]; then
+            "$bin" --version 2> /dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -n 1
+            return
+        fi
+    done
+}
+
+# The version of $1 that the channel offers now.
+channel_version() {
+    nix-instantiate --eval --expr \
+        "(import (fetchTarball \"https://channels.nixos.org/nixos-$current/nixexprs.tar.xz\") {}).$1.version" \
+        2> /dev/null | tr -d '"'
+}
+
+# One line for each browser that the channel has a different version of.
+browser_updates() {
+    local browser old new
+    for browser in firefox chromium; do
+        old="$(installed_version "$browser")" || continue
+        new="$(channel_version "$browser")" || continue
+        if [ -n "$old" ] && [ -n "$new" ] && [ "$old" != "$new" ]; then
+            echo "${browser^} $old → $new"
+        fi
+    done
+}
+
+offer_update() {
+    local title="NixOS updates are available" body browsers
+    body="There are newer packages for NixOS $current."
+    browsers="$(browser_updates)"
+    if [ -n "$browsers" ]; then
+        title="Browser update available"
+        body="$browsers"
+    fi
+    choice="$(ask --action=upgrade="Upgrade" --action=later="Not now" "$title" "$body")"
+    if [ "$choice" = "upgrade" ]; then
+        in_terminal "$1"
+    fi
+}
+
+# Notifications are shown side by side, so an unanswered one does not hold back another.
 check() {
-    local interval=2 last=0 now
-    if [[ "$today" > "$end_of_life" ]]; then
-        interval=1
+    if due last-notified; then
+        if available; then
+            echo "$today" > "$state/last-notified"
+            offer upgrade &
+        elif [[ "$today" > "$end_of_life" ]]; then
+            echo "$today" > "$state/last-notified"
+            ask "NixOS $current is out of support" \
+                "No security updates since $end_of_life. Could not confirm that $next is available." > /dev/null &
+        fi
     fi
-    now="$(date -d "$today" +%s)"
-    if [ -s "$state/last-notified" ]; then
-        last="$(date -d "$(cat "$state/last-notified")" +%s)"
+    if due last-notified-update && update_available; then
+        echo "$today" > "$state/last-notified-update"
+        offer_update update &
     fi
-    # Rounded to whole days, so a daylight saving change does not skip a day.
-    if (((now - last + 43200) / 86400 < interval)); then
-        return 0
-    fi
-    if available; then
-        echo "$today" > "$state/last-notified"
-        offer upgrade
-    elif [[ "$today" > "$end_of_life" ]]; then
-        echo "$today" > "$state/last-notified"
-        ask "NixOS $current is out of support" \
-            "No security updates since $end_of_life. Could not confirm that $next is available." > /dev/null
-    fi
+    wait
 }
 
 pause() {
@@ -154,7 +211,7 @@ upgrade() {
     new="$(mktemp)"
     sed -e "s/release-${current/./\\.}/release-$next/g" \
         -e "s/nixpkgs (${current/./\\.})/nixpkgs ($next)/" "$file" > "$new"
-    echo "This script will patch $file."
+    echo "This script will patch $file"
     read -r -p "Do you want to preview the patch to be applied? [Y/n] " preview
     if [[ "$preview" != [nN] ]]; then
         echo
@@ -205,15 +262,36 @@ upgrade() {
     pause
 }
 
+update() {
+    echo "Update NixOS $current"
+    echo
+    if confirm "Download and install the latest updates?"; then
+        if [ "$1" = 1 ]; then
+            echo "Test run. Nothing was changed."
+        elif sudo nixos-rebuild boot --upgrade; then
+            echo
+            echo "Updates are built. Reboot when you are ready."
+        else
+            echo
+            echo "Update failed. Your running system is unchanged."
+        fi
+        pause
+    fi
+}
+
 case "${1:-check}" in
     check)
-        remind_commit
+        remind_commit &
         if [ "$current" != "$(cut -d. -f1,2 /run/current-system/nixos-version)" ]; then
+            wait
             exit 0 # upgraded, waiting for a reboot
         fi
         check
         ;;
     test) offer dry-run ;;
+    test-update) offer_update update-dry-run ;;
+    update) update 0 ;;
+    update-dry-run) update 1 ;;
     upgrade) upgrade 0 ;;
     dry-run) upgrade 1 ;;
     commit)
@@ -224,7 +302,7 @@ case "${1:-check}" in
         pause
         ;;
     *)
-        echo "usage: nixos-release-notify [check|test]" >&2
+        echo "usage: nixos-release-notify [check|test|test-update]" >&2
         exit 2
         ;;
 esac

@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 # Tells you when a new NixOS release is out and offers to upgrade to it.
-# Checks daily, notifies every other day, and daily once the current release is out of support.
+# Checks daily and notifies about new releases and package updates, naming browser updates.
 # Try it without changing anything: nixos-release-notify test
 
 let
