@@ -15,8 +15,25 @@ let
         EmptyIcon=user-trash
         OnlyShowIn=KDE;
     '';
+
+    emptyTrashState = pkgs.writeText "trashrc" ''
+        [Status]
+        Empty=true
+    '';
 in
 {
+    # Creates ~/.config/trashrc when it is missing, as after a fresh install.
+    #
+    # KDE records there whether the Trash is empty, but only creates the file when something
+    # is first put in the Trash. Plasma sets up its watch on the file at login, and skips it
+    # if the file does not exist, so the desktop icon stays "empty" until the next login.
+    # An existing file is never changed.
+    home.activation.trashState = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        if [ ! -e "${config.xdg.configHome}/trashrc" ]; then
+            run install -D -m 644 ${emptyTrashState} "${config.xdg.configHome}/trashrc"
+        fi
+    '';
+
     # Puts a Trash icon in the top-left slot of the Desktop (Folder View).
     #
     # The link is copied in as a real file, not a home.file symlink, so Plasma does not
