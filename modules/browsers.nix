@@ -65,6 +65,9 @@
             AutofillAddressEnabled = false;
             AutofillCreditCardEnabled = false;
 
+            # No saved form or search entries
+            DisableFormHistory = true;
+
             # Ask where to save each download
             PromptForDownloadLocation = true;
 
