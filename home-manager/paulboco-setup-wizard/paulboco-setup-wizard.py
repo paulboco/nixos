@@ -3,11 +3,13 @@
 Usage: paulboco-setup-wizard.py SETUP_COMMAND PAGES_DIR [--preview]
 
 SETUP_COMMAND is run in Konsole with the argument "login" (the "Log in to GitHub"
-button), "clone" (the "Clone repos" button), "wallpapers" (the "Install
-wallpapers" button) or "printer" (the "Install printer and scanner" button).
+button), "clone" (the "Clone repos" button), "licenses" (the "Install
+licenses" button), "wallpapers" (the "Install wallpapers" button) or "printer" (the "Install printer and scanner" button).
 PAGES_DIR holds the text of each page (*.html) and the shared style.css.
-The HTML and CSS are limited to Qt's rich text subset. One addition: a line
-holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked.
+The HTML and CSS are limited to Qt's rich text subset. Two additions: a line
+holding <checkbox>Label</checkbox> becomes a checkbox that can be clicked, and a
+line holding <button></button> marks where a setup page's button goes (without
+it, the button goes under the text).
 
 Each step page has a `fulfilled` boolean, worked out from the machine each time
 (only a Next click on pages 1, 2 and 5, and Skip on page 9, are saved). Next stays disabled until it is true. Once all nine steps are
@@ -39,6 +41,7 @@ from PySide6.QtWidgets import (
 )
 
 CHECKBOX = re.compile(r"<checkbox>(.*?)</checkbox>", re.DOTALL)
+BUTTON = "<button></button>"
 
 # Status panel text
 DONE_COLOR = "#3f6"
@@ -121,24 +124,32 @@ def rich_label(body):
 def page_widget(source):
     """Build a page's text, with a QCheckBox for each <checkbox> tag.
 
-    Returns the widget and its checkboxes.
+    Returns the widget and its checkboxes. widget.button_slot is the layout at
+    the <button></button> tag, or None without one.
     """
     widget = QWidget()
     layout = QVBoxLayout(widget)
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(6)
     boxes = []
-    # split() alternates between HTML and checkbox labels
-    for index, part in enumerate(CHECKBOX.split(source)):
-        if index % 2:
-            box = QCheckBox(html.unescape(part.strip()))
-            layout.addWidget(box)
-            boxes.append(box)
-        elif part.strip():
-            if boxes:
-                # Set the text apart from the checkboxes above it
-                layout.addSpacing(10)
-            layout.addWidget(rich_label(part))
+    widget.button_slot = None
+    for number, section in enumerate(source.split(BUTTON)):
+        if number:
+            widget.button_slot = QVBoxLayout()
+            # Set the next heading apart from the button
+            widget.button_slot.setContentsMargins(0, 0, 0, 10)
+            layout.addLayout(widget.button_slot)
+        # split() alternates between HTML and checkbox labels
+        for index, part in enumerate(CHECKBOX.split(section)):
+            if index % 2:
+                box = QCheckBox(html.unescape(part.strip()))
+                layout.addWidget(box)
+                boxes.append(box)
+            elif part.strip():
+                if boxes:
+                    # Set the text apart from the checkboxes above it
+                    layout.addSpacing(10)
+                layout.addWidget(rich_label(part))
     return widget, boxes
 
 
@@ -344,13 +355,24 @@ class SetupPage(CheckedPage):
         self.button = QPushButton(label)
         if not PREVIEW:
             self.button.clicked.connect(self.run_setup)
-        self.layout.addWidget(self.button, alignment=Qt.AlignmentFlag.AlignLeft)
+        self.place_button()
 
         self.command = command
         self.process = QProcess(self)
         self.process.finished.connect(self.setup_ended)
         self.process.errorOccurred.connect(self.setup_error)
         self.add_status()
+
+    def place_button(self):
+        """Put the button at the <button></button> tag, or under the text."""
+        layout = self.body.button_slot or self.layout
+        layout.addWidget(self.button, alignment=Qt.AlignmentFlag.AlignLeft)
+
+    def reload(self):
+        super().reload()
+        # The old text, and any button inside it, is about to be deleted
+        if self.body.button_slot:
+            self.place_button()
 
     def running(self):
         return self.process.state() != QProcess.ProcessState.NotRunning
@@ -480,8 +502,12 @@ class Wizard(QWizard):
 
         self.dark_reader = ChecklistPage("5-dark-reader.html", DARK_READER_DONE)
 
-        self.licenses = CheckedPage("6-licenses.html", LICENSES)
-        self.licenses.add_status()
+        self.licenses = SetupPage(
+            "6-licenses.html",
+            LICENSES,
+            "Install licenses",
+            [setup_command, "licenses"],
+        )
 
         self.extension = ExtensionPage("7-browser-mojo.html")
 
@@ -565,7 +591,13 @@ class Wizard(QWizard):
     def running(self):
         return any(
             page.running()
-            for page in (self.github, self.clones, self.wallpapers, self.printer)
+            for page in (
+                self.github,
+                self.clones,
+                self.licenses,
+                self.wallpapers,
+                self.printer,
+            )
         )
 
     def accept(self):

@@ -2,12 +2,13 @@
 
 let
     # Folders left out of the backup, relative to the home folder:
-    # Kup's state folder, caches, the trash and Baloo's search index.
+    # Kup's state folder, caches, the trash, Baloo's search index and the sops age key.
     excluded = [
         ".local/state"
         ".cache"
         ".local/share/Trash"
         ".local/share/baloo"
+        ".config/sops"
     ];
 in
 {

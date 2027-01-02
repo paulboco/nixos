@@ -17,7 +17,8 @@
 #       c. clones nixos-settings (private) to ~/nixos-settings
 #   5. In each browser, import the Dark Reader settings from nixos-settings, activate
 #      the license and tick both (not checked). The license code is in no repo.
-#   6. Enter the two Sublime licenses (with the MarkdownPreview steps).
+#   6. "Install licenses": runs the setup script again, which decrypts the two Sublime
+#      licenses in ../secrets with sops. It asks for the age key, which is not saved.
 #   7. Load browser-mojo in Chromium, then pin the extensions by hand (not checked).
 #   8. "Install wallpapers": runs the setup script again, which sets the desktop picture
 #      of each activity (copied there by home-manager/wallpaper.nix).
@@ -35,7 +36,7 @@
 # is not done.
 #
 # The packages come from modules/sublime.nix. Sublime Merge's settings come from
-# home-manager/sublime-merge.nix. The licenses are entered by hand.
+# home-manager/sublime-merge.nix.
 # Sublime writes each license to <config folder>/Local/.
 # Check the file names with: ls ~/.config/sublime-text/Local ~/.config/sublime-merge/Local
 #
@@ -93,6 +94,7 @@ let
         runtimeInputs = [
             pkgs.git
             pkgs.gh
+            pkgs.sops
             pkgs.procps
             pkgs.coreutils
             pkgs.wl-clipboard
@@ -110,7 +112,7 @@ let
                 fi
             }
 
-            # The wizard passes "login", "clone", "wallpapers" or "printer"
+            # The wizard passes "login", "clone", "licenses", "wallpapers" or "printer"
             case "$1" in
             login)
                 # GitHub login. Skipped when gh is already logged in.
@@ -151,6 +153,31 @@ let
 
                 # Settings that are imported by hand, such as Dark Reader's (wizard step 5)
                 clone_or_update paulboco/nixos-settings "$HOME/nixos-settings"
+                ;;
+            licenses)
+                # The key is held in memory only and never written to disk. Copying it may
+                # put it in the clipboard history, so that is cleared on the way out.
+                trap 'qdbus org.kde.klipper /klipper org.kde.klipper.klipper.clearClipboardHistory || true' EXIT
+                read -r -s -p "Paste the AGE-SECRET-KEY line, then press Enter: " SOPS_AGE_KEY
+                echo
+                export SOPS_AGE_KEY
+
+                for app in text merge; do
+                    if [ "$app" = text ]; then
+                        encrypted=${../secrets/sublime-text-license}
+                    else
+                        encrypted=${../secrets/sublime-merge-license}
+                    fi
+                    dest="$HOME/.config/sublime-$app/Local/License.sublime_license"
+                    mkdir -p "$(dirname "$dest")"
+                    if ! sops decrypt --input-type binary --output-type binary \
+                        --output "$dest" "$encrypted"; then
+                        echo "Decrypting failed. Press Enter to close this window."
+                        read -r _
+                        exit 1
+                    fi
+                done
+                unset SOPS_AGE_KEY
                 ;;
             wallpapers)
                 # wallpaper.nix copies the pictures here

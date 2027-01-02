@@ -26,6 +26,9 @@
         gh
         nil
         meld
+        # Secrets: the Sublime licenses in secrets/ are encrypted with an age key
+        sops
+        age
 
         # --- Browsers ---
         # Firefox is installed by programs.firefox.enable in configuration.nix.

@@ -109,18 +109,12 @@ A wizard titled **PaulboCo Setup** opens a few seconds after each login (after t
     2. **Activation**: enter your email and license code, then click **Activate**. The code is in neither repo.
 
     Tick the boxes as you go. **Next** turns on once all four are ticked. To keep later changes to the site list, export over that file, then commit and push in `~/nixos-settings`.
-6. **Set up Sublime Suite.** Enter the two licenses by hand. **Next** turns on once both license files exist.
+6. **Set up Sublime Suite.** Click **Install licenses**. A terminal opens and decrypts both licenses from `secrets/`. When it asks for the age key, paste the `AGE-SECRET-KEY` line from Bitwarden. The key is not saved to disk, and the clipboard history is cleared afterward. **Next** turns on once both license files exist.
 
-    Sublime Text:
+    Then update the Sublime Text libraries:
     1. Open Sublime Text (Online).
     2. Wait for it to update libraries. If it doesn't, run Package Control: Satisfy Libraries.
-    3. Enter your license.
-    4. Close Sublime Text (Online).
-
-    Sublime Merge:
-    1. Open Sublime Merge.
-    2. Enter your license.
-    3. Close Sublime Merge.
+    3. Close Sublime Text (Online).
 
 7. **Set up Browser Mojo.** In Chromium, open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick `~/.extensions/browser-mojo`. **Next** turns on once the extension is installed. Chromium keeps it in your profile, so this is done once. If Chromium is ever replaced by Google Chrome, the same steps apply, but this page only checks Chromium.
 
@@ -132,7 +126,7 @@ A wizard titled **PaulboCo Setup** opens a few seconds after each login (after t
 
 After step 9 comes the **Finished** page. Click **Reboot to finish**, which restarts the computer.
 
-The **Status** panel at the bottom of pages 3, 4, 6, 7, 8 and 9 shows what is done. The buttons on pages 3, 4, 8 and 9 are greyed out once their items are found.
+The **Status** panel at the bottom of pages 3, 4, 6, 7, 8 and 9 shows what is done. The buttons on pages 3, 4, 6, 8 and 9 are greyed out once their items are found.
 
 **Close** is off while a setup terminal is open.
 
