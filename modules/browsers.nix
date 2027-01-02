@@ -145,6 +145,10 @@
             # Continue where you left off
             RestoreOnStartup = 1;
 
+            # Block notifications and location for every site (2 = block)
+            DefaultNotificationsSetting = 2;
+            DefaultGeolocationSetting = 2;
+
             # Sites cannot check whether you have payment methods saved
             PaymentMethodQueryEnabled = false;
 
